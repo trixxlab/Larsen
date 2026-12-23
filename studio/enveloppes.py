@@ -1,4 +1,4 @@
-# Enveloppe graves/aigus et tempo des musiques du menu, pour animer les enceintes : public/menu/menu-N.env (60 Hz, 2 octets par pas). Usage : python studio/enveloppes.py
+# Enveloppe graves/aigus et tempo des musiques du menu, pour animer les enceintes : public/menu/menu-N.bin (60 Hz, 2 octets par pas). Usage : python studio/enveloppes.py
 import numpy as np, subprocess, sys, json
 import os; D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public','menu',''); SR=22050; H=60
 for n in (1,2,3):
@@ -19,4 +19,4 @@ for n in (1,2,3):
         if all(abs(bpm-q[1])>1.5 for q in r): r.append((m,bpm,p))
         if len(r)>4: break
     print(n,T,'moy',a.mean().round(2),b.mean().round(2),[(round(m,3),round(q,2),round((-p/(2*np.pi)*60/q)%(60/q),3)) for m,q,p in r])
-    np.stack([np.round(a*255),np.round(b*255)],1).astype(np.uint8).tofile(f'{D}menu-{n}.env')
+    np.stack([np.round(a*255),np.round(b*255)],1).astype(np.uint8).tofile(f'{D}menu-{n}.bin')
