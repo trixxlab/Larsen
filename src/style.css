@@ -98,7 +98,7 @@ kbd{font:800 17px/1 var(--H);background:var(--p);color:var(--k);padding:3px 7px;
 #solo{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:flex;align-items:baseline;gap:10px;background:#120c0ecc;padding:5px 18px 7px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,10px 100%);font:900 24px/1 var(--H)}#solo b{font-size:36px;color:var(--b);font-variant-numeric:tabular-nums}
 #pass{pointer-events:auto;position:absolute;left:50%;top:44%;transform:translateX(-50%);display:grid;gap:4px;justify-items:center;background:#120c0ed9;padding:14px 30px 16px;min-height:0;font-size:22px}#pass b{font:900 34px/1 var(--H);font-variant-numeric:tabular-nums}#pass span{font:500 19px/1.2 var(--T,inherit)}
 #epire{display:none;align-items:center;gap:12px}#epire.on{display:flex}#epire span{flex:1}
-#defis{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}#defis button{padding:0 4px;min-height:38px;font-size:18px;clip-path:none}#defis [aria-pressed=true]{background:var(--a);color:#fff}#dfi{margin:-2px 0 0;font-size:16px;opacity:.85}
+#defis{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}#defis button{padding:0 4px;min-height:38px;font-size:clamp(15px,4.1vw,18px);clip-path:none}#defis [aria-pressed=true]{background:var(--a);color:#fff}#dfi{margin:-2px 0 0;font-size:16px;opacity:.85}
 #mine[data-n]::after{content:attr(data-n);font:900 19px/1 var(--H);background:var(--b);color:var(--k);padding:3px 9px;margin-left:12px}
 /* ouverture */
 #intro{padding:0;background:#000;z-index:30}#intro.on{display:block}#film{width:100%;height:100%;object-fit:cover;background:#000}#filmh,#epi{position:absolute;bottom:calc(20px + var(--sb));text-shadow:0 1px 6px #000}#filmh{right:calc(24px + var(--sr));font:800 21px/1 var(--H)}#epi{left:calc(24px + var(--sl));max-width:56vw;font-size:17px;line-height:1.25}
@@ -131,3 +131,14 @@ kbd{font:800 17px/1 var(--H);background:var(--p);color:var(--k);padding:3px 7px;
 /* battle : le bouton de départ reste toujours sous la main */
 @media(min-aspect-ratio:11/10){#songs[data-u=duel]:not(#_) #dcov{width:min(100%,12vh)}}
 #songs:is([data-u=duel],[data-u=edit]) .act{position:sticky;bottom:0;z-index:3;box-shadow:0 -10px 18px var(--k)}
+
+/* programme : recherche, tri, concert du jour, intensité */
+#songs header{flex-wrap:wrap}#outils{display:flex;gap:6px;flex:1 1 100%;align-items:stretch}#outils button{min-height:44px;font-size:18px;padding:0 14px}#tri{flex:none}#jour{flex:1;display:flex;align-items:center;gap:4px 10px;text-align:left;line-height:1.05}#jour b{color:var(--b);font-weight:800;flex:none}#jour span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 17px/1.1 var(--B)}#jour i{margin-left:auto;flex:none;min-width:28px;height:28px;padding:0 6px;display:grid;place-content:center;background:var(--a);color:#fff;font-style:normal}#jour.ok b{color:var(--p)}@media(hover:hover){#jour:hover :is(b,span){color:var(--k)}}
+#mot{flex:1 1 100%;min-height:44px;font:600 19px/1 var(--B);color:var(--p);background:var(--k);border:0;border-bottom:2px solid #f6ead655;padding:0 14px;min-width:0;user-select:text;-webkit-user-select:text}#mot::placeholder{color:var(--dim)}#outils:has(#mot:not([hidden])){flex-wrap:wrap}#list .rien{padding:20px 6px;color:var(--p)}
+#songs:is([data-u=duel],[data-u=edit]) #jour,#songs[data-u=duel] #pro{display:none}#songs:is([data-u=duel],[data-u=edit]) #tri{margin-left:auto}
+.tet{display:contents}#pro{order:-1}.tet~.inf,#dcov{order:-2}#pro figcaption{display:flex;justify-content:space-between;gap:10px;font-size:16px;color:var(--dim)}#pro .gr{height:34px;margin-top:3px}#profo{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ebut{font-size:18px;color:var(--p)}#affb{min-height:44px;font-size:20px;margin-top:8px;grid-column:1/-1;justify-self:start}
+@media(min-aspect-ratio:11/10) and (min-width:640px){#songs header{flex-wrap:nowrap}#outils{flex:1 1 auto;justify-content:flex-end;margin-left:24px}#outils:has(#mot:not([hidden])){flex-wrap:nowrap}#mot{flex:0 1 300px}#jour{flex:0 1 auto}}
+@media(min-aspect-ratio:11/10) and (min-height:561px){.tet{display:flex;gap:26px;align-items:flex-end}#dcov,.tet~.inf,#pro{order:0}#dcov{flex:none}#pro{flex:1;padding-right:6px}#pro .gr{height:min(12vh,96px)}#pro figcaption{flex-direction:column;gap:0}#profo{text-align:left;font-size:17px}}
+@media(min-aspect-ratio:11/10) and (max-height:560px){#pro{display:none}}
+@media(max-aspect-ratio:11/10) and (max-height:800px){#list{padding:0 calc(50% - min(36vw,11.5vh,170px))}#list button{width:min(72vw,23vh,340px)}#songs .wrap{gap:12px}#songs{gap:8px}#defis:not(:has([aria-pressed=true]))+#dfi{display:none}}
