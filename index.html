@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<title>Larsen</title>
+<meta name="claude:search" content="Larsen, an open-source metal rhythm game for PC and phone, in English and French. Hold five frets and strum on a keyboard, a gamepad or a wired guitar controller, or tap four strings on a touch screen. Coq'n'Roll the rooster and his band play twelve original songs on seven animated 3D stages. Battle mode against a rival or a friend, signed high scores, slow practice, chart editor for every song, and import of your own MP3 files, which the game listens to and charts on your device, or of .chart and .mid files. Jeu de rythme, guitare, metal, concert.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#120c0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="coq" viewBox="0 0 120 120"><path fill="#d8143c" d="M36 60C26 58 22 48 28 42 24 34 32 26 40 30 42 24 52 24 54 30L64 56Z"/><path fill="#fff3e6" d="M40 112C38 92 36 78 40 66 45 50 66 44 78 54 88 62 90 74 88 84 86 96 92 104 96 108 86 116 72 118 60 118 52 118 46 116 40 112Z"/><path fill="#ff7a1a" d="M84 62C94 62 104 68 108 76 100 78 92 80 84 80 80 74 80 66 84 62Z"/><path fill="#c9500c" d="M85 80C92 80 98 80 102 79 98 87 90 89 84 86Z"/><path fill="#d8143c" d="M82 86C90 88 90 104 82 106 74 104 74 90 82 86Z"/><circle cx="70" cy="67" r="6.5" fill="#120c0e"/><circle cx="72" cy="65" r="2" fill="#fff"/><path fill="none" stroke="#120c0e" stroke-width="4" stroke-linecap="round" d="M60 56L78 61"/><g transform="rotate(-14 56 40)"><path fill="#120c0e" d="M34 6C44 2 68 2 78 6L74 40H38Z"/><path fill="#d8143c" d="M37.2 30H74.8L74 40H38Z"/><ellipse cx="56" cy="41" rx="34" ry="6.5" fill="#120c0e"/></g></symbol></svg>
+<canvas id="c" aria-label="Scène de concert"></canvas><p id="cold" role="status">Le groupe s'installe…</p>
+<div id="touch"></div><div id="haut" role="status"></div>
+<section id="intro" class="scr" hidden><video id="film" playsinline preload="none" disablepictureinpicture></video><p id="epi">Lumières vives et flashs : tu peux les réduire dans Réglages, Image.</p><p id="filmh"><kbd>↵</kbd> <span>Passer</span></p></section>
+
+<section id="title" class="scr on">
+  <div class="haut"><div id="lng" class="seg" role="radiogroup" aria-label="Langue"></div><button id="fs" class="ico" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+  <div class="col">
+    <h1 aria-label="Larsen"><span>Larsen</span><em><svg viewBox="6 0 108 118" aria-hidden="true"><use href="#coq"/></svg></em></h1>
+    <nav>
+      <button id="go" class="big">Jouer</button>
+      <button id="duo">Battle</button>
+      <button id="mine">Ajouter ma musique</button>
+      <div class="paire"><button id="sco">Scores</button><button id="edt0">Éditeur de partitions</button></div>
+      <div class="paire"><button id="log">Loge</button><button id="hf">Hauts faits</button></div>
+      <button id="tut">Apprendre à jouer</button>
+      <div class="paire fin"><button id="opt">Réglages</button><button id="bye" hidden>Quitter</button></div>
+      <div class="liens"><button id="leg">Crédits et mentions légales</button></div>
+    </nav>
+  </div>
+  <p id="devl"></p>
+</section>
+
+<section id="songs" class="scr">
+  <header><button id="sback" class="ico" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><h2 id="sgt">Au programme</h2></header>
+  <div class="wrap">
+    <div id="list" role="listbox" aria-label="Morceaux"></div>
+    <div id="det">
+      <div id="dcov"></div>
+      <div class="inf"><h3 id="dt"></h3><p id="ds"></p></div>
+      <div id="diff" role="radiogroup" aria-label="Difficulté"></div>
+      <div id="defis" role="group" aria-label="Défis"></div><p id="dfi"></p>
+      <div id="bat" hidden><div class="seg" id="batm" role="radiogroup" aria-label="Adversaire"></div><div id="riv" role="radiogroup" aria-label="Rival"></div><p id="bati"></p></div>
+      <dl id="drec"></dl>
+      <div class="act"><button id="play" class="big">Monter sur scène</button><button id="repb">Répéter</button><button id="watch">Regarder le concert</button><button id="palb">Scores</button></div>
+      <div id="th" role="radiogroup" aria-label="Décor"></div>
+      <form id="own"><button type="button" id="part1">Partition</button><button type="button" id="exp1">Exporter vers Clone Hero ou YARG</button><button type="button" id="ren">Renommer</button><button type="button" id="del">Retirer</button><label>Titre<input id="nt" maxlength="60" autocomplete="off"></label><label>Groupe<input id="na" maxlength="60" autocomplete="off"></label><button class="ok">Enregistrer</button></form>
+    </div>
+  </div>
+</section>
+
+<section id="load" class="scr"><div class="lb"><div id="lcov"></div><p id="lmsg" role="status">On branche les amplis…</p><div class="bar"><i id="lbar"></i></div><p id="ltip"></p></div></section>
+
+<section id="hud">
+  <div id="prog"><i></i></div>
+  <div id="top"><div class="sc"><b id="score">0</b><div class="stars" id="hst"></div><span id="ec" hidden></span></div><div id="sng"><b></b><span></span></div><button id="pause" class="ico" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  <div id="mult"><b>×1</b><div id="pips"></div><span id="stk"></span></div>
+  <button id="fury" aria-label="Déclencher la Fureur"><i></i><span>Fureur</span><kbd></kbd></button>
+  <div id="keys" class="etq" aria-hidden="true"></div><div id="judge" class="jug" aria-hidden="true"></div><div id="msg" role="status"></div><div id="solo" hidden><span>Solo</span><b></b></div><button id="pass" hidden></button><div id="coach" role="status"></div><div id="fps"></div>
+  <div id="keys2" class="etq" aria-hidden="true"></div><div id="judge2" class="jug" aria-hidden="true"></div><div id="duel" hidden></div>
+</section>
+
+<section id="paused" class="scr mid"><h2>Pause</h2><div id="ktest" hidden><b>Tes frettes n'arrivent pas au jeu</b><p>Ton clavier garde sans doute F1 à F5 pour le son ou la luminosité. Joue avec les chiffres 1 à 5, ou appuie sur Fn + Échap (F Lock sur certains claviers). Une case s'allume quand le jeu reçoit la touche.</p><div id="kc"></div></div><button id="res" class="big">Reprendre</button><button id="again">Recommencer</button><button id="popt">Réglages</button><button id="pfix">Corriger la partition ici</button><button id="quit">Quitter la scène</button></section>
+
+<section id="end" class="scr">
+  <div class="res"><div class="rl"><figure id="epho"><img id="ephi" alt=""><figcaption></figcaption></figure><div id="ecov"></div><h2 id="et"></h2><p id="es"></p></div>
+  <div class="rr"><div class="big5"><div class="stars" id="est"></div><b id="esc"></b><span id="erec"></span></div><div id="signe" hidden><form id="sigf"><label for="sign"><b id="sigr"></b><span>Signe ton score</span></label><input id="sign" maxlength="14" autocomplete="off" spellcheck="false"><button class="ok">Signer</button></form><p id="sigh"></p></div><div id="epal"></div>
+    <dl id="ed"></dl>
+    <figure><figcaption>Précision au fil du morceau <output id="g1o"></output></figcaption><div id="g1" class="gr"></div></figure>
+    <figure><figcaption>Ton timing <output id="g2o"></output></figcaption><div id="g2" class="gr"></div><div class="ax"><span>En avance</span><span>Pile</span><span>En retard</span></div></figure>
+    <div id="epire"><span></span><button id="pireb">Le travailler</button><button id="pirec">Corriger la partition</button></div>
+    <div id="fix"><span></span><button id="fixb">Corriger</button></div>
+    <div id="enew"><span></span><button id="newb">Voir la loge</button></div>
+    <div class="act"><button id="e1" class="big">Rejouer</button><button id="e2">Autre morceau</button></div></div></div>
+</section>
+
+<section id="dend" class="scr"><div class="dres"><h2 id="dtt"></h2><p id="dts"></p><div class="face"><figure id="dga"><i></i><figcaption></figcaption></figure><table id="dtb"></table><figure id="ddr"><i></i><figcaption></figcaption></figure></div><div class="act"><button id="dre2" class="big">Revanche</button><button id="dau">Autre morceau</button></div></div></section>
+
+<section id="pal" class="scr"><header><button id="palr" class="ico" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><h2>Mur des records</h2></header><div class="pw"><div id="pals" role="listbox" aria-label="Morceaux"></div><div class="pt"><h3 id="palt"></h3><div class="seg" id="pald" role="radiogroup" aria-label="Difficulté"></div><div id="palo"></div></div></div></section>
+
+<section id="legal" class="scr"><header><button id="legr" class="ico" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><h2>Crédits et mentions légales</h2></header><div id="legt" tabindex="0"></div></section>
+
+<section id="accord" class="scr mid"><h2>Régler ma guitare</h2><p id="acn"></p><ol id="acl"></ol><p id="aci" role="status"></p><button id="acp">Je n'ai pas cette commande</button><button id="acb">Abandonner le réglage</button></section>
+
+<section id="import" class="scr mid"><h2>Ta musique</h2><p>Choisis des fichiers audio que tu possèdes : le jeu les écoute sur ton appareil, repère la guitare et écrit la partition des quatre difficultés. Tu as une partition .chart ou .mid, un .zip ou un .sng ? Ajoute-la avec sa musique, elle sera calée dessus. Ta musique ne quitte jamais ton appareil.</p>
+  <div id="dos" hidden><b>Ton dossier</b><span id="dou"></span><button id="dgo" class="big" hidden></button><div class="trio"><button id="dop">Ouvrir le dossier</button><button id="dre">Tout relire</button><button id="dch">Changer de dossier</button></div></div>
+  <input type="file" id="file" multiple accept="audio/*,video/mp4,.mp3,.wav,.ogg,.opus,.m4a,.flac,.chart,.mid,.midi,.ini,.zip,.sng"><label for="file" id="fl"><b>Choisir mes fichiers</b><span id="fd">MP3, WAV, OGG, FLAC ou M4A</span></label><label id="dl" class="alt"><input type="file" id="dir" webkitdirectory multiple>Choisir un dossier entier</label><label class="ck"><input type="checkbox" id="web"> <span>Chercher la pochette sur MusicBrainz quand le fichier n'en a pas (seuls le titre et le groupe sont envoyés)</span></label><p id="fi" role="status"></p><button id="ib">Retour</button></section>
+
+<section id="rep" class="scr mid"><h2>Répéter</h2><p id="repi"></p><div id="rsec" role="group" aria-label="Passage à répéter"></div>
+  <div class="row"><span>Vitesse, sans changer la hauteur</span><div class="seg" data-k="rate"></div></div><label class="ck"><input type="checkbox" id="rup"> Accélérer quand je dépasse 90 %</label><button id="rgo" class="big">Répéter ce passage</button><button id="rb">Retour</button></section>
+
+<section id="part" class="scr mid"><h2>Partition</h2><p id="pinf"></p>
+  <button id="pedit" class="big">Modifier note par note</button>
+  <div class="row" id="denr"><span>Densité des notes</span><div class="seg" id="den" role="radiogroup" aria-label="Densité des notes"></div></div>
+  <label class="row" for="soff"><span>Avancer ou retarder les notes <output id="soffv"></output></span><input type="range" id="soff" min="-300" max="300" step="5"></label>
+  <button id="write">L'écrire en jouant</button><label class="alt"><input type="file" id="pchart" accept=".chart,.mid,.midi,.zip,.sng">Charger une partition .chart ou .mid</label><button id="pauto"></button><button id="pexp">Exporter vers Clone Hero ou YARG</button>
+  <div class="poc"><div id="pcov"></div><div><b>Pochette</b><button id="pcs">Chercher en ligne</button><label class="alt"><input type="file" id="pcf" accept="image/*">Choisir une image</label><button id="pcr">Retirer</button></div></div><p id="pcm" role="status"></p><button id="pb">Retour</button></section>
+
+<section id="edit" class="scr">
+  <header><button id="edb" class="ico" aria-label="Enregistrer et revenir"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><h2 id="edt"></h2><span id="edn"></span><span id="edm" role="status"></span></header>
+  <div class="edw"><canvas id="edc" aria-label="Partition : cliquer pour poser ou retirer une note"></canvas>
+    <aside><div class="edg"><button id="edp" class="big">Écouter</button><button id="edj">Essayer d'ici</button></div>
+      <div class="row"><span>Difficulté</span><div class="seg" id="edd" role="radiogroup" aria-label="Difficulté"></div></div>
+      <div class="row"><span>Grille</span><div class="seg" id="eds" role="radiogroup" aria-label="Grille"></div></div>
+      <div class="edg"><button id="edu">Annuler</button><button id="edr">Refaire</button><button id="edk">Copier</button><button id="edv">Coller</button><button id="edh">Notes liées</button><button id="edf">Fureur</button><button id="edq">Effacer</button><button id="edx">Quitter sans garder</button></div>
+      <dl class="aide"><div><dt>Clic</dt><dd>poser ou retirer une note</dd></div><div><dt>Clic et glisser</dt><dd>note tenue</dd></div><div><dt>Clic droit</dt><dd>note liée</dd></div><div><dt>Maj et glisser</dt><dd>sélectionner</dd></div><div><dt>Molette</dt><dd>avancer, avec Ctrl zoomer</dd></div><div><dt>1 à 5, F1 à F5</dt><dd>note sous la ligne</dd></div><div><dt>Espace</dt><dd>écouter</dd></div><div><dt>Ctrl Z, C, V</dt><dd>annuler, copier, coller</dd></div></dl></aside></div>
+</section>
+
+<section id="exp" class="scr mid"><h2>Exporter</h2><p id="expi"></p><button id="expc" class="big">Partition seule (.chart)</button><button id="exps">Paquet complet (.sng)</button><button id="expz">Dossier complet (.zip)</button><p id="expm" role="status"></p><button id="expb">Retour</button></section>
+
+<section id="loge" class="scr"><header><button id="lgb" class="ico" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><h2>Loge</h2><button id="lhas">Au hasard</button></header><div class="lg"><div id="ltabs" role="tablist" aria-label="Rayons de la loge"></div><div id="lpan"></div><p id="lgt"></p></div><div id="lsc" tabindex="0" role="img" aria-label="Ton guitariste. Fais-le tourner en glissant, ou avec les flèches gauche et droite."></div><div id="lnom"><b></b><span></span></div></section>
+
+<section id="hauts" class="scr"><header><button id="hfb" class="ico" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><h2>Hauts faits</h2><span id="hn"></span><button id="hlog">Loge</button></header><span class="pg gd"><i id="hbar"></i></span><div id="hcat" class="seg" role="radiogroup" aria-label="Catégorie"></div><ul id="hlist"></ul></section>
+
+<section id="settings" class="scr"><header><button id="sb" class="ico" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><h2>Réglages</h2></header>
+  <div id="tabs" role="tablist"></div>
+  <div id="pan">
+    <div data-p="img"><div class="row"><span>Qualité d'image</span><div class="seg" data-k="q"></div></div><p id="qi"></p><div class="row"><span>Images par seconde</span><div class="seg" data-k="cap"></div></div><p>30 images par seconde ménage la batterie du téléphone.</p><label class="ck"><input type="checkbox" id="showfps"> Afficher les images par seconde</label><label class="ck"><input type="checkbox" id="calm"> Réduire les flashs et les secousses</label></div>
+    <div data-p="son"><label class="row" for="vol"><span>Musique <output id="volv"></output></span><input type="range" id="vol" min="0" max="100" step="5"></label><label class="row" for="bas"><span>Graves des moments forts <output id="basv"></output></span><input type="range" id="bas" min="0" max="150" step="10"></label><label class="row" for="men"><span>Musique du menu <output id="menv"></output></span><input type="range" id="men" min="0" max="100" step="5"></label><label class="row" for="sfx"><span>Bruitages <output id="sfxv"></output></span><input type="range" id="sfx" min="0" max="100" step="5"></label><label class="row" for="off"><span>Décalage audio <output id="offv"></output></span><input type="range" id="off" min="-250" max="350" step="5"></label>
+      <button id="cal">Calibrer en tapant le tempo</button><p id="calt">Avec un casque Bluetooth, le son arrive en retard : calibre avant de jouer.</p><button id="snd">Tester le son</button><p id="sndt">Tu dois entendre quatre notes qui montent.</p><label class="ck"><input type="checkbox" id="alt"> Sortie audio de secours</label></div>
+    <div data-p="cmd"><div class="row"><span>Appareil <output id="devo"></output></span><div class="seg" data-k="dev"></div></div><div class="row"><span>Façon de jouer</span><div class="seg" data-k="play"></div></div><p id="pi"></p><h3>Clavier</h3><div id="bk" class="bind"></div><p id="kinf">Appuie sur tes touches : elles s'allument ici quand le jeu les reçoit. Pour en changer une, clique sur sa case.</p><h3>Guitare</h3><p id="gui"></p><button id="gub">Régler ma guitare pas à pas</button><label class="ck"><input type="checkbox" id="tilt"> Lever le manche déclenche la Fureur</label><h3>Manette</h3><div id="bp" class="bind"></div><p id="padi"></p><button id="defk">Remettre les commandes d'origine</button><div class="row"><span>Bouton Fureur à l'écran</span><div class="seg" data-k="side"></div></div></div>
+    <div data-p="spe"><p>Rien ici ne change la difficulté, sauf le rappel, qui rapporte des points en plus.</p>
+      <label class="ck"><input type="checkbox" id="fx_colere"> <span><b>Foule en colère</b> Si le concert tourne mal, elle hue et jette ce qui lui tombe sous la main</span></label>
+      <label class="ck"><input type="checkbox" id="fx_claps"> <span><b>Mains et voix du public</b> La salle tape sur le temps et acclame les longues séries</span></label>
+      <label class="ck"><input type="checkbox" id="fx_lueurs"> <span><b>Mer de lumières</b> Briquets et téléphones levés dans les passages calmes</span></label>
+      <label class="ck"><input type="checkbox" id="fx_ballons"> <span><b>Ballons géants</b> Lâchés sur la foule toutes les cent notes d'affilée</span></label>
+      <label class="ck"><input type="checkbox" id="fx_coeur"> <span><b>Dernière chance</b> Le son s'étouffe et ton cœur bat quand la salle va te lâcher</span></label>
+      <label class="ck"><input type="checkbox" id="fx_rappel"> <span><b>Rappel</b> À partir de quatre médiators, le public redemande ton meilleur passage, points doublés</span></label>
+      <label class="ck"><input type="checkbox" id="fx_photo"> <span><b>Photo du concert</b> Le meilleur instant, encadré avec ton score</span></label>
+      <label class="ck"><input type="checkbox" id="intro_on"> <span><b>Film d'ouverture</b> Joué au lancement, pendant que la scène se prépare</span></label></div>
+    <div data-p="jeu"><div class="row"><span>Langue</span><div class="seg" id="lng2" role="radiogroup" aria-label="Langue"></div></div><div class="row"><span>Le jeu se cale sur ma façon de gratter</span><div class="seg" data-k="cale"></div></div><p id="calei"></p><div class="row"><span>Couleurs des frettes</span><div class="seg" data-k="cols"></div></div><div class="row"><span>Forme des notes</span><div id="shp" class="shp" role="radiogroup" aria-label="Forme des notes"></div></div><div class="row"><span>La piste accélère avec la musique</span><div class="seg" data-k="flow"></div></div><label class="row" for="spd"><span>Vitesse des notes <output id="spdv"></output></span><input type="range" id="spd" min="70" max="160" step="5"></label><label class="ck"><input type="checkbox" id="updown"> Dans les rafales, relever la touche de grattage compte aussi</label><label class="ck"><input type="checkbox" id="nf"> Jouer sans risque d'échec</label><label class="ck"><input type="checkbox" id="vb"> Vibrations de la manette et du téléphone</label><label class="ck"><input type="checkbox" id="afs"> Passer en plein écran au lancement</label><label class="ck" id="gpul"><input type="checkbox" id="gpu"> Écouter les morceaux importés avec la carte graphique</label><button id="mes">Mesurer cet appareil</button><p id="mesr" role="status">Compare le temps d'écoute d'un morceau, au processeur puis avec la carte graphique.</p></div>
+  </div>
+</section>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

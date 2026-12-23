@@ -1,0 +1,26 @@
+LARSEN pour Windows
+
+1. Clic droit sur Larsen-Windows.zip, puis « Extraire tout ». Garde le dossier où tu veux, il n'y a rien à installer.
+2. Double-clic sur « Larsen.exe ». Le jeu s'ouvre en plein écran, en anglais. Le bouton FR de l'accueil le passe en français.
+   Windows peut afficher « Windows a protégé votre ordinateur », parce que le programme n'est pas signé
+   par un éditeur payant : « Informations complémentaires », puis « Exécuter quand même ».
+
+Commandes : F1 à F5 (ou les chiffres 1 à 5) pour les frettes, Entrée pour gratter, Espace pour la Fureur, Échap pour la pause.
+F11 passe en fenêtre ou en plein écran. Alt+F4 ou « Quitter » ferment le jeu.
+
+Guitare : branche une guitare Xbox 360 filaire en USB, avant ou pendant le jeu. Pour une autre guitare, passe par
+Réglages, Commandes, « Régler ma guitare pas à pas ».
+
+Tes morceaux : le jeu crée un dossier « Larsen » dans ta bibliothèque Musique. Poses-y tes MP3, WAV, OGG, FLAC, M4A,
+ou tes partitions .chart, .mid, .zip et .sng avec leur musique. Le jeu les voit arriver et propose d'écrire les partitions
+(« Ajouter ma musique »). Retirer un morceau dans le jeu ne supprime jamais ton fichier. N'ajoute que des musiques
+que tu as le droit d'utiliser.
+
+Rien n'est envoyé sur internet, à une exception près : si tu laisses la recherche de pochette active, le titre et le groupe
+d'un morceau ajouté sont envoyés à MusicBrainz et au Cover Art Archive.
+
+Records, réglages et partitions sont gardés dans %AppData%\Larsen. Si tu as joué à la version 2, le jeu continue
+d'utiliser les dossiers « Larsen 2 » existants : rien n'est perdu.
+
+ATTENTION : les concerts contiennent des flashs et des lumières clignotantes, qui peuvent gêner les personnes
+photosensibles. Réglages, Image, « Réduire les flashs et les secousses » les adoucit.

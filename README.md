@@ -1,0 +1,120 @@
+# Larsen
+
+**English** · [Français](README.fr.md)
+
+A free, open-source metal rhythm game for PC and phones. A furious rooster in a top hat plays lead guitar, a masked band plays along, and any song you own can become a playable track.
+
+![The rooster playing La Comète écarlate on a five-fret highway](images/concert.jpg)
+
+| Title screen | Battle |
+|---|---|
+| ![Title screen](images/title.jpg) | ![Two highways, rooster against Octo Diva](images/battle.jpg) |
+| **Chart editor** | **Dressing room** |
+| ![Chart editor](images/editor.jpg) | ![Dressing room](images/dressing-room.jpg) |
+
+> **Photosensitivity warning.** The concerts contain flashes and blinking lights. Settings, Picture, "Reduce flashes and shaking" softens them.
+
+## Play
+
+**Windows:** download `Larsen-Windows.zip` from the [latest release](../../releases/latest), extract it and run `Larsen.exe`. There is nothing to install. The program is not signed, so Windows may warn you: "More info", then "Run anyway".
+
+**From source** (any system, needs [Node.js](https://nodejs.org) 22 or later):
+
+```
+npm install
+npm run dev
+```
+
+Then open the address shown. Add `-- --host` to reach it from a phone on the same Wi-Fi.
+
+The game starts in English. The FR button on the title screen switches it to French.
+
+### Controls
+
+| | Frets | Strum | Fury |
+|---|---|---|---|
+| Keyboard | F1 to F5, or 1 to 5 | Enter | Space |
+| Wired Xbox 360 guitar | fret buttons | strum bar | tilt the guitar, or Back |
+| Gamepad | A B Y X LB | D-pad up or down | Select |
+| Phone | tap the string when the note reaches the pick | | tap the Fury button |
+
+Hold the fret, then strum. Notes with a white top play without strumming. Every key can be changed, and a direct-keys mode plays without strumming at all.
+
+### Guitars
+
+Plug a wired Xbox 360 guitar into a USB port: on Windows the game recognises it, with its whammy bar and tilt sensor. For any other guitar, use Settings, Controls, "Set up my guitar step by step".
+
+This support follows the public documentation of the controllers and was tested with simulated guitars only. If yours misbehaves, please open an issue and say which model it is.
+
+## What is in it
+
+- **Twelve original songs** of 3 to 4 min 30, seven stages, four difficulties, and a highway that speeds up when the music does.
+- **Battle:** pull the crowd to your side, against seven computer rivals or a second player on the same screen.
+- **Signed scores:** put your name on the wall of records after a show.
+- **A chart editor** for every song, built-in or imported, with undo, copy and paste, and a "Try from here" button.
+- **A crowd with opinions:** play badly enough and things start flying at the stage. Can be turned off.
+- **Practice** at 50 to 100 % speed without changing the pitch, challenges, 54 achievements, eight guitarists to dress up. Unlocks are cosmetic only.
+- **Timing you control:** the game can follow your timing, follow it during the song only, or never adjust.
+- Stage effects such as camera moves, crowd claps and controller vibration can each be turned off.
+
+## Your own music
+
+"Add my music" listens to MP3, WAV, OGG, FLAC or M4A files and writes the four charts by itself, on your device. Nothing is uploaded. Only add music you have the right to use.
+
+**How faithful is it?** Not perfect. We measured it on two commercial metal songs that were never used for training, against charts made by hand, with a tolerance of 45 ms:
+
+| | Notes in the chart that are really played | Played notes found |
+|---|---|---|
+| Fast power metal, Normal | 85 % | |
+| Fast power metal, Expert | 84 % | 72 % |
+| Long instrumental, Normal | 76 % | |
+| Long instrumental, Expert | 72 % | 75 % |
+
+It does best on clear rhythm guitar, and worst where several guitars, bass and keys share the lead, or when there is no guitar at all. When you want an exact chart:
+
+- load a community chart (`.chart`, `.mid`, `.zip`, `.sng` or a whole folder) on top of your song: the game lines it up with your recording and writes any missing difficulty;
+- or fix the notes yourself in the chart editor.
+
+Charts can be exported for [Clone Hero](https://clonehero.net) and [YARG](https://yarg.in). Exported packages contain the music itself: do not share one if the music is not yours.
+
+## Build
+
+| Command | Result |
+|---|---|
+| `npm run build` | `dist/`, a static site to host anywhere |
+| `npm run windows` | `dist-app/Larsen-Windows.zip`, built on the official Electron release (checksum verified) |
+| `npm run audio` | renders the twelve songs again (a few minutes, needs `ffmpeg`) |
+
+## Code map
+
+| Path | Role |
+|---|---|
+| `src/main.js` | Screens and game flow |
+| `src/game.js`, `guitar.js`, `duel.js` | Rules and score, five-fret guitar, battle |
+| `src/input.js`, `manette.js` | Keyboard, touch, gamepads and guitars |
+| `src/analyse.js`, `ears.js`, `net.js`, `weights.js`, `gpu.js` | Listening to a song: spectra, a small neural network (165,000 weights, CPU or WebGPU), tempo, charts for each difficulty |
+| `src/charts.js`, `export.js`, `editeur.js` | Community charts, export, chart editor |
+| `src/stage.js`, `band.js`, `public.js`, `themes.js`, `highway.js`, `post.js` | Stage, musicians, crowd, sets, highway, image effects |
+| `src/i18n.js`, `en.js` | Languages. French is the source text, `en.js` is the English table |
+| `studio/` | Song scores in text form, synthesiser, and training of the listening network (`studio/train`) |
+| `blender/` | Models as `.blend` files, and the Python scripts that build them |
+| `app/` | Windows program |
+
+Comments in the code are in French.
+
+## Contributing
+
+Bug reports, translations, guitar reports and pull requests are welcome. Never attach copyrighted songs or charts of commercial songs to an issue or a pull request.
+
+## Licences
+
+| What | Licence |
+|---|---|
+| Code | [MIT](LICENSE) |
+| Twelve songs, charts, models, stages, cover art | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Larsen, trixxlab" |
+| Three menu tracks and the opening film (`public/menu/`) | © 2026 trixxlab, all rights reserved. Shared with the game only |
+| Third-party code and fonts | [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) |
+
+Details, and credits for the sound collections used to train the listening network, are in [LICENCE-musiques-et-modeles.txt](LICENCE-musiques-et-modeles.txt). The game was made with the help of artificial intelligence tools.
+
+Larsen is an independent project. It is not affiliated with or endorsed by Activision (Guitar Hero), Harmonix (Rock Band), Microsoft (Xbox), Clone Hero, YARG or MetaBrainz. No commercial song or chart ships with the game.

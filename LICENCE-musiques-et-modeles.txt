@@ -1,0 +1,72 @@
+LARSEN: WHO MAY DO WHAT                                        (version française plus bas)
+
+CODE
+  MIT licence, see LICENSE. (c) 2026 trixxlab
+
+THE TWELVE SONGS, 3D MODELS, STAGES, CHARACTERS, COVER ART AND CHARTS
+  Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+  You may reuse them, change them and even sell the result, as long as you credit "Larsen, trixxlab".
+
+THE THREE MENU TRACKS (public/menu/*.mp3) AND THE OPENING FILM (public/menu/ouverture.mp4)
+  (c) 2026 trixxlab, all rights reserved. They may be copied as part of an unmodified copy of the game,
+  not extracted, reused or shared on their own. If you publish a modified version, replace them.
+
+THE NAME "LARSEN" AND THE ROOSTER EMBLEM
+  Please give a modified version its own name and its own emblem, so that players can tell them apart.
+
+HOW IT WAS MADE
+  The code, the songs, the models and the images were made with the help of artificial intelligence tools.
+
+SONGS YOU ADD YOURSELF
+  They are not covered by any of this and stay subject to the rights of their authors. The game never uploads them.
+  Do not share an exported package that contains music you do not own.
+
+THIRD-PARTY PARTS (full texts in public/licences.txt, "THIRD-PARTY-NOTICES.txt" in the Windows version)
+  - three.js, with fflate and SMAA: MIT licence.
+  - Grenze Gotisch, Big Shoulders Display and Barlow Condensed typefaces: SIL Open Font License 1.1.
+  - Electron (Windows version only): MIT licence, with Chromium and FFmpeg, see LICENSES.chromium.html.
+  - Cover art found online at the player's request: MusicBrainz and the Cover Art Archive. It stays on the
+    player's device and belongs to its authors.
+
+THE LISTENING NETWORK (src/weights.js)
+  Trained only on exercises and mixes built by studio/train, on Larsen's own songs, and on four sound collections,
+  all under CC BY 4.0. The recordings were cut up, transposed, amplified and mixed. None of them is in the project.
+  - GuitarSet, Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, ISMIR 2018, https://zenodo.org/records/3371780
+  - Groove MIDI Dataset, J. Gillick, A. Roberts, J. Engel, D. Eck and D. Bamman, ICML 2019
+  - NSynth, J. Engel, C. Resnick, A. Roberts, S. Dieleman, D. Eck, K. Simonyan and M. Norouzi, 2017
+  - VocalSet, J. Wilkins, P. Seetharaman, A. Wahl and B. Pardo, ISMIR 2018
+  No commercial recording and no chart of a commercial song was used to train it.
+
+TRADEMARKS
+  Larsen is an independent project. It is not affiliated with, endorsed by or derived from Guitar Hero, Rock Band,
+  Clone Hero, YARG, Microsoft or Xbox. These names belong to their owners and are only used to say what the game
+  works with.
+
+------------------------------------------------------------------------------------------------------------------
+
+LARSEN : QUI A LE DROIT DE FAIRE QUOI
+
+CODE
+  Licence MIT, voir LICENSE. (c) 2026 trixxlab
+
+LES DOUZE MORCEAUX, LES MODÈLES 3D, LES DÉCORS, LES PERSONNAGES, LES POCHETTES ET LES PARTITIONS
+  Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/deed.fr
+  Tu peux les réutiliser, les modifier et même vendre le résultat, en citant « Larsen, trixxlab ».
+
+LES TROIS MUSIQUES DU MENU (public/menu/*.mp3) ET LE FILM D'OUVERTURE (public/menu/ouverture.mp4)
+  (c) 2026 trixxlab, tous droits réservés. Ils peuvent être copiés avec une copie non modifiée du jeu,
+  mais ni extraits, ni réutilisés, ni partagés seuls. Si tu publies une version modifiée, remplace-les.
+
+LE NOM « LARSEN » ET L'EMBLÈME DU COQ
+  Donne à une version modifiée son propre nom et son propre emblème, pour que les joueurs s'y retrouvent.
+
+COMMENT C'EST FAIT
+  Le code, les morceaux, les modèles et les images ont été réalisés avec l'aide d'outils d'intelligence artificielle.
+
+LES MORCEAUX QUE TU AJOUTES
+  Rien de tout cela ne les concerne : ils restent soumis aux droits de leurs auteurs. Le jeu ne les envoie nulle part.
+  Ne partage pas un paquet exporté qui contient une musique qui n'est pas à toi.
+
+CE QUI VIENT D'AILLEURS, LE RÉSEAU D'ÉCOUTE, LES MARQUES
+  Voir la liste ci-dessus. Le réseau d'écoute n'a été entraîné sur aucun enregistrement du commerce, ni sur aucune
+  partition de titre du commerce. Larsen est un projet indépendant, sans lien avec les marques citées.

@@ -1,0 +1,11 @@
+{
+  "name": "larsen",
+  "productName": "Larsen",
+  "private": true,
+  "version": "3.0.0",
+  "description": "Open-source metal rhythm game",
+  "main": "main.cjs",
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

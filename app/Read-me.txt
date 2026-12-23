@@ -1,0 +1,25 @@
+LARSEN for Windows
+
+1. Right-click Larsen-Windows.zip, then "Extract All". Keep the folder wherever you like: there is nothing to install.
+2. Double-click "Larsen.exe". The game opens full screen, in English. EN / FR on the title screen changes the language.
+   Windows may say "Windows protected your PC", because the program is not signed by a paying publisher:
+   click "More info", then "Run anyway".
+
+Keys: F1 to F5 (or 1 to 5) for the frets, Enter to strum, Space for Fury, Esc to pause.
+F11 switches between window and full screen. Alt+F4 or "Quit" closes the game.
+
+Guitar: plug a wired Xbox 360 guitar in over USB before or during the game. For any other guitar, use
+Settings, Controls, "Set up my guitar step by step".
+
+Your songs: the game creates a "Larsen" folder in your Music library. Drop your MP3, WAV, OGG, FLAC or M4A files there,
+or your .chart, .mid, .zip and .sng charts with their music. The game sees them arrive and offers to write the charts
+("Add my music"). Removing a song in the game never deletes your file. Only add music you have the right to use.
+
+Nothing is sent over the internet, with one exception: if you leave cover art search on, the title and band name
+of a song you add are sent to MusicBrainz and the Cover Art Archive.
+
+Scores, settings and charts are kept in %AppData%\Larsen. If you played version 2, the game keeps using
+the existing "Larsen 2" folders, so nothing is lost.
+
+WARNING: the concerts contain flashes and blinking lights, which can bother photosensitive people.
+Settings, Picture, "Reduce flashes and shaking" softens them.

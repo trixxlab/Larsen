@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-pc
+dist-app
+.tmp
+
+# Python et Blender
+__pycache__/
+*.blend1

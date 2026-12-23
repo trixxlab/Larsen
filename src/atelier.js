@@ -1,0 +1,46 @@
+// Atelier du joueur : éditeur de partition, export vers Clone Hero et YARG, pochettes. Relie ces modules à l'interface.
+import { tr } from './i18n.js';
+import { Editor, SNAPS } from './editeur.js'; import * as X from './export.js'; import * as P from './pochette.js'; import { DIFFS } from './chart.js';
+const $ = id => document.getElementById(id);
+// o : { A, LB, sv, save, song(), chart(s, d), guitar(), sound(s), bare(s), cache, show, screen(), list(), part(), cover(s), count, fail(e), loading(s), test(from), songs() }
+export function atelier(o) {
+  const { A, LB, sv } = o; let ed = null, song = null, diff = 0, say = 0; const grille = s => { const b = 60 / s.bpm, a = s.t0 - Math.ceil(s.t0 / (4 * b)) * 4 * b; return Array.from({ length: Math.ceil((s.dur - a) / b) + 1 }, (_, i) => a + i * b); };
+  const slot = () => (o.guitar() ? 'charts' : 'charts4'), store = () => o.garde(song), msg = (t, ms = 2600) => { $('edm').textContent = t; clearTimeout(say); say = setTimeout(() => { $('edm').textContent = ''; }, ms); };
+  // ─── éditeur ───
+  const tuples = c => c.map(n => [n.t, n.l, n.d || 0, n.h ? 1 : 0, n.sp || 0]);
+  function bar() {
+    if (!ed) return; $('edp').textContent = ed.on ? tr('Pause') : tr('Écouter'); $('edu').disabled = !ed.undo_.length; $('edr').disabled = !ed.redo_.length; $('edv').disabled = !ed.clip; $('edt').textContent = song.title; const n = o.count(ed.N.map(x => ({ t: x[0] }))); $('edn').textContent = `${n} note${n > 1 ? 's' : ''}${ed.dirty ? tr(', modifiée') : ''}`;
+    $('eds').innerHTML = SNAPS.map(([v, t]) => `<button role="radio" data-v="${v}" aria-checked="${v === ed.snap}">${t}</button>`).join(''); $('edd').innerHTML = DIFFS.map((d, i) => `<button role="radio" data-v="${i}" aria-checked="${i === diff}">${d.name}</button>`).join('');
+  }
+  function keepIt() { if (!ed?.dirty) return false; const k = slot(); song[k] = [...(song[k] || [null, null, null, null])]; song[k][diff] = ed.N.map(n => [...n]); if (song.src === 'com') song.mod = { ...song.mod, [diff]: 1 }; store(); o.cache.clear(); ed.dirty = false; return true; }
+  function open(bufs, t = null) { const cv = $('edc'); if (ed) ed.close(); ed = new Editor({ canvas: cv, song, beats: song.beats || grille(song), lanes: o.guitar() ? 5 : 4, notes: tuples(o.chart(song, diff)), audio: A, bufs, change: bar, active: () => o.screen() === 'edit' }); if (t != null) ed.t = t; o.show('edit'); ed.size(); bar(); self.__ed = ed; }
+  let last = null; async function edit(t = null) { song = o.song(); diff = sv.diff; o.loading(song); try { last = await o.sound(song); open(last, t); } catch (e) { o.fail(e); } }
+  function quit(keep = true) { const k = keep && keepIt(); if (ed) ed.close(); ed = null; if (o.usage() === 'edit') { o.songs(); if (k) o.did('edit'); return; } o.part(); if (k) o.did('edit'); if (k) $('pinf').textContent += tr(' Tes changements sont enregistrés.'); }
+  $('pedit').onclick = () => { A.init(); edit(); }; $('edb').onclick = () => quit(true); $('edx').onclick = () => quit(false); $('edp').onclick = () => { ed.play(); bar(); }; $('edu').onclick = () => ed.back(); $('edr').onclick = () => ed.again(); $('edh').onclick = () => ed.tie(); $('edf').onclick = () => { if (!ed.sel) return msg(tr('Sélectionne d\'abord un passage : Maj et glisser.')); ed.fury(); }; $('edk').onclick = () => { ed.copy(); bar(); if (ed.clip) msg(tr`${ed.clip.length} notes copiées.`); }; $('edv').onclick = () => ed.paste(); $('edq').onclick = () => ed.erase();
+  $('eds').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { ed.snap = +b.dataset.v; bar(); ed.draw(); } }; $('edd').onclick = e => { const b = e.target.closest('[data-v]'); if (!b || +b.dataset.v === diff) return; const k = keepIt(), t = ed.t; diff = sv.diff = +b.dataset.v; o.save(); open(last, t); if (k) msg(tr('Changements enregistrés.')); };
+  $('edj').onclick = () => { const t = ed.t; keepIt(); ed.close(); ed = null; o.test(t, () => edit(t)); }; addEventListener('resize', () => ed?.size());
+  // ─── export ───
+  function exp() { song = o.song(); const g = song.custom; $('expi').textContent = tr`${song.title} : les quatre difficultés pour guitare cinq frettes, avec le tempo, les parties, les notes liées et la Fureur (Star Power). ${g ? tr('Le paquet complet contient ton fichier audio : garde-le pour toi.') : tr('Morceau original, musique sous licence CC BY 4.0.')}`; $('expm').textContent = ''; $('exps').textContent = g ? tr('Paquet complet, avec ma musique (.sng)') : tr('Paquet complet (.sng)'); o.show('exp'); }
+  const four = () => [0, 1, 2, 3].map(d => o.chart(song, d, true)), name = () => `${song.artist || (song.custom ? '' : 'Fonte Noire')}${song.artist || !song.custom ? ' - ' : ''}${song.title}`;
+  // plusieurs pistes par côté : on écrit le mélange décodé (un Blob vide force le passage en WAV)
+  async function files() { let src, dec = () => A.cache.get(song.id); if (song.custom) { const f = await LB.file(song.id); await o.sound(song); src = !f.b ? { b: f } : f.b.length === 1 && f.g.length <= 1 ? { b: f.b[0], g: f.g[0] } : { b: new Blob(), g: f.g.length ? new Blob() : null }; } else { const g = async k => { const r = await fetch(`./audio/${song.id}-${k}.mp3`); if (!r.ok) throw new Error('audio ' + r.status); return r.blob(); }; src = { b: await g('b'), g: await g('g') }; }
+    return X.pack(song, four(), src, dec, await art()); }
+  async function art() { if (song.art) return P.unpackArt(song.art); const svg = o.cover(song).match(/<svg[\s\S]*<\/svg>/)?.[0]; if (!svg) return null; try { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.includes('xmlns') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')); i.width = i.height = 512; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(i, 0, 0, 512, 512); return await new Promise(r => c.toBlob(r, 'image/png')); } catch { return null; } }
+  const work = async (b, f) => { const t = b.textContent; b.disabled = true; $('expm').textContent = tr('Préparation…'); try { $('expm').textContent = await f(); } catch (e) { console.error(e); $('expm').textContent = tr`L'export n'a pas marché (${e.message}).`; } b.disabled = false; b.textContent = t; };
+  $('pexp').onclick = $('exp1').onclick = () => { A.init(); A.ui(); exp(); }; $('expb').onclick = () => (song.custom ? o.part() : o.songs());
+  // en ligne : pas d'accès aux sites de pochettes, et seuls certains types de fichiers peuvent être enregistrés
+  if (X.enligne()) { for (const k of ['expc', 'exps', 'pcs']) $(k).hidden = true; $('web').parentElement.hidden = true; }
+  $('expc').onclick = e => work(e.target, async () => { await X.give(name() + '.chart', X.toChart(song, four()), 'text/plain'); return tr('Partition enregistrée dans tes téléchargements.'); });
+  $('exps').onclick = e => work(e.target, async () => { await X.give(name() + '.sng', X.toSng({ ...X.meta(song) }, await files())); return tr('Paquet enregistré. Range le fichier .sng dans le dossier de morceaux de Clone Hero ou de YARG.'); });
+  $('expz').onclick = e => work(e.target, async () => { const F = await files(), d = name().replace(/[\\/:*?"<>|]/g, '-') + '/'; await X.give(name() + '.zip', X.toZip(Object.fromEntries([...Object.entries(F), ['song.ini', X.toIni(song)]].map(([k, v]) => [d + k, v]))), 'application/zip'); return tr('Dossier compressé enregistré. Décompresse-le dans ton dossier de morceaux.'); });
+  // ─── pochettes ───
+  // cherche dans le fichier puis en ligne ; ne bloque jamais l'import
+  async function findArt(s, ab, web = sv.web) {
+    try { const b = ab && P.inside(ab); if (b) { s.art = await P.fit(b); return 'fichier'; } } catch (e) { console.warn('pochette du fichier :', e.message); } if (!web) return ''; const r = await P.search(s.title, s.artist, s.dur); if (!r) return ''; s.art = await P.fit(r.blob); return 'ligne';
+  }
+  const paint = () => { $('pcov').innerHTML = o.cover(o.song()); $('pcr').style.display = o.song().art ? '' : 'none'; };
+  $('pcs').onclick = async e => { const s = o.song(), b = e.target; b.disabled = true; $('pcm').textContent = tr('Recherche…'); try { const r = await P.search(s.title, s.artist, s.dur); if (r) { s.art = await P.fit(r.blob); LB.edit(o.bare(s)); $('pcm').textContent = tr`Trouvée : ${r.album}.`; } else $('pcm').textContent = tr('Rien de sûr à ce nom. Vérifie le titre et le groupe avec « Renommer », ou choisis une image.'); } catch (e) { console.warn(e); $('pcm').textContent = tr('La recherche en ligne ne répond pas d\'ici. Choisis une image de ton appareil.'); } b.disabled = false; paint(); };
+  $('pcf').onchange = async e => { const f = e.target.files[0], s = o.song(); e.target.value = ''; if (!f) return; try { s.art = await P.fit(f, 420); LB.edit(o.bare(s)); $('pcm').textContent = ''; } catch { $('pcm').textContent = tr('Cette image n\'a pas pu être lue.'); } paint(); };
+  $('pcr').onclick = () => { const s = o.song(); delete s.art; LB.edit(o.bare(s)); $('pcm').textContent = ''; paint(); };
+  return { donne: X.give, findArt, paint, quit, edit, exp, get ed() { return ed; }, back() { const s = o.screen(); if (s === 'edit') { quit(true); return true; } if (s === 'exp') { $('expb').click(); return true; } return false; } };
+}

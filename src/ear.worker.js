@@ -1,0 +1,3 @@
+// Ouvrier d'écoute : une tranche du morceau, sur son propre cœur.
+import { Chunk } from './chunk.js'; import { stretch } from './stretch.js';
+let c = null; self.onmessage = async ({ data: d }) => { try { if (d.k === 'go') { c = new Chunk(d); const r = await c.listen((p, s) => self.postMessage({ k: 'p', p, s })); self.postMessage({ k: 'ok', r }, [r.on.buffer, r.hold.buffer, r.chord.buffer, r.nrg.buffer, ...r.flux.map(f => f.buffer)]); } else if (d.k === 'st') { const r = stretch(d.ch, d.rate, d.sr); self.postMessage({ k: 'ok', r }, r.map(x => x.buffer)); } else { const r = c.prints(d.l); self.postMessage({ k: 'ok', r }, [r.buffer]); } } catch (e) { self.postMessage({ k: 'ko', e: String(e?.message || e) }); } };
