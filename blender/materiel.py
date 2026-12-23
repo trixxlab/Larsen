@@ -1,4 +1,4 @@
-# Instruments, batterie, amplis, structure de scène. Usage : python materiel.py instruments|batterie|scene
+# Instruments, amplis, structure de scène, et pièces de base de la batterie (assemblée dans batterie.py). Usage : python materiel.py instruments|scene|decor
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from atelier import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'models'); TMP = os.environ.get('LARSEN_TMP', '')
@@ -54,7 +54,7 @@ def instrument(n):
         for q in range(5): a = np.array(out[45]) * (0.55 + q * 0.09); K.tube([(a[0] + 0.03, a[1] - 0.02, W / 2 + 0.002), (a[0], a[1], W / 2 + 0.003), (a[0] - 0.02, a[1] + 0.035, W / 2)], 0.0022, Mat(0x6a5a3a, g=0.3), 5)
     return K.build('g_' + n)
 
-# ------------------------------------------------------------------ batterie (origine au sol, public vers +z)
+# ------------------------------------------------------------------ pièces de batterie, reprises par batterie.py (origine au sol, public vers +z)
 def shell(K, c, r, h, R, lac, lugs=8, front=False, head=WHITE):
     K.push(c, R); g = h / 2; K.lathe([(r * 0.985, -g), (r, -g + 0.004), (r, g - 0.004), (r * 0.985, g)], lac, n=30)
     for s in (-1, 1):
@@ -74,30 +74,6 @@ def cymbal(n, r, m, cup=0.23, bend=0.10, china=False):
     for i in range(k + 1): u = i / k; x = r * u; y = 0.020 * (1 - (u / cup) ** 2) + r * bend * 0.35 if u < cup else r * bend * 0.35 * (1 - ((u - cup) / (1 - cup)) ** 1.7); y += (0.0011 * (i % 2) if cup < u < 0.97 else 0); y += (max(0, u - 0.80) * r * 1.15 if china else 0); P.append((max(x, 0.0001), y))
     top = P[::-1]; K.lathe(top, m, n=36); K.lathe([(x, y - 0.0022) for x, y in P[::4] + P[-1:]], m, n=36); K.lathe([(r, P[-1][1] - 0.0022), (r + 0.0006, P[-1][1] - 0.001), (r, P[-1][1])], m, n=36)
     K.lathe([(0.018, 0), (0.018, 0.010), (0.007, 0.012), (0.007, 0.030), (0.011, 0.031), (0.011, 0.043), (0, 0.045)], Mat(0x8a1a1a, g=0.1), (0, r * bend * 0.35 + 0.020, 0), n=12); return K.build(n, 60)
-def kit():
-    K = Kit(); lac = Mat(0x6a0d16, 0x2c0509, g=0.94, m=0.35, wear=0.1, wc=0x2a0a0a, vary=1); U = lambda rx=0, rz=0: euler(rx, 0, rz)
-    shell(K, (-0.24, 0.62, 0.36), 0.170, 0.135, U(0.12), Mat(0x9aa0aa, g=0.9, m=1.0, wear=0.2, wc=0xffffff), 10); shell(K, (-0.20, 0.86, 0.72), 0.150, 0.190, U(0.42, -0.10), lac, 6); shell(K, (0.16, 0.86, 0.72), 0.165, 0.210, U(0.42, 0.10), lac, 6); shell(K, (0.56, 0.52, 0.34), 0.215, 0.360, U(0.08), lac, 8)
-    for s in (-1, 1):
-        shell(K, (s * 0.36, 0.345, 0.92), 0.330, 0.440, U(math.pi / 2), lac, 10, True, Mat(0x0d0b10, g=0.55)); 
-        for q in (-1, 1): K.cyl((s * 0.36 + q * 0.25, 0.20, 1.02), (s * 0.36 + q * 0.36, 0.0, 1.14), 0.009, CHROME, n=8); K.ball((s * 0.36 + q * 0.36, 0.012, 1.14), 0.016, RUBBER, 8)
-        # pédales
-        K.box((s * 0.33, 0.012, 0.50), (0.060, 0.008, 0.17), IRON, None, 0.004); K.box((s * 0.33, 0.055, 0.50), (0.042, 0.006, 0.145), STEEL, euler(-0.22, 0, 0), 0.003); [K.cyl((s * 0.33 + q * 0.052, 0.015, 0.645), (s * 0.33 + q * 0.046, 0.215, 0.665), 0.007, CHROME, n=8) for q in (-1, 1)]; K.cyl((s * 0.33 - 0.060, 0.21, 0.665), (s * 0.33 + 0.060, 0.21, 0.665), 0.006, CHROME, n=8); K.cyl((s * 0.33, 0.21, 0.665), (s * 0.33, 0.37, 0.640), 0.004, CHROME, n=6); K.ball((s * 0.33, 0.38, 0.652), 0.026, Mat(0xd8d0c0, g=0.1), 10); K.lathe([(0.018, 0), (0.024, 0.004), (0.024, 0.016), (0.018, 0.020)], CHROME, (s * 0.33 - 0.010, 0.21, 0.665), euler(0, 0, -1.5708), 14)
-        for i in range(4): K.torus((s * 0.33 + s * 0.052, 0.075 + i * 0.034, 0.648 + i * 0.004), 0.011, 0.0028, CHROME, euler(0, (i % 2) * 1.57, 0) @ euler(1.5708, 0, 0), 8, 5)
-    # portique tubulaire et cornes
-    K.tube([(-1.02, 0.02, 0.56), (-1.02, 0.95, 0.56), (-0.92, 1.03, 0.66), (-0.60, 1.05, 0.96), (0.0, 1.05, 1.10), (0.60, 1.05, 0.96), (0.92, 1.03, 0.66), (1.02, 0.95, 0.50), (1.02, 0.02, 0.50)], 0.019, STEEL, 10)
-    for x, z in ((-0.60, 0.96), (0.0, 1.10), (0.60, 0.96), (-1.02, 0.56), (1.02, 0.50)): K.box((x, 1.05 if abs(x) < 1 else 0.60, z), (0.030, 0.028, 0.030), IRON, None, 0.006)
-    for x in (-0.60, 0.60): K.cyl((x, 0.02, 0.96), (x, 1.05, 0.96), 0.017, STEEL, n=10)
-    for s in (-1, 1): K.tube([(s * 0.94, 1.03, 0.64), (s * 1.10, 1.10, 0.74), (s * 1.26, 1.28, 0.78), (s * 1.30, 1.50, 0.70), (s * 1.24, 1.68, 0.62)], 0.036, Mat(0xcfc3a4, 0x9a8a64, g=0.4, wear=0.3), 10, r1=0.003)
-    for i in range(9): u = i / 8; x = -0.52 + u * 1.04; K.torus((x, 0.995 - 0.075 * math.sin(u * math.pi) ** 1, 1.045 + 0.055 * math.sin(u * math.pi)), 0.021, 0.0052, IRON, euler(0, 0, 0.2 if i % 2 else 1.57), 10, 6)
-    K.cyl((-0.20, 0.80, 0.80), (-0.10, 1.04, 1.07), 0.009, CHROME, n=8); K.cyl((0.16, 0.80, 0.82), (0.10, 1.04, 1.07), 0.009, CHROME, n=8)
-    for i in range(3): a = 0.5 + i * TAU / 3; d = v3(math.sin(a), 0, math.cos(a)); K.cyl(v3(0.56, 0, 0.34) + d * 0.235 + v3(0, 0.30, 0), v3(0.56, 0.01, 0.34) + d * 0.255, 0.007, CHROME, n=6)
-    stand(K, -0.24, 0.36, 0.52, tri=0.20, a0=1.0); stand(K, -0.62, 0.40, 0.90, tri=0.20); stand(K, 0.86, 0.42, 1.00)
-    for x, y, z in ((-0.62, 1.30, 0.85), (0.62, 1.32, 0.85), (-0.95, 1.36, 0.55)): K.cyl((x * 0.97, 1.05, z + (0.08 if abs(x) < 0.9 else 0.02)), (x, y + 0.02, z), 0.0085, CHROME, n=8); K.ball((x * 0.97, 1.06, z + (0.08 if abs(x) < 0.9 else 0.02)), 0.018, IRON, 8)
-    # siège
-    K.lathe([(0, 0.36), (0.175, 0.36), (0.190, 0.385), (0.185, 0.43), (0.12, 0.45), (0, 0.45)], Mat(0x1a1216, g=0.5, grain=0.2, scale=120, wear=0.4, wc=0x5a4a50), (0, 0.10, -0.16), n=26); stand(K, 0, -0.16, 0.50, tri=0.26); K.lathe([(0.191, 0), (0.196, 0.004), (0.196, 0.012), (0.191, 0.016)], CHROME, (0, 0.475, -0.16), n=26)
-    B = Mat(0xd8a038, 0xa8741e, g=0.92, m=1.0, wear=0.3, wc=0xffe9b0, dirt=0.4); D = Mat(0x8a6428, 0x5a3e18, g=0.75, m=1.0, wear=0.5, wc=0xffd98a); st = Kit(); st.cyl((0, -0.06, 0), (0, 0.30, 0), 0.0078, Mat(0xdcb77c, g=0.5, wear=0.3, wc=0x9a7038), 0.0052, 8); st.ball((0, 0.31, 0), 0.0095, Mat(0xf0dcae, g=0.5), 8, (1, 1.5, 1))
-    return [K.build('kit'), cymbal('cy_h', 0.170, B, 0.26, 0.10), cymbal('cy_c', 0.240, B), cymbal('cy_d', 0.250, B), cymbal('cy_r', 0.265, D, 0.20, 0.09), cymbal('cy_x', 0.230, D, 0.24, 0.14, True), st.build('stick')]
-
 # ------------------------------------------------------------------ scène
 FN = [(-0.5, 0.24), (0.32, 0.24), (0.66, 0.14), (0.32, 0.05), (0.15, 0.0), (0.13, -0.14), (0.32, -0.25), (-0.32, -0.25), (-0.13, -0.14), (-0.15, 0.0), (-0.40, 0.08)]  # l'enclume de Fonte Noire
 def cab():
@@ -169,12 +145,12 @@ def caisse():
     K.plate([(x * 0.24, y * 0.24) for x, y in FN], 0.360, 0.3625, WHITE, (0, 0.22, 0)); return K.build('caisse')
 
 def go(what):
-    fresh(); S = dict(instruments=(lambda: [instrument(n) for n in ('vesper', 'magne', 'ivoire')], 1024, 3.0, 0.0016, 0.25, 'g'), batterie=(kit, 1024, 3.0, 0.002, 0.5, 'kit'), scene=(lambda: [cab(), ampli(), truss(), *lyre(), retour(), array(), pied(), caisse()], 1024, 4.0, 0.005, 0.5, 'scene'), decor=(lambda: [estrade(), nez()], 1024, 16.0, 0.006, 0.9, 'socle'))[what]; objs = S[0](); log(what, {o.name: ntri(o) for o in objs}); fast = 'vite' in sys.argv; w, R, keep = atlas(objs, what, S[1] // 2 if fast else S[1], bevel=S[3], aod=S[4], spread=S[2], ao=12 if fast else 48, margin=0.0025); out = split(w, keep, S[2]); w.hide_render = True
+    fresh(); S = dict(instruments=(lambda: [instrument(n) for n in ('vesper', 'magne', 'ivoire')], 1024, 3.0, 0.0016, 0.25, 'g'), scene=(lambda: [cab(), ampli(), truss(), *lyre(), retour(), array(), pied(), caisse()], 1024, 4.0, 0.005, 0.5, 'scene'), decor=(lambda: [estrade(), nez()], 1024, 16.0, 0.006, 0.9, 'socle'))[what]; objs = S[0](); log(what, {o.name: ntri(o) for o in objs}); fast = 'vite' in sys.argv; w, R, keep = atlas(objs, what, S[1] // 2 if fast else S[1], bevel=S[3], aod=S[4], spread=S[2], ao=12 if fast else 48, margin=0.0025); out = split(w, keep, S[2]); w.hide_render = True
     pack(os.path.join(OUT, S[5] + '.bin'), [geometry(o) for o in out], [(S[5], im := images(R, q=(84, 88, 80)))]); np.savez_compressed(os.path.join(TMP, S[5] + '-bake.npz'), **{k: (np.clip(v, 0, 1) * 255).astype(np.uint8) for k, v in R.items()}); return w, out, R, im
-VIEWS = dict(instruments=[('vesper', 'g_vesper', (0.1, 0.25, 1.9), (0.28, 0, 0), 42), ('magne', 'g_magne', (0.1, 0.25, 1.9), (0.28, 0, 0), 42), ('ivoire', 'g_ivoire', (0.1, 0.25, 1.9), (0.28, 0, 0), 46)], batterie=[('kit', 'kit', (0.7, 1.7, 3.2), (0, 0.72, 0.6), 42)], scene=[('cab', 'cab', (0.5, 0.2, 1.7), (0, 0, 0), 36), ('ampli', 'ampli', (0.3, 0.2, 1.3), (0, 0, 0), 38), ('caisse', 'caisse', (1, 1, 2), (0, .3, 0), 36)], decor=[('estrade', 'estrade', (1.5, 1.8, 4.5), (0, .5, -1), 50)])
+VIEWS = dict(instruments=[('vesper', 'g_vesper', (0.1, 0.25, 1.9), (0.28, 0, 0), 42), ('magne', 'g_magne', (0.1, 0.25, 1.9), (0.28, 0, 0), 42), ('ivoire', 'g_ivoire', (0.1, 0.25, 1.9), (0.28, 0, 0), 46)], scene=[('cab', 'cab', (0.5, 0.2, 1.7), (0, 0, 0), 36), ('ampli', 'ampli', (0.3, 0.2, 1.3), (0, 0, 0), 38), ('caisse', 'caisse', (1, 1, 2), (0, .3, 0), 36)], decor=[('estrade', 'estrade', (1.5, 1.8, 4.5), (0, .5, -1), 50)])
 if __name__ == '__main__':
     w, out, R, im = go(sys.argv[1])
-    for f, n, c, t, fov in VIEWS[sys.argv[1]]: preview(os.path.join(TMP, 'm-' + f + '.png'), [next(o for o in out if o.name.split('.')[0] == n)], R, c, t, (900, 560) if sys.argv[1] in ('instruments', 'batterie', 'decor') else (520, 560), fov, 12)
+    for f, n, c, t, fov in VIEWS[sys.argv[1]]: preview(os.path.join(TMP, 'm-' + f + '.png'), [next(o for o in out if o.name.split('.')[0] == n)], R, c, t, (900, 560) if sys.argv[1] in ('instruments', 'decor') else (520, 560), fov, 12)
     if 'vite' not in sys.argv:
         for i, o in enumerate(out): o.location.x = i * 2.5
         save(os.path.join(SRC, sys.argv[1] + '.blend'), out, [(sys.argv[1], im)])

@@ -49,7 +49,7 @@ The game starts in English. The FR button on the title screen switches it to Fre
 | Gamepad | A B Y X LB | D-pad up or down | Select |
 | Phone | tap the string when the note reaches the pick | | tap the Fury button |
 
-Hold the fret, then strum. Notes with a white top play without strumming. Every key can be changed, and a direct-keys mode plays without strumming at all.
+Hold the fret, then strum. Notes with a white top play without strumming. Every key can be changed, a direct-keys mode plays without strumming at all, and the highway can be mirrored for left-handed players.
 
 ### Guitars
 
@@ -63,7 +63,9 @@ This support follows the public documentation of the controllers and was tested 
 - **Battle:** pull the crowd to your side, against seven computer rivals or a second player on the same screen.
 - **Signed scores:** put your name on the wall of records after a show.
 - **A chart editor** for every song, built-in or imported, with undo, copy and paste, and a "Try from here" button.
-- **A crowd with opinions:** play badly enough and things start flying at the stage. Can be turned off.
+- **A crowd with opinions:** fans hold up signs with your name, but play badly enough and things start flying at the stage. Both can be turned off.
+- **Gig of the day:** one song and one challenge a day, with a streak, a next goal after each show and a concert poster to keep.
+- **Set list** you can sort and search, with a curve that shows how intense each song gets.
 - **Practice** at 50 to 100 % speed without changing the pitch, challenges, 54 achievements, eight guitarists to dress up. Unlocks are cosmetic only.
 - **Timing you control:** the game can follow your timing, follow it during the song only, or never adjust.
 - Stage effects such as camera moves, crowd claps and controller vibration can each be turned off.
@@ -106,9 +108,10 @@ Charts can be exported for [Clone Hero](https://clonehero.net) and [YARG](https:
 | `src/input.js`, `manette.js` | Keyboard, touch, gamepads and guitars |
 | `src/analyse.js`, `ears.js`, `net.js`, `weights.js`, `gpu.js` | Listening to a song: spectra, a small neural network (165,000 weights, CPU or WebGPU), tempo, charts for each difficulty |
 | `src/charts.js`, `export.js`, `editeur.js` | Community charts, export, chart editor |
-| `src/stage.js`, `band.js`, `public.js`, `themes.js`, `highway.js`, `post.js` | Stage, musicians, crowd, sets, highway, image effects |
+| `src/stage.js`, `band.js`, `public.js`, `pancartes.js`, `themes.js`, `dragon.js`, `highway.js`, `post.js` | Stage, musicians, crowd, fan signs, sets, bone dragon, highway, image effects |
+| `src/jour.js`, `affiche.js`, `hauts.js`, `palmares.js` | Gig of the day, concert poster, achievements, records |
 | `src/i18n.js`, `en.js` | Languages. French is the source text, `en.js` is the English table |
-| `studio/` | Song scores in text form, synthesiser, and training of the listening network (`studio/train`) |
+| `studio/` | Song scores in text form, synthesiser, training of the listening network (`studio/train`), and `enveloppes.py`, which reads the menu music to move the speakers |
 | `blender/` | Models as `.blend` files, and the Python scripts that build them |
 | `app/` | Windows program |
 | `site/` | Website, with a playable riff that runs on the game's own code |

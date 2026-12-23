@@ -49,7 +49,7 @@ Le jeu démarre en anglais. Le bouton FR de l'accueil le passe en français.
 | Manette | A B Y X LB | croix haut ou bas | Select |
 | Téléphone | toucher la corde quand la note atteint le médiator | | toucher le bouton Fureur |
 
-Tiens la frette, puis gratte. Les notes à dessus blanc passent sans gratter. Toutes les touches se changent, et un mode « touches directes » se joue sans gratter du tout.
+Tiens la frette, puis gratte. Les notes à dessus blanc passent sans gratter. Toutes les touches se changent, un mode « touches directes » se joue sans gratter du tout, et le manche s'inverse pour les gauchers.
 
 ### Guitares
 
@@ -63,7 +63,9 @@ Cette prise en charge suit la documentation publique des manettes et n'a été t
 - **Battle :** tire la foule de ton côté, contre sept rivaux ou un deuxième joueur sur le même écran.
 - **Scores signés :** inscris ton nom au mur des records après un concert.
 - **Un éditeur de partition** pour tous les morceaux, livrés ou importés, avec annuler, copier-coller et « Essayer d'ici ».
-- **Un public qui a des avis :** joue assez mal et des objets volent vers la scène. Désactivable.
+- **Un public qui a des avis :** il brandit des pancartes à ton nom, mais joue assez mal et des objets volent vers la scène. Les deux se coupent.
+- **Concert du jour :** un morceau et un défi par jour, avec une série à tenir, un prochain objectif après chaque concert et une affiche à garder.
+- **Un programme** qui se trie et se fouille, avec une courbe qui montre l'intensité de chaque morceau.
 - **Répétition** de 50 à 100 % de la vitesse sans changer la hauteur, défis, 54 hauts faits, huit guitaristes à habiller. Tout ce qui se débloque est cosmétique.
 - **Un calage que tu maîtrises :** le jeu peut suivre ton retard, le suivre pendant le morceau seulement, ou ne jamais s'ajuster.
 - Les effets de scène, comme les mouvements de caméra, les mains du public ou les vibrations, se coupent un par un.

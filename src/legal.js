@@ -2,7 +2,7 @@
 import { lang } from './i18n.js';
 const lien = (u, t = u.replace(/^https?:\/\//, '')) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`, li = l => `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`, CC = 'https://creativecommons.org/licenses/by/4.0/';
 const DATA = [['GuitarSet', 'Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello, 2018'], ['Groove MIDI Dataset', 'J. Gillick, A. Roberts, J. Engel, D. Eck, D. Bamman, 2019'], ['NSynth', 'J. Engel, C. Resnick, A. Roberts, S. Dieleman, D. Eck, K. Simonyan, M. Norouzi, 2017'], ['VocalSet', 'J. Wilkins, P. Seetharaman, A. Wahl, B. Pardo, 2018']];
-export const VERSION_JEU = '3.0.0';
+export const VERSION_JEU = '3.1.0';
 const FR = () => `<h3>Larsen ${VERSION_JEU}</h3><p>Un jeu de rythme libre, par trixxlab. Le code est ouvert, sous licence MIT : ${lien('https://github.com/trixxlab/Larsen')}. Le jeu a été écrit, modélisé et composé avec l'aide d'outils d'intelligence artificielle.</p>
 <h3>Lumières vives</h3><p>Le concert contient des flashs et des lumières qui clignotent. Ils peuvent gêner les personnes photosensibles et, dans de rares cas, provoquer une crise d'épilepsie. Réglages, Image, « Réduire les flashs et les secousses » les atténue. En cas de malaise, arrête de jouer et vois un médecin.</p>
 <h3>Musiques, images et modèles</h3>${li([`Les douze morceaux, joués par le synthétiseur du jeu, les modèles 3D, les décors et les pochettes : ${lien(CC, 'Creative Commons Attribution 4.0')}. Tu peux les réutiliser en citant « Larsen, trixxlab ».`, 'Les trois musiques du menu et le film d\'ouverture : © trixxlab, tous droits réservés. Ils se partagent avec le jeu, pas séparément.', 'Aucun enregistrement ni aucune partition d\'un titre du commerce n\'est livré avec le jeu.'])}

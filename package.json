@@ -1,7 +1,7 @@
 {
   "name": "larsen",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Larsen, an open-source metal rhythm game for PC and phones",
   "license": "MIT",
   "type": "module",
