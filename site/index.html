@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Larsen, the metal rhythm game with a rooster on lead guitar</title>
+<meta name="description" content="A free, open-source metal rhythm game for PC and phones. Twelve original songs, battles, a chart editor, and your own MP3s turned into songs you can play.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120c0e">
+<link rel="icon" href="coq.svg" type="image/svg+xml">
+<link rel="canonical" href="https://trixxlab.github.io/Larsen/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://trixxlab.github.io/Larsen/">
+<meta property="og:title" content="Larsen, a free metal rhythm game"><meta property="og:description" content="A rooster plays lead guitar. You do the rest. Play in your browser or on Windows.">
+<meta property="og:image" content="https://trixxlab.github.io/Larsen/media/share.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="coq" viewBox="0 0 120 120"><path fill="#d8143c" d="M36 60C26 58 22 48 28 42 24 34 32 26 40 30 42 24 52 24 54 30L64 56Z"/><path fill="#fff3e6" d="M40 112C38 92 36 78 40 66 45 50 66 44 78 54 88 62 90 74 88 84 86 96 92 104 96 108 86 116 72 118 60 118 52 118 46 116 40 112Z"/><path fill="#ff7a1a" d="M84 62C94 62 104 68 108 76 100 78 92 80 84 80 80 74 80 66 84 62Z"/><path fill="#c9500c" d="M85 80C92 80 98 80 102 79 98 87 90 89 84 86Z"/><path fill="#d8143c" d="M82 86C90 88 90 104 82 106 74 104 74 90 82 86Z"/><circle cx="70" cy="67" r="6.5" fill="#120c0e"/><circle cx="72" cy="65" r="2" fill="#fff"/><path fill="none" stroke="#120c0e" stroke-width="4" stroke-linecap="round" d="M60 56L78 61"/><g transform="rotate(-14 56 40)"><path fill="#120c0e" d="M34 6C44 2 68 2 78 6L74 40H38Z"/><path fill="#d8143c" d="M37.2 30H74.8L74 40H38Z"/><ellipse cx="56" cy="41" rx="34" ry="6.5" fill="#120c0e"/></g></symbol></svg>
+
+<header id="top">
+  <video id="hero" muted loop playsinline preload="auto" poster="media/hero.webp" aria-hidden="true" tabindex="-1"><source src="media/hero.mp4" type="video/mp4"></video>
+  <nav><div class="lg" role="group" aria-label="Language"><button data-l="en" lang="en" aria-label="English">EN</button><button data-l="fr" lang="fr" aria-label="Français">FR</button></div><a href="https://github.com/trixxlab/Larsen">GitHub</a></nav>
+  <div class="t">
+    <h1><span>Larsen</span><em aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#coq"/></svg></em></h1>
+    <p class="acc" data-t="acc">The metal rhythm game with a rooster on lead guitar.</p>
+    <p class="sou" data-t="sou">Free and open source. Twelve original songs, and any MP3 you own.</p>
+    <div class="bt"><a class="b o" href="play/" data-t="jouer">Play in your browser</a><a class="b" href="https://github.com/trixxlab/Larsen/releases/latest/download/Larsen-Windows.zip" data-t="win">Download for Windows</a><button class="b film" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span data-t="film">Watch the film</span></button></div>
+    <p class="mini" data-t="mini">No account, no ads. Contains flashing lights.</p>
+  </div>
+  <div id="film" hidden><video controls playsinline preload="none" poster="media/final.webp"></video><button class="b x" type="button" data-t="fermer">Close</button></div>
+</header>
+
+<main>
+<section id="riff">
+  <video id="decor" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" src="media/decor.mp4"></video><canvas id="c" aria-label="Playable note highway"></canvas>
+  <div class="intro">
+    <h2 data-t="r_h">Go on, play the riff.</h2>
+    <p data-t="r_p">This is the real game: its highway, its rules, twenty seconds of La Comète écarlate. Hit each note as it lands on its ring. Miss one and the guitar goes silent.</p>
+    <p class="k clavier"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> <span data-t="r_ou">or</span> <kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></p>
+    <p class="k doigt" data-t="r_d">Tap the strings with your thumbs.</p>
+    <button class="b o go" type="button" data-t="r_go">Start the riff</button>
+    <p class="mini" data-t="r_s">Sound on.</p>
+  </div>
+  <div class="jeu" hidden><b class="sc">0</b><span class="se"></span><button class="b" type="button" data-t="r_x">Stop</button></div>
+  <div class="dec" aria-hidden="true"></div>
+  <div class="fin" hidden role="status"><p class="pc"></p><p class="mot"></p><div class="bt"><a class="b o" href="play/" data-t="r_f">Play the whole set</a><button class="b re" type="button" data-t="r_re">Again</button></div></div>
+</section>
+
+<section id="songs">
+  <div class="in"><h2 data-t="s_h">Twelve songs you have never heard.</h2><p class="ch" data-t="s_p">Thrash, doom, folk, a ballad and a neoclassical epic, all made for the game. Press a cover to hear the chorus.</p><ol></ol></div>
+</section>
+
+<section id="band">
+  <div class="in"><h2 data-t="b_h">Eight guitarists. Eight egos.</h2><p class="ch" data-t="b_p">Pick yours and dress them up. Every hat, cape and guitar is earned by playing. Nothing is for sale.</p><div class="tr"><figure><img src="media/cast/coq.webp" alt="" width="560" height="560" loading="lazy"><figcaption><b data-t="n_coq">Coq'n'Roll</b><span data-t="d_coq">Up early, plays loud</span></figcaption></figure><figure><img src="media/cast/grillepain.webp" alt="" width="560" height="560" loading="lazy"><figcaption><b data-t="n_grillepain">Toaster 3000</b><span data-t="d_grillepain">Set to extra crispy</span></figcaption></figure><figure><img src="media/cast/papy.webp" alt="" width="560" height="560" loading="lazy"><figcaption><b data-t="n_papy">Papy Larsen</b><span data-t="d_papy">Deaf since 1974, so what?</span></figcaption></figure><figure><img src="media/cast/pieuvra.webp" alt="" width="560" height="560" loading="lazy"><figcaption><b data-t="n_pieuvra">Octo Diva</b><span data-t="d_pieuvra">Eight tentacles, zero wrong notes</span></figcaption></figure><figure><img src="media/cast/brushing.webp" alt="" width="560" height="560" loading="lazy"><figcaption><b data-t="n_brushing">Blow-Dry the Yeti</b><span data-t="d_brushing">Extra-hold hairspray</span></figcaption></figure><figure><img src="media/cast/magne.webp" alt="" width="560" height="560" loading="lazy"><figcaption><b data-t="n_magne">Magne</b><span data-t="d_magne">Black helm, blacksmith's arms</span></figcaption></figure><figure><img src="media/cast/ivoire.webp" alt="" width="560" height="560" loading="lazy"><figcaption><b data-t="n_ivoire">Ivory</b><span data-t="d_ivoire">Crow's beak, feather cape</span></figcaption></figure><figure><img src="media/cast/vesper.webp" alt="" width="560" height="560" loading="lazy"><figcaption><b data-t="n_vesper">Vesper</b><span data-t="d_vesper">Nobody has beaten him yet</span></figcaption></figure></div></div>
+</section>
+
+<section id="shows">
+  <article><video muted loop playsinline preload="none" poster="media/battle.webp" src="media/battle.mp4" aria-hidden="true" tabindex="-1"></video><div><h2 data-t="f1_h">Steal their crowd.</h2><p data-t="f1_p">In Battle mode, clean playing pulls the audience to your side of the stage. Take on seven computer rivals, or a friend on the same screen.</p></div></article>
+  <article><video muted loop playsinline preload="none" poster="media/crowd.webp" src="media/crowd.mp4" aria-hidden="true" tabindex="-1"></video><div><h2 data-t="f2_h">Play badly. See what happens.</h2><p data-t="f2_p">The crowd claps on the beat when you are good. When you are not, bottles, baguettes and rubber ducks start to fly. You can ask them to behave in the settings.</p></div></article>
+</section>
+
+<section id="mp3">
+  <div class="in"><div><h2 data-t="m_h">Bring your own noise.</h2>
+    <p data-t="m_p">Drop in an MP3. The game listens to it on your own device, writes four difficulties, and the highway speeds up when the music does. Your music is never uploaded.</p>
+    <p data-t="m_q">It is good, not perfect. On two commercial metal songs it had never been trained on, 72 to 85 % of the notes it wrote were right. For the rest there is a full chart editor, and it also opens .chart, .mid and .sng files.</p></div>
+  <img src="media/editor.webp" width="1280" height="720" loading="lazy" alt="The chart editor: notes on a grid, next to the waveform"></div>
+</section>
+
+<section id="plug">
+  <div class="in"><h2 data-t="p_h">Plug in whatever you have.</h2>
+  <dl><div><dt data-t="p1">Keyboard</dt><dd><kbd>F1</kbd><kbd>F2</kbd><kbd>F3</kbd><kbd>F4</kbd><kbd>F5</kbd> <span data-t="p1b">and strum with</span> <kbd>Enter</kbd></dd></div>
+  <div><dt data-t="p2">Gamepad</dt><dd data-t="p2b">A, B, Y, X and LB for the frets, strum on the D-pad, with rumble.</dd></div>
+  <div><dt data-t="p3">Phone</dt><dd data-t="p3b">Tap the strings. No buttons to miss.</dd></div>
+  <div class="gt"><dt data-t="p4">Wired Xbox 360 guitar</dt><dd data-t="p4b">Frets, strum bar, whammy and tilt. So far it has only been tested with simulated guitars. If you own a real one, <a href="https://github.com/trixxlab/Larsen/issues/new">tell us how it goes</a>.</dd></div></dl></div>
+</section>
+
+<section id="get">
+  <img class="bg" src="media/final.webp" alt="" loading="lazy">
+  <div class="in"><h2 data-t="g_h">Doors are open.</h2>
+  <div class="bt"><a class="b o" href="play/" data-t="jouer">Play in your browser</a><a class="b" href="https://github.com/trixxlab/Larsen/releases/latest/download/Larsen-Windows.zip" data-t="win2">Download for Windows, 249 MB</a><a class="b" href="https://github.com/trixxlab/Larsen" data-t="src">Get the source</a></div>
+  <details><summary data-t="w_h">Windows shows a blue warning?</summary><p data-t="w_p">The program carries no paid signature, so Windows does not know it yet. Click “More info”, then “Run anyway”. To avoid the screen, right-click the zip before extracting it, choose Properties, tick Unblock.</p></details></div>
+</section>
+</main>
+
+<footer><div class="in">
+  <p data-t="l1">Code under the MIT licence. Songs, 3D models and artwork under CC BY 4.0. The menu music and the opening film are © 2026 trixxlab, all rights reserved. <a href="https://github.com/trixxlab/Larsen/blob/main/LICENCE-musiques-et-modeles.txt">Who may do what</a>, <a href="play/licences.txt">third-party notices</a>.</p>
+  <p data-t="l2">Larsen was made with the help of AI tools: code, music, images and models.</p>
+  <p data-t="l3">An independent project, not affiliated with Guitar Hero, Rock Band, Clone Hero, YARG, Microsoft or Xbox.</p>
+  <p data-t="l4">This site sets no cookies and tracks nobody. It is hosted by GitHub Pages.</p>
+</div></footer>
+<script type="module" src="./site.js"></script>
+</body>
+</html>

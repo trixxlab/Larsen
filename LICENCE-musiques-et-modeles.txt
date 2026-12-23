@@ -10,6 +10,8 @@ THE TWELVE SONGS, 3D MODELS, STAGES, CHARACTERS, COVER ART AND CHARTS
 THE THREE MENU TRACKS (public/menu/*.mp3) AND THE OPENING FILM (public/menu/ouverture.mp4)
   (c) 2026 trixxlab, all rights reserved. They may be copied as part of an unmodified copy of the game,
   not extracted, reused or shared on their own. If you publish a modified version, replace them.
+  The same goes for the excerpts of the film shown in the README (images/film.webp) and on the website (site/public/media:
+  hero.mp4, hero.webp, final.webp).
 
 THE NAME "LARSEN" AND THE ROOSTER EMBLEM
   Please give a modified version its own name and its own emblem, so that players can tell them apart.
@@ -56,6 +58,8 @@ LES DOUZE MORCEAUX, LES MODÈLES 3D, LES DÉCORS, LES PERSONNAGES, LES POCHETTES
 LES TROIS MUSIQUES DU MENU (public/menu/*.mp3) ET LE FILM D'OUVERTURE (public/menu/ouverture.mp4)
   (c) 2026 trixxlab, tous droits réservés. Ils peuvent être copiés avec une copie non modifiée du jeu,
   mais ni extraits, ni réutilisés, ni partagés seuls. Si tu publies une version modifiée, remplace-les.
+  Même règle pour les extraits du film montrés dans le README (images/film.webp) et sur le site (site/public/media :
+  hero.mp4, hero.webp, final.webp).
 
 LE NOM « LARSEN » ET L'EMBLÈME DU COQ
   Donne à une version modifiée son propre nom et son propre emblème, pour que les joueurs s'y retrouvent.

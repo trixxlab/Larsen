@@ -2,6 +2,7 @@ node_modules
 dist
 dist-pc
 dist-app
+_site
 .tmp
 
 # Python et Blender

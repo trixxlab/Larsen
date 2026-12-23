@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 3.0.0
+- A website, with a riff to play on the page and the whole game in the browser (`npm run site`). The game itself has not changed.
+- The opening film now shows at the top of the README.
+
 ## 3.0.0
 
 ### Windows

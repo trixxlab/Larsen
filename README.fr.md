@@ -4,6 +4,10 @@
 
 Un jeu de rythme metal, libre et gratuit, pour PC et téléphone. Un coq furieux en haut-de-forme tient la guitare, un groupe masqué l'accompagne, et n'importe quel morceau que tu possèdes peut devenir jouable.
 
+[![Quelques secondes du film d'ouverture : le coq sur scène lève sa guitare](images/film.webp)](https://github.com/trixxlab/Larsen/raw/main/public/menu/ouverture.mp4)
+
+*Le film d'ouverture. [Récupérer les 30 secondes complètes, avec le son](https://github.com/trixxlab/Larsen/raw/main/public/menu/ouverture.mp4) (MP4, 10 Mo).*
+
 ![Le coq joue La Comète écarlate sur un manche à cinq frettes](images/concert.jpg)
 
 | Accueil | Battle |
@@ -88,6 +92,7 @@ Les partitions s'exportent vers [Clone Hero](https://clonehero.net) et [YARG](ht
 |---|---|
 | `npm run build` | `dist/`, un site statique à héberger où tu veux |
 | `npm run windows` | `dist-app/Larsen-Windows.zip`, à partir de la version officielle d'Electron (empreinte vérifiée) |
+| `npm run site` | `_site/`, le site (`site/`) avec la version navigateur du jeu dans `play/` |
 | `npm run audio` | rejoue les douze morceaux (quelques minutes, avec `ffmpeg`) |
 
 Le plan du code est dans le [README anglais](README.md#code-map).

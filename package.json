@@ -10,7 +10,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "windows": "npm run build && node app/assembler.mjs",
-    "audio": "node studio/all.js"
+    "audio": "node studio/all.js",
+    "site": "vite build && vite build --config site/vite.config.js && node site/assembler.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

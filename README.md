@@ -4,6 +4,10 @@
 
 A free, open-source metal rhythm game for PC and phones. A furious rooster in a top hat plays lead guitar, a masked band plays along, and any song you own can become a playable track.
 
+[![A few seconds of the opening film: the rooster on stage, raising his guitar](images/film.webp)](https://github.com/trixxlab/Larsen/raw/main/public/menu/ouverture.mp4)
+
+*The opening film. [Get the full 30 seconds, with sound](https://github.com/trixxlab/Larsen/raw/main/public/menu/ouverture.mp4) (MP4, 10 MB).*
+
 ![The rooster playing La Comète écarlate on a five-fret highway](images/concert.jpg)
 
 | Title screen | Battle |
@@ -88,6 +92,7 @@ Charts can be exported for [Clone Hero](https://clonehero.net) and [YARG](https:
 |---|---|
 | `npm run build` | `dist/`, a static site to host anywhere |
 | `npm run windows` | `dist-app/Larsen-Windows.zip`, built on the official Electron release (checksum verified) |
+| `npm run site` | `_site/`, the website (`site/`) with the browser version of the game in `play/` |
 | `npm run audio` | renders the twelve songs again (a few minutes, needs `ffmpeg`) |
 
 ## Code map
@@ -104,6 +109,7 @@ Charts can be exported for [Clone Hero](https://clonehero.net) and [YARG](https:
 | `studio/` | Song scores in text form, synthesiser, and training of the listening network (`studio/train`) |
 | `blender/` | Models as `.blend` files, and the Python scripts that build them |
 | `app/` | Windows program |
+| `site/` | Website, with a playable riff that runs on the game's own code |
 
 Comments in the code are in French.
 
@@ -117,7 +123,7 @@ Bug reports, translations, guitar reports and pull requests are welcome. Never a
 |---|---|
 | Code | [MIT](LICENSE) |
 | Twelve songs, charts, models, stages, cover art | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Larsen, trixxlab" |
-| Three menu tracks and the opening film (`public/menu/`) | © 2026 trixxlab, all rights reserved. Shared with the game only |
+| Three menu tracks and the opening film (`public/menu/`), with the excerpts shown here and on the website | © 2026 trixxlab, all rights reserved. Shared with the game only |
 | Third-party code and fonts | [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) |
 
 Details, and credits for the sound collections used to train the listening network, are in [LICENCE-musiques-et-modeles.txt](LICENCE-musiques-et-modeles.txt). The game was made with the help of artificial intelligence tools.

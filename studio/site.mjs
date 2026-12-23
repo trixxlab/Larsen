@@ -1,0 +1,15 @@
+// Prépare ce que le site montre et qui vient du jeu : pochettes, liste des morceaux, extraits à écouter, riff à jouer. À relancer si un morceau change.
+//   node studio/site.mjs      (ffmpeg doit être installé)
+import { createServer } from 'vite'; import { execFileSync } from 'node:child_process'; import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+const R = new URL('..', import.meta.url).pathname, M = R + 'site/public/media/'; for (const d of ['covers', 'songs']) mkdirSync(M + d, { recursive: true });
+const V = await createServer({ configFile: false, root: R, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' }), { SONGS_META } = await V.ssrLoadModule('/src/songs.js'), { cover } = await V.ssrLoadModule('/src/covers.js'), { buildChart, songNotes } = await V.ssrLoadModule('/src/chart.js');
+const ff = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]), src = (id, k) => `${R}public/audio/${id}-${k}.mp3`;
+// le passage écouté : le premier refrain, une mesure avant
+const list = SONGS_META.map(s => { const bar = 240 / s.bpm, r = s.sections.find(x => x.m === 'refrain') || s.sections.find(x => x.m === 'reprise'), a = Math.max(0, r.t - bar), d = 28; writeFileSync(`${M}covers/${s.id}.svg`, cover(s).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ class="cover"| role="img"| aria-label="[^"]*"/g, ''));
+  ff('-ss', a.toFixed(3), '-t', String(d), '-i', src(s.id, 'b'), '-ss', a.toFixed(3), '-t', String(d), '-i', src(s.id, 'g'), '-filter_complex', `[0][1]amix=2:normalize=0,afade=t=in:d=0.15,afade=t=out:st=${d - 2.5}:d=2.5`, '-map_metadata', '-1', '-b:a', '128k', `${M}songs/${s.id}.mp3`); const m = Math.floor(s.dur / 60), q = Math.round(s.dur % 60); return { id: s.id, t: s.title, g: s.style, gf: JSON.parse(readFileSync(`${R}src/songs/${s.id}.json`)).style, bpm: s.bpm, l: s.level, d: `${m}:${String(q).padStart(2, '0')}` }; });
+writeFileSync(M + 'songs.json', '[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n');
+// le riff : de « Ascension » à la fin du premier « Sillage » de La Comète écarlate, quatre cordes, une note à la fois
+const S = SONGS_META.find(s => s.id === 'comete'), A = 30, Z = 49.2, AV = 1.2, N = []; for (const n of buildChart(songNotes(S), 60 / S.bpm, S.t0, 1, 4, S.div, S.beats)) if (n.t >= A - 0.01 && n.t < Z - 0.2 && n.t - A + AV - (N.at(-1)?.t ?? -9) > 0.02) N.push({ t: +(n.t - A + AV).toFixed(3), l: n.l, d: +Math.min(n.d || 0, Z - n.t).toFixed(3) });
+writeFileSync(M + 'riff.json', JSON.stringify({ fin: +(Z - A + AV).toFixed(3), beats: S.beats.filter(b => b >= A - AV - 0.01 && b <= Z + 2).map(b => +(b - A + AV).toFixed(3)), notes: N }));
+for (const k of ['b', 'g']) ff('-ss', String(A - AV), '-t', String(Z - A + AV + 1.6), '-i', src('comete', k), '-af', `afade=t=in:d=0.05,afade=t=out:st=${Z - A + AV}:d=1.5`, '-map_metadata', '-1', '-b:a', '128k', `${M}riff-${k}.mp3`);
+console.log(list.length, 'morceaux,', N.length, 'notes dans le riff,', (N.length / (Z - A)).toFixed(2), 'par seconde'); await V.close();
