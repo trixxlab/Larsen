@@ -37,39 +37,6 @@ def demon(S):
     for s in sg:
         for t in sg: S.add(sball((s * 0.24, t * 0.185, 0.0), 0.017), C, 0.003)
     S.push(sbox((0, 0, 0), (0.4, 0.4, 0.3)), lambda x, y, z: noise(x, y, z, 28, 3) * F(0.0016), 0.01)
-def wyrm(S):
-    """Crâne de vouivre, gueule vers +z."""
-    S.add(ell((0, 0.045, -0.10), (0.082, 0.070, 0.115)), A); S.add(cap((0, 0.045, -0.03), (0, 0.022, 0.16), 0.066, 0.046), A, 0.04); S.add(cap((0, 0.022, 0.16), (0, -0.004, 0.30), 0.044, 0.026), A, 0.03); S.add(cap((0, 0.10, -0.10), (0, 0.060, 0.26), 0.012, 0.010), A, 0.03); S.add(ell((0, 0.022, 0.285), (0.028, 0.026, 0.035)), A, 0.02)
-    S.cut(sbox((0, -0.075, 0.10), (0.2, 0.052, 0.30)), 0.01)
-    for s in sg:
-        S.cut(ell((s * 0.068, 0.068, 0.0), (0.030, 0.027, 0.038)), 0.012, D); S.add(ell((s * 0.050, 0.066, 0.0), (0.020, 0.018, 0.026)), G); S.tube(curve([(s * 0.03, 0.095, 0.09), (s * 0.065, 0.110, 0.02), (s * 0.085, 0.105, -0.05), (s * 0.115, 0.13, -0.11)], 5), 0.018, A, 0.02, r1=0.008); S.cut(ell((s * 0.05, 0.045, 0.115), (0.026, 0.015, 0.045)), 0.008, D); S.cut(ell((s * 0.018, 0.034, 0.308), (0.009, 0.009, 0.016)), 0.004, D); S.tube(curve([(s * 0.055, 0.0, 0.09), (s * 0.088, 0.012, 0.0), (s * 0.095, 0.005, -0.09), (s * 0.075, -0.01, -0.15)], 5), 0.013, A, 0.012); S.cut(ell((s * 0.082, 0.045, -0.085), (0.024, 0.026, 0.04)), 0.01, D)
-        ring(S, curve([(s * 0.05, 0.10, -0.12), (s * 0.085, 0.165, -0.20), (s * 0.12, 0.20, -0.31), (s * 0.135, 0.265, -0.42), (s * 0.12, 0.35, -0.47)], 9), 0.032, 0.003, C); ring(S, curve([(s * 0.075, 0.05, -0.15), (s * 0.12, 0.07, -0.23), (s * 0.15, 0.06, -0.33)], 7), 0.020, 0.002, C)
-        for i in range(12): z = 0.295 - i * 0.022; x = np.interp(z, [0.05, 0.16, 0.30], [0.060, 0.043, 0.022]); L = 0.030 + 0.020 * (i in (1, 2, 6)); S.add(cap((s * x, -0.018, z), (s * x * 1.05, -0.022 - L, z - 0.010), 0.0072, 0.0012), C, 0.002)
-        for i in range(5): S.add(cap((s * 0.012, 0.085 + i * 0.006, 0.20 - i * 0.05), (s * 0.018, 0.112 + i * 0.010, 0.185 - i * 0.055), 0.007, 0.0015), A, 0.006)
-    cracks(S, 3, (0, 0.04, -0.05), 0.25, 9, 7); S.push(sbox((0, 0, 0), (0.4, 0.5, 0.6)), lambda x, y, z: noise(x, y, z, 30, 3) * F(0.0013), 0.01)
-def wyrmjaw(S):
-    for s in sg:
-        S.tube(curve([(s * 0.078, 0.02, -0.12), (s * 0.072, -0.012, -0.02), (s * 0.052, -0.018, 0.12), (s * 0.018, -0.010, 0.27)], 7), 0.021, A, 0.012, r1=0.015); S.add(cap((s * 0.078, 0.02, -0.12), (s * 0.075, 0.055, -0.10), 0.013, 0.007), A, 0.01)
-        for i in range(11): z = 0.275 - i * 0.024; x = np.interp(z, [0.0, 0.12, 0.27], [0.067, 0.052, 0.018]); L = 0.026 + 0.022 * (i in (0, 3)); S.add(cap((s * x, 0.0, z), (s * x * 1.03, 0.008 + L, z - 0.006), 0.0066, 0.0012), C, 0.002)
-    S.add(ell((0, -0.012, 0.272), (0.026, 0.016, 0.022)), A, 0.01); S.push(sbox((0, 0, 0), (0.4, 0.5, 0.6)), lambda x, y, z: noise(x, y, z, 30, 3) * F(0.0012), 0.01)
-def vertebra(S):
-    S.add(scyl((0, 0, 0), 0.055, 0.075, euler(1.5708, 0, 0), 0.012), A); S.cut(storus((0, 0, 0), 0.075, 0.028, euler(1.5708, 0, 0)), 0.012); S.tube(curve([(0, 0.04, 0.02), (0, 0.13, -0.01), (0, 0.23, -0.07)], 6), 0.022, A, 0.02, r1=0.004); S.add(sbox((0, 0.10, -0.012), (0.006, 0.07, 0.035), 0.004, euler(-0.3, 0, 0)), A, 0.02)
-    for s in sg: S.tube(curve([(s * 0.04, 0.02, 0), (s * 0.10, 0.035, -0.01), (s * 0.15, 0.02, -0.035)], 5), 0.019, A, 0.015, r1=0.006); S.tube(curve([(s * 0.05, -0.01, 0.0), (s * 0.13, -0.05, -0.02), (s * 0.155, -0.15, -0.05), (s * 0.10, -0.25, -0.07), (s * 0.045, -0.29, -0.07)], 7), 0.0135, A, 0.008, r1=0.004)
-    S.push(sbox((0, 0, 0), (0.4, 0.5, 0.6)), lambda x, y, z: noise(x, y, z, 34, 3) * F(0.0014), 0.01)
-def aile(S):
-    """Aile droite, racine à l'origine, envergure vers +x ; membrane déchirée."""
-    O = (0, 0, 0); E = (0.34, 0.03, -0.12); W = (0.60, 0.05, 0.10); T = [(1.28, 0.0, 0.10), (1.10, -0.01, -0.32), (0.84, -0.015, -0.50), (0.52, -0.01, -0.52)]
-    def mem(x, y, z):
-        d = np.full(np.broadcast_shapes(x.shape, z.shape), F(9)); P = [np.array([0.03, -0.02]), np.array([0.34, -0.12])[...], np.array([0.60, 0.10])]; tips = [np.array([t[0], t[2]]) for t in T] + [np.array([0.04, -0.40])]; poly = [(0.0, 0.02), (0.34, -0.10), (0.60, 0.10)]
-        for i, t in enumerate(tips):
-            poly.append(tuple(t))
-            if i + 1 < len(tips): n = tips[i + 1]; m = (t + n) / 2; h = np.array([0.52, -0.05]) if i < 3 else np.array([0.26, -0.12]); poly.append(tuple(m + (h - m) * 0.30))
-        q = np.zeros(d.shape, bool); n = len(poly); x2, z2 = np.broadcast_arrays(x, z)
-        for i in range(n):
-            (ax, az), (bx, bz) = poly[i], poly[(i + 1) % n]; ex, ez = bx - ax, bz - az; t = np.clip(((x2 - F(ax)) * F(ex) + (z2 - F(az)) * F(ez)) / F(ex * ex + ez * ez), 0, 1); d = np.minimum(d, np.hypot(x2 - F(ax) - t * F(ex), z2 - F(az) - t * F(ez))); c = (az > z2) != (bz > z2); q ^= c & (x2 < (ex * (z2 - F(az)) / F(ez if abs(ez) > 1e-9 else 1e-9) + F(ax)))
-        d = np.where(q, -d, d); hol = noise(x, x * 0, z, 13, 2); d = np.maximum(d, (hol - F(1.55)) * F(0.05)); sag = F(-0.012) + np.sin(x * 9 + z * 5) * F(0.012); return np.maximum(np.abs(y - sag) - F(0.0055), d)
-    S.add(fn(mem, (-0.02, -0.05, -0.60), (1.32, 0.05, 0.16)), B_); S.tube(curve([O, (0.17, 0.045, -0.085), E], 6), 0.026, A, 0.006, r1=0.019); S.tube(curve([E, (0.47, 0.055, 0.0), W], 6), 0.019, A, 0.006, r1=0.017); S.add(sball(E, 0.027), A, 0.01); S.add(sball(W, 0.024), A, 0.01); S.add(cap(W, (0.63, 0.075, 0.20), 0.012, 0.002), C, 0.006)
-    for t in T: m = [(W[i] + t[i]) / 2 + (0.0, 0.025, 0.0)[i] for i in range(3)]; S.tube(curve([W, m, t], 9), 0.0125, A, 0.005, r1=0.003); S.add(sball(m, 0.013), A, 0.006)
 def rocher(S):
     S.add(ell((0, 0.02, 0), (0.33, 0.085, 0.26)), A); S.add(cap((0.02, -0.02, 0), (0.0, -0.34, 0.02), 0.20, 0.03), A, 0.08); S.add(cap((0.16, -0.02, 0.05), (0.13, -0.22, 0.04), 0.10, 0.02), A, 0.05); S.add(cap((-0.17, -0.02, -0.04), (-0.15, -0.26, -0.02), 0.10, 0.02), A, 0.05)
     def f(x, y, z): n = noise(x, y * 0.55, z, 9, 3); return np.round(n * 2.2) / F(2.2) * F(0.020) + n * F(0.012) + noise(x, y, z, 45, 2) * F(0.003)
@@ -262,21 +229,20 @@ def borne():
 BONE = {A: OSS, B_: Mat(0x4a3a24, g=0.15), C: Mat(0xeadfc0, 0xb79f70, g=0.55, wear=0.4, wc=0xffffff, dirt=0.9, vary=1), D: DK, G: glow(0xff3018)}
 SET = dict(
     foundry=dict(s=[('demon', demon, (-0.36, -0.26, -0.12), (0.36, 0.28, 0.24), 0.0030, 5200)], p={A: IR, C: Mat(0xa3754a, 0x6a4526, g=0.75, m=0.9, wear=0.8, wc=0xffd9a0, vary=1), D: DK, G: glow(0xff7a20), B_: IR}, k=lambda: [bati(), belier(), creuset(), roue(), poteau()], sp=9.0, b=0.02, ao=1.6),
-    comet=dict(s=[('wyrm', wyrm, (-0.22, -0.10, -0.52), (0.22, 0.40, 0.36), 0.0030, 5200), ('wyrmjaw', wyrmjaw, (-0.13, -0.07, -0.18), (0.13, 0.10, 0.33), 0.0024, 1800), ('vertebre', vertebra, (-0.20, -0.33, -0.14), (0.20, 0.27, 0.12), 0.0028, 1100), ('aile', aile, (-0.05, -0.07, -0.62), (1.34, 0.12, 0.26), 0.0052, 3600), ('rocher', rocher, (-0.42, -0.42, -0.36), (0.42, 0.34, 0.36), 0.0046, 2200)], p={**BONE, B_: Mat(0x7a1626, 0x3a0a16, g=0.45, dirt=0.8, vary=1.2), G: glow(0xff3a28)}, pr={'rocher': {A: Mat(0x4a4058, 0x2a2438, g=0.25, grain=0.4, scale=60, dirt=1, wear=0.6, wc=0x8a80a0, vary=1), G: Mat(0xff3858, g=0.95, e=0.8)}}),
     nave=dict(s=[('gargouille', gargouille, (-0.40, -0.37, -0.18), (0.40, 0.50, 0.29), 0.0036, 6000)], p={A: STONE, C: STONE, B_: STONE, D: DK, G: glow(0xffa030)}, k=lambda: [travee(), candelabre()], sp=16.0, b=0.012, ao=1.2),
     storm=dict(s=[], k=lambda: [bobine(), pylone()], sp=9.0, b=0.010, ao=0.9),
     fjord=dict(s=[('proue', proue, (-0.16, -0.74, -0.24), (0.16, 0.58, 0.37), 0.0032, 6800), ('falaise', falaise, (-0.52, -0.54, -0.22), (0.52, 0.54, 0.20), 0.0050, 3200), ('menhir', menhir, (-0.21, -0.46, -0.11), (0.21, 0.46, 0.12), 0.0032, 1800)], p={A: WD, B_: Mat(0x241509, g=0.2), C: ORG, D: DK, G: glow(0x50ffb0)}, pr={'falaise': {A: Mat(0x9fd0e6, 0x4f8fb4, g=0.80, grain=0.2, scale=60, dirt=0.9, wear=0.8, wc=0xf4fdff, vary=1.3), B_: Mat(0x2a6a92, 0x184a70, g=0.8, dirt=0.4)}, 'menhir': {A: STONE, B_: Mat(0x26262e, g=0.2), G: glow(0x50ffb0)}}, k=lambda: [coque()], sp=9.0, b=0.010, ao=0.9),
     ossuary=dict(s=[('crane', crane, (-0.48, -0.15, -0.26), (0.48, 0.61, 0.22), 0.0040, 9000), ('mandibule', mandibule, (-0.17, -0.12, -0.11), (0.17, 0.12, 0.19), 0.0028, 2400), ('cote', cote, (-0.07, -0.07, -0.10), (0.64, 1.0, 0.10), 0.0050, 1500), ('tas', tas, (-0.54, -0.42, -0.12), (0.54, 0.44, 0.14), 0.0042, 2300)], p={**BONE, G: glow(0x9040ff)}),
     desert=dict(s=[('mesa', mesa, (-0.95, -0.42, -0.70), (0.95, 0.36, 0.70), 0.0105, 1500), ('cactus', cactus, (-0.29, -0.56, -0.12), (0.29, 0.52, 0.12), 0.0040, 1000), ('boeuf', boeuf, (-0.46, -0.25, -0.12), (0.46, 0.46, 0.13), 0.0034, 2600)], p=BONE, pr={'mesa': {A: Mat(0xa8532c, 0x6a2c1a, g=0.12, grain=0.4, scale=40, dirt=1, wear=0.5, wc=0xe0a070, vary=1.4)}, 'cactus': {A: Mat(0x3a5a34, 0x24401f, g=0.3, dirt=1, wear=0.6, wc=0xa8b878, vary=1)}}, k=lambda: [bolide(), enseigne(), borne()], sp=9.0, b=0.006, ao=0.6))
-VIEW = dict(demon=((0.25, 0.15, 1.1), (0, 0, 0)), wyrm=((0.75, 0.35, 0.85), (0, 0.08, -0.05)), aile=((0.65, 1.7, 0.5), (0.65, 0, -0.2)), vertebre=((0.5, 0.3, 0.9), (0, -0.03, 0)), rocher=((0.4, 0.35, 1.3), (0, -0.05, 0)), gargouille=((0.5, 0.2, 1.4), (0, 0.05, 0)), proue=((1.0, 0.1, 1.6), (0, -0.05, 0.05)), falaise=((0.4, 0.2, 1.8), (0, 0, 0)), menhir=((0.3, 0.1, 1.5), (0, 0, 0)), crane=((0.35, 0.25, 1.65), (0, 0.22, 0)), cote=((0.3, 0.5, 2.0), (0.3, 0.45, 0)), tas=((0.2, 0.1, 1.5), (0, 0, 0)), mesa=((0.4, 0.3, 2.6), (0, 0, 0)), cactus=((0.3, 0.1, 1.7), (0, 0, 0)), boeuf=((0.3, 0.1, 1.4), (0, 0.1, 0)), bati=((3, 7, 17), (0, 5, 0)), creuset=((2, 1.6, 5.5), (0, 0.8, 0)), roue=((0.6, 0.4, 3), (0, 0, 0)), travee=((2, 4, 21), (0, 4.6, 0)), candelabre=((0.5, 1.3, 3), (0, 0.85, 0)), bobine=((2, 3, 10), (0, 2, 0)), pylone=((4, 6, 22), (0, 5.5, 0)), coque=((6, 2.6, 8), (0, 0.8, 0)), bolide=((2.6, 1.7, 5.2), (0, 0.95, 0)), enseigne=((1.5, 3.6, 9), (0, 3.4, 0)))
+VIEW = dict(demon=((0.25, 0.15, 1.1), (0, 0, 0)), rocher=((0.4, 0.35, 1.3), (0, -0.05, 0)), gargouille=((0.5, 0.2, 1.4), (0, 0.05, 0)), proue=((1.0, 0.1, 1.6), (0, -0.05, 0.05)), falaise=((0.4, 0.2, 1.8), (0, 0, 0)), menhir=((0.3, 0.1, 1.5), (0, 0, 0)), crane=((0.35, 0.25, 1.65), (0, 0.22, 0)), cote=((0.3, 0.5, 2.0), (0.3, 0.45, 0)), tas=((0.2, 0.1, 1.5), (0, 0, 0)), mesa=((0.4, 0.3, 2.6), (0, 0, 0)), cactus=((0.3, 0.1, 1.7), (0, 0, 0)), boeuf=((0.3, 0.1, 1.4), (0, 0.1, 0)), bati=((3, 7, 17), (0, 5, 0)), creuset=((2, 1.6, 5.5), (0, 0.8, 0)), roue=((0.6, 0.4, 3), (0, 0, 0)), travee=((2, 4, 21), (0, 4.6, 0)), candelabre=((0.5, 1.3, 3), (0, 0.85, 0)), bobine=((2, 3, 10), (0, 2, 0)), pylone=((4, 6, 22), (0, 5.5, 0)), coque=((6, 2.6, 8), (0, 0.8, 0)), bolide=((2.6, 1.7, 5.2), (0, 0.95, 0)), enseigne=((1.5, 3.6, 9), (0, 3.4, 0)))
 def go(th):
     fresh(); T = SET[th]; parts, sets, views, objs = [], [], [], []; qs = 2 if FAST else 1
     if T['s']:
-        hi, lo = [], []; x = 0; off = []
-        for n, f, a, b, h, t in T['s']: S = Sculpt(a, b, h * (1.6 if FAST else 1)); f(S); M_ = S.mesh(); del S; P_ = {i: STONE for i in range(1, 6)}; P_.update(T['p']); P_.update(T.get('pr', {}).get(n, {})); c, o, g = shade(M_, P_); w = b[0] - a[0]; x += w / 2 + 0.1; off.append(x); H = mesh(n + '_fin', M_['v'], M_['q'], c, o, g); L = reduce(H, t // qs, n); [q.data.transform(Matrix.Translation((x, 0, 0))) for q in (H, L)]; x += w / 2 + 0.1; hi.append(H); lo.append(L); log(n, len(M_['v']), 'points →', ntri(L))
+        hi, lo = [], []; x = 0; off = []; pds = []; tx = T.get('taille', 1024) // qs
+        for n, f, a, b, h, t in T['s']: S = Sculpt(a, b, h * (1.6 if FAST else 1)); f(S); M_ = S.mesh(); del S; P_ = {i: STONE for i in range(1, 6)}; P_.update(T['p']); P_.update(T.get('pr', {}).get(n, {})); c, o, g = shade(M_, P_); w = b[0] - a[0]; x += w / 2 + 0.1; off.append(x); pds.append((x - w / 2 - 0.05, x + w / 2 + 0.05, T.get('poids', {}).get(n, 1.0))); H = mesh(n + '_fin', M_['v'], M_['q'], c, o, g); L = reduce(H, t // qs, n); [q.data.transform(Matrix.Translation((x, 0, 0))) for q in (H, L)]; x += w / 2 + 0.1; hi.append(H); lo.append(L); log(n, len(M_['v']), 'points →', ntri(L))
         keep = [(q.name, 0) for q in lo]
         for i, q in enumerate(lo): at = q.data.attributes.new('part', 'INT', 'POINT'); at.data.foreach_set('value', np.full(len(q.data.vertices), i, np.int32))
-        w = join(lo, th + '_s'); unwrap(w, 62, 0.003); R = bake(w, hi, 1024 // qs, 0.015, 0.036, 8 if FAST else 36, 0.3); im = images(R); sets.append(('s', im)); out = split(w, keep)
+        w = join(lo, th + '_s'); unwrap(w, 62, 0.0022 if tx > 1024 else 0.003, (lambda p: np.select([(p[:, 0] >= a) & (p[:, 0] < b) for a, b, _ in pds], [k for *_, k in pds], 1.0)) if 'poids' in T else None); R = bake(w, hi, tx, 0.015, 0.036, 8 if FAST else 36, 0.3); im = images(R); sets.append(('s', im)); out = split(w, keep)
         for q, d in zip(out, off): q.data.transform(Matrix.Translation((-d, 0, 0)))
         w.hide_render = True; parts += [(o, 's') for o in out]; views += [(o, R) for o in out]
     if 'k' in T:
@@ -285,6 +251,7 @@ def go(th):
     for o, s in parts: g = geometry(o); g[0]['t'] = s; G_.append(g); o['planche'] = s
     pack(os.path.join(OUT, 'd-' + th + '.bin'), G_, sets); return parts, sets, views
 if __name__ == '__main__':
+    if sys.argv[1] == 'comet': import dragon; from decors import SET, VIEW, go  # le dragon complète la fiche
     parts, sets, views = go(sys.argv[1])
     for o, R in views:
         n = o.name.split('.')[0]

@@ -4,12 +4,12 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // Uniformes communs à toute la scène : temps, pulsation, lumières
 const v = value => ({ value });
 export const U = {
-  uTime: v(0), uBeat: v(0), uKick: v(0), uSnare: v(0), uHat: v(0), uEnergy: v(0.4), uFury: v(0), uFlash: v(0), uNote: v(0), uPitch: v(0),
+  uTime: v(0), uBeat: v(0), uKick: v(0), uSnare: v(0), uHat: v(0), uEnergy: v(0.4), uFury: v(0), uFlash: v(0), uNote: v(0), uPitch: v(0), uBass: v(0), uTreb: v(0),
   uKeyDir: v(new THREE.Vector3(0.2, 0.75, 0.65).normalize()), uKey: v(new THREE.Color(1, 0.9, 0.8)), uRimA: v(new THREE.Color(1, 0.3, 0.1)), uRimB: v(new THREE.Color(0.2, 0.5, 1)), uAmb: v(new THREE.Color(0.05, 0.05, 0.08)), uFog: v(new THREE.Color(0.1, 0.04, 0.03)), uFogD: v(0.02),
   uC1: v(new THREE.Color()), uC2: v(new THREE.Color()), uC3: v(new THREE.Color()),
 };
 export const GLSL = /* glsl */ `
-uniform float uTime,uBeat,uKick,uSnare,uHat,uEnergy,uFury,uFlash,uNote,uPitch,uFogD; uniform vec3 uKeyDir,uKey,uRimA,uRimB,uAmb,uFog,uC1,uC2,uC3;
+uniform float uTime,uBeat,uKick,uSnare,uHat,uEnergy,uFury,uFlash,uNote,uPitch,uFogD,uBass,uTreb; uniform vec3 uKeyDir,uKey,uRimA,uRimB,uAmb,uFog,uC1,uC2,uC3;
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; return fract(p*(p+p)); }
 float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y); }

@@ -117,11 +117,11 @@ def papy(S, w, J):
         s = j['s']; c = unit(j['an'] - j['K']); S.wrap(cap(j['hip'] + v3(0, 0.04, 0), j['hip'] + (j['K'] - j['hip']) * 0.40, 0.16, 0.15) | box((0, 1.03, 0), (0.3, 0.075, 0.2)), 0.017, PANT, 'corps', 0.004); S.push(cap(j['hip'], j['K'], 0.16), folds(j['hip'], j['K'], 9, 0.006, s), 0.02, [PANT]); S.wrap(cap(j['K'] + c * 0.22, j['an'], 0.11), 0.0085, LEA, 'corps', 0.004, 0.0); S.push(cap(j['K'] + c * 0.18, j['an'], 0.10), folds(j['K'], j['an'], 14, 0.0045, s), 0.02, [LEA]); Y, L = pied(j)
         S.add(ell(L(0, 0.050, 0.060), (0.064, 0.055, 0.130), Y), FUR2, 0.01); S.add(ell(L(0, 0.052, -0.045), (0.052, 0.048, 0.055), Y), FUR2, 0.02); S.cut(slab(1, -0.2, 0.004)); S.add(ball(L(0, 0.062, 0.178), 0.0135), X1, 0.002) # pantoufles lapin
         for q in sg: S.add(ell(L(q * 0.026, 0.092, 0.140), (0.0105, 0.0115, 0.008), Y), DARK, 0.0); S.add(cap(L(q * 0.022, 0.095, 0.085), L(q * 0.046, 0.158, 0.022), 0.0150, 0.0115), FUR2, 0.006); S.add(ell(L(q * 0.036, 0.133, 0.056), (0.0062, 0.032, 0.006), Y @ euler(-0.8, 0, -q * 0.3)), X1, 0.002)
-    op = fn(lambda x, y, z: (F(0.092) + np.clip(y - F(1.10), 0, 1) * F(0.05) - np.abs(x)) * F(0.9) - (z < 0) * F(9), (-0.5, 0.9, -0.5), (0.5, 1.8, 0.5)); S.wrap(box((0, 1.33, 0), (0.25 * w + 0.03, 0.27, 0.3), 0.05) & op, 0.020, CLOTH, 'corps', 0.006, 0.0); tails(S, w * 1.10, CLOTH, CLOTH2, 1.12, 0.30, 0.16, 0.0, 0.013, 1.1, 0.075, 0.0)
+    op = fn(lambda x, y, z: (F(0.092) + np.clip(y - F(1.10), 0, 1) * F(0.05) - np.abs(x)) * F(0.9) - (z < 0) * F(9), (-0.5, 0.9, -0.5), (0.5, 1.8, 0.5)); S.wrap(box((0, 1.33, 0), (0.25 * w + 0.03, 0.27, 0.3), 0.05) & op, 0.020, CLOTH, 'corps', 0.006, 0.0); C = tails(S, w * 1.10, CLOTH, CLOTH2, 1.12, 0.30, 0.16, 0.0, 0.015, 1.1, 0.075, 0.0, 0.16); C.tris = 5600
     for j in J.values():
         s = j['s']; f = unit(j['W'] - j['E']); e = j['E'] + (j['W'] - j['E']) * 0.70; S.wrap(cap(j['S'] + v3(-s * 0.02, 0.03, 0), j['E'], 0.13, 0.13) | cap(j['E'], e, 0.13, 0.14), 0.024, CLOTH, 'corps', 0.005, 0.02); S.add(cap(j['E'], e, 0.060, 0.074), CLOTH, 0.02); S.push(cap(j['S'], j['E'], 0.13), folds(j['S'], j['E'], 5, 0.008, s), 0.03, [CLOTH]); S.push(cap(j['E'], e, 0.12), folds(j['E'], e, 5, 0.007, s + 3), 0.02, [CLOTH]); S.add(torus(e, 0.066, 0.020, frame(j['E'], j['W'], (0, 0, 1))), FUR, 0.006)
-        fil(S, [(s * 0.104, 1.115, 0.118), (s * 0.108, 1.24, 0.128), (s * 0.112, 1.37, 0.122), (s * 0.106, 1.49, 0.098), (s * 0.092, 1.575, 0.048), (s * 0.052, 1.605, -0.045), (0, 1.612, -0.072)], 0.025, FUR, 0.004, 0.030, 6); fil(S, [(s * 0.118, 1.10, 0.098), (s * 0.150, 0.92, 0.105), (s * 0.182, 0.70, 0.090), (s * 0.215, 0.50, 0.070), (s * 0.235, 0.34, 0.050)], 0.022, FUR, 0.004, None, 6)
-    pts = [S.snap(v3(0, 1.115, 0) + v3(math.sin(a), 0, math.cos(a)) * 0.35, -v3(math.sin(a), 0, math.cos(a)))[0] for a in np.linspace(0.42, TAU - 0.42, 34)]; S.tube(pts, 0.0125, X2, 0.003); a, b = pts[0], pts[-1]; fil(S, [a, (0.05, 1.112, 0.158), (0.0, 1.105, 0.170), (-0.05, 1.112, 0.158), b], 0.0115, X2, 0.002); S.add(ball((0.0, 1.103, 0.172), 0.020), X2, 0.006)
+        fil(S, [(s * 0.104, 1.115, 0.118), (s * 0.108, 1.24, 0.128), (s * 0.112, 1.37, 0.122), (s * 0.106, 1.49, 0.098), (s * 0.092, 1.575, 0.048), (s * 0.052, 1.605, -0.045), (0, 1.612, -0.072)], 0.025, FUR, 0.004, 0.030, 6); fil(C, [(s * 0.122, 1.10, 0.098), (s * 0.166, 0.96, 0.098), (s * 0.196, 0.80, 0.090), (s * 0.216, 0.64, 0.082), (s * 0.238, 0.48, 0.074), (s * 0.256, 0.33, 0.066)], 0.022, FUR, 0.004, None, 6)
+    S.reunis(); pts = [S.snap(v3(0, 1.112, 0) + v3(math.sin(a), 0, math.cos(a)) * 0.35, -v3(math.sin(a), 0, math.cos(a)), 'taille')[0] for a in np.linspace(0.42, TAU - 0.42, 34)]; S.tube(pts, 0.0125, X2, 0.003); a, b = pts[0], pts[-1]; fil(S, [a, (0.05, 1.112, 0.158), (0.0, 1.105, 0.170), (-0.05, 1.112, 0.158), b], 0.0115, X2, 0.002); S.add(ball((0.0, 1.103, 0.172), 0.020), X2, 0.006)
     for s, l in ((-1, 0.20), (1, 0.26)): fil(S, [(0, 1.10, 0.176), (s * 0.028, 1.06, 0.186), (s * 0.042, 1.10 - l * 0.6, 0.176), (s * 0.044, 1.10 - l, 0.168)], 0.0095, X2, 0.002); S.add(cap((s * 0.044, 1.10 - l, 0.168), (s * 0.046, 1.06 - l, 0.166), 0.0125, 0.019), X2, 0.003)
     fil(S, [(-0.068, 1.565, 0.050), (-0.055, 1.48, 0.090), (0, 1.405, 0.118), (0.055, 1.48, 0.090), (0.068, 1.565, 0.050)], 0.0035, MET, n=8); S.add(cyl((0, 1.392, 0.124), 0.026, 0.004, euler(1.40, 0, 0), 0.001), MET, 0.001); S.cut(cap((-0.012, 1.388, 0.132), (0.012, 1.396, 0.132), 0.0025), 0.001, DARK)
 def head_papy(S):
@@ -135,16 +135,16 @@ def head_papy(S):
 def pieuvra(S, w, J):
     anatomy(S, w, J, 0.80, 0.0)
     for s in sg: S.add(ell((s * 0.062, 1.420, 0.062), (0.060, 0.058, 0.056)), SKIN, 0.016); S.add(ell((s * 0.092, 0.985, -0.010), (0.078, 0.115, 0.092)), SKIN, 0.04)
-    S.save('corps'); S.wrap(box((0, 1.20, 0), (0.146, 0.265, 0.3)) - ell((0, 1.500, 0.14), (0.062, 0.082, 0.14)), 0.0085, CLOTH, 'corps', 0.005); tails(S, w * 1.02, CLOTH, CLOTH2, 1.09, 0.13, 0.17, 0.0, 0.011, 0.7, 0.045, 0.012)
-    def jupe(x, y, z): k = np.clip((F(1.04) - y) / F(0.30), 0, 1.1); r = np.sqrt((x / F(0.158 * w)) ** 2 + ((z + F(0.004)) / F(0.128)) ** 2); d = np.abs((r - F(1.06) - k * F(0.42)) * F(0.14) - np.sin(np.arctan2(x, z) * 9) * k * F(0.008)) - F(0.0095); return np.maximum(np.maximum(d, np.maximum(y - F(1.05), F(0.76) + x * F(0.55) - y)), F(-0.03) - z)
-    S.add(fn(jupe, (-0.36, 0.55, -0.04), (0.36, 1.06, 0.36)), CLOTH, 0.004); belt(S, 1.095, 0.016, 0.012, X1, 0.0, None, MET, 0.0)
+    S.save('corps'); S.wrap(box((0, 1.20, 0), (0.152, 0.265, 0.3)) | box((0, 1.0, 0), (0.24, 0.115, 0.3)) - ell((0, 1.500, 0.14), (0.062, 0.082, 0.14)), 0.0085, CLOTH, 'corps', 0.005); tails(S, w * 1.02, CLOTH, CLOTH2, 1.09, 0.13, 0.17, 0.0, 0.011, 0.7, 0.045, 0.012, 0.22)
+    def jupe(x, y, z): k = np.clip((F(1.04) - y) / F(0.30), 0, 1.1); r = np.sqrt((x / F(0.158 * w)) ** 2 + ((z + F(0.004)) / F(0.128)) ** 2); d = np.abs((r - F(1.06) - k * F(0.42) - F(0.20) * step(0.05, 0.35, k)) * F(0.14) - np.sin(np.arctan2(x, z) * 9) * k * F(0.008)) - F(0.0095); return np.maximum(np.maximum(d, np.maximum(y - F(1.05), F(0.76) + x * F(0.55) - y)), F(-0.03) - z)
+    C = S.tissu('jupe', (-0.38, 0.50, -0.06), (0.38, 1.08, 0.38)); C.add(fn(jupe, (-0.36, 0.52, -0.04), (0.36, 1.06, 0.36)), CLOTH); C.pli = (poids.JUPE, 1.05, 0.62); C.tris = 1100; S.reunis(); belt(S, 1.085, 0.020, 0.012, X1, 0.0, 'taille', MET, 0.0)
     for q in range(9): a = (q / 9) * TAU; p, n = sur(S, math.sin(a) * 0.026, 1.095 + math.cos(a) * 0.026); S.add(ell(p, (0.011, 0.011, 0.007)), WHT if q % 2 else MET, 0.001)
     p, n = sur(S, 0, 1.095); S.add(ell(p, (0.017, 0.017, 0.011)), GLOW)
     for j in J.values():
         s = j['s']; f = unit(j['W'] - j['E']); T = frame(j['E'], j['W'], (0, 0, 1)); a = j['S'] + (j['E'] - j['S']) * 0.52; S.wrap(cap(a, j['E'], 0.10) | cap(j['E'], j['W'] + f * 0.02, 0.10), 0.0055, X1, 'corps', 0.003); R2 = frame(j['S'], j['E'], (0, 0, 1)); S.wrap(cyl(a, 0.12, 0.010, R2), 0.010, MET, None, 0.003); [S.add(ball(S.snap(a + (R2[:, 0] * math.cos(b) + R2[:, 2] * math.sin(b)) * 0.15, -(R2[:, 0] * math.cos(b) + R2[:, 2] * math.sin(b)))[0], 0.0085), WHT, 0.001) for b in np.linspace(0, TAU, 13)[:-1]]
         for q in range(6): # ventouses le long de l'avant-bras
             for z in sg: c = j['E'] + f * (0.045 + q * 0.040); d = unit(T[:, 0] * s + T[:, 2] * z * 0.45); p, n = S.snap(c + d * 0.13, -d); r = 0.0125 - q * 0.0008; S.add(torus(p + n * 0.001, r, 0.0046, frame(n, (0, 0, 0), (0.31, 0.2, 0.93))), X2, 0.002); S.cut(ell(p + n * 0.003, (r * 0.7, r * 0.7, r * 0.7)), 0.002, CRETE)
-        boots(S, j, 0.40, BOOT, 0, MET); Y, L = pied(j); S.add(box(L(0, 0.014, 0.085), (0.050, 0.034, 0.090), 0.014, Y), X2, 0.004); S.add(cap(L(0, 0.05, -0.045), L(0, -0.005, -0.060), 0.032, 0.022), X2, 0.004); S.cut(slab(1, -0.3, -0.012)); fil(S, [L(0, 0.13, 0.036), L(0, 0.20, 0.046), L(0, 0.30, 0.052)], 0.0045, MET, 0.001)
+        boots(S, j, 0.40, BOOT, 0, MET, sol=X2, bas=-0.012); Y, L = pied(j); fil(S, [L(0, 0.13, 0.036), L(0, 0.20, 0.046), L(0, 0.30, 0.052)], 0.0045, MET, 0.001)
         fil(S, [(s * 0.040, 1.468, 0.108), (s * 0.075, 1.530, 0.075), (s * 0.110, 1.590, 0.010)], 0.0095, CLOTH, 0.003)
     for a in np.linspace(0, TAU, 27)[:-1]: d = v3(math.sin(a), 0, math.cos(a)); p, n = S.snap(v3(0, 1.600 - 0.028 * (1 + math.cos(a)) * 0.6, -0.012) + d * 0.2, -d); S.add(ball(p + n * 0.004, 0.0105), WHT, 0.001)
 def head_pieuvra(S):
@@ -228,7 +228,7 @@ def faucilles(L, fine):
 
 def build(n, fast=False):
     fresh(); f0 = FICHES[n]; w = f0['w']; B, J = rest(w); P = {**BASE, **f0['mats']}; hb = 0.0055 if fast else 0.0031; hh = 0.0032 if fast else 0.0016; X = f0['X']; kinds = ('pick', 'fret'); hs = []; sc = 0.6 if fast else 1; t = f0['tris']; miss = [i for i in range(1, 22) if i not in P]; P.update({i: Mat(0xff00ff) for i in miss})
-    S = Sculpt((-X, -0.03, f0['z0']), (X, 1.80, 0.46), hb); globals()[n](S, w, J); S.cut(slab(1, f0['cou'], 3)); log(n, 'corps sculpté', S.n); pl, fx_ = getattr(S, 'plumes', None), getattr(S, 'faux', None); b = S.mesh(); del S
+    S = Sculpt((-X, -0.03, f0['z0']), (X, 1.80, 0.46), hb); globals()[n](S, w, J); S.cut(slab(1, f0['cou'], 3)); log(n, 'corps sculpté', S.n); pl, fx_ = getattr(S, 'plumes', None), getattr(S, 'faux', None); sep = S.sep; b = S.mesh(); del S
     H = Sculpt(*f0['tete'], hh); globals()['head_' + n](H); H.cut(slab(1, -9, f0['tete'][0][1] + 0.06)); hd = H.mesh(); del H; hd['v'] = hd['v'] * f0['gros'] + B['head'][0]; log('tête', len(hd['v'])); hi, objs = [], []
     g0, bulk, pal = f0['mains']; Pm = {**P, **({SKIN: pal} if pal else {}), BONE: Mat(0x2a1a14, g=0.7) if n in ('coq', 'brushing') else Mat(0xd01040, g=0.9) if n == 'pieuvra' else Mat(0xd8b8a8, g=0.6)}
     for i in (0, 1): m = hand(kinds[i], 1 if i == 0 else -1, g0, 0.0022 if fast else 0.0013, P, bulk); o, R = B[f'hand{i}']; m['v'] = m['v'] @ R.T + o; m['n'] = m['n'] @ R.T; hs.append(m)
@@ -237,21 +237,22 @@ def build(n, fast=False):
         c, o, g = shade(M_, pp, f0['teinte']); hi.append(mesh(nm, M_['v'], M_['q'], c, o, g)); l = np.zeros(len(M_['v']))
         if nm in ('corps', 'tete'): [l.__setitem__(M_['m'] == k, v) for k, v in furs.items()]
         FV.append(M_['v'][::3]); FL.append(l[::3])
-    tr = cKDTree(np.concatenate(FV)); FL = np.concatenate(FL)
     lo = [reduce(o, k, 'l_' + o.name) for o, k in zip(hi, (int(t[0] * sc), int(t[1] * sc), int(t[2] * sc), int(t[2] * sc)))]; log('réduit', [ntri(o) for o in lo])
+    plis, pm = habits(sep, P, f0['teinte'], hi, lo, sc); del sep
+    for m_ in pm: l = np.zeros(len(m_['v'])); [l.__setitem__(m_['m'] == k, v) for k, v in furs.items()]; FV.append(m_['v'][::3]); FL.append(l[::3])
+    tr = cKDTree(np.concatenate(FV)); FL = np.concatenate(FL)
     if pl: hi.append(mesh('lames', *lames(pl, True))); lo.append(mesh('l_lames', *lames(pl, False)))
     if fx_: hi.append(mesh('faux', *faucilles(fx_, True))); lo.append(mesh('l_faux', *faucilles(fx_, False)))
-    f = weights_for(B, w); low = join(lo, n); unwrap(low, 62, 0.0032, lambda p: np.where(p[:, 1] > 1.62, 1.45, 1.0) * np.where((np.abs(p[:, 0]) > 0.24) & (p[:, 2] > 0.2), 1.2, 1.0)); log('déplié', ntri(low)); size = 640 if fast else 1024; R = bake(low, hi, size, 0.010, 0.026, 8 if fast else 36, 0.45)
+    f = weights_for(B, w); low = join(lo, n); unwrap(low, 62, 0.0032, lambda p: np.where(p[:, 1] > 1.62, 1.45, 1.0) * np.where((np.abs(p[:, 0]) > 0.24) & (p[:, 2] > 0.2), 1.2, 1.0)); log('déplié', ntri(low)); pcs = marques(low); size = 640 if fast else 1024; R = cuit(low, hi, pcs, size, 0.010, 0.026, 8 if fast else 36, 0.45)
     inv = {i: (B[f'hand{i}'][0], B[f'hand{i}'][1]) for i in (0, 1)}; hb0 = B['head'][0]
-    def weights(p):
-        O = f(p); h = (p[:, 1] > f0['cou'] + 0.02) & (np.abs(p[:, 0]) < 0.30) & (p[:, 2] > -0.34)
+    def weights(p, iv=None):
+        O = f(p); pc = pcs if iv is None else pcs[iv]; h = (p[:, 1] > f0['cou'] + 0.02) & (np.abs(p[:, 0]) < 0.30) & (p[:, 2] > -0.34)
         if n != 'coq': O[h] = 0; O[h, BI['head']] = 1
-        if f0.get('pan'): q = (p[:, 2] < 0.075) & (p[:, 1] < f0['pan'] - 0.03) & (D_coat(p, B, w) > 0.028); O[q] = coat_weights(p[q], O[q], f0['pan'], w)
-        if f0.get('queue'): q = (p[:, 2] < -0.105) & (p[:, 1] > 0.80) & (np.abs(p[:, 0]) < 0.50) & ((p[:, 2] < -0.19) | (p[:, 1] < 1.14)); q &= ~((p[:, 1] < 1.02) & (p[:, 2] > -0.14)); c = np.clip(p[q, 0] / 0.12 + 1, 0, 2); a = np.floor(np.minimum(c, 1.999)).astype(int); O[q] = 0; r = np.flatnonzero(q); O[r, BI['c0'] + a] = 1 - (c - a); O[r, BI['c0'] + a + 1] = c - a
+        if f0.get('queue'): O = poids.queue(p, O)
         for i in (0, 1):
             l = (p - inv[i][0]) @ inv[i][1]; s = np.clip((0.035 - l[:, 1]) / 0.03, 0, 1); q = (np.abs(l[:, 0]) < 0.08) & (np.abs(l[:, 2]) < 0.125) & (l[:, 1] < 0.035) & (l[:, 1] > -0.2); s = s * q; O *= (1 - s)[:, None]; O[:, BI[f'hand{i}']] += s
             if i: b1 = np.maximum(np.clip((-0.086 - l[:, 1]) / 0.012, 0, 1), np.clip((-0.026 - l[:, 2]) / 0.012, 0, 1) * (l[:, 1] < -0.058)) * q; fi = np.clip(np.round((0.029 + l[:, 0]) / 0.0193), 0, 3).astype(int); r = np.arange(len(p)); O[r, BI['f0'] + fi] += O[:, BI['hand1']] * b1; O[:, BI['hand1']] *= 1 - b1
-        return O
+        return poids_tissus(p, pc, plis, O)
     def pelage(iv, p): # normale et longueur du poil, sur quatre octets
         me = low.data; N = np.zeros(len(me.vertices) * 3, F); me.vertices.foreach_get('normal', N); N = (N.reshape(-1, 3) @ YUP)[iv]; d, i = tr.query(p, k=4); l = FL[i].mean(1) * (d[:, 0] < 0.02); return np.concatenate([np.round(np.clip(N * 0.5 + 0.5, 0, 1) * 255), np.round(np.clip(l / 0.1, 0, 1) * 255)[:, None]], 1).astype(np.uint8)
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'models'); V = matiere(R); pr = [(low, V)]

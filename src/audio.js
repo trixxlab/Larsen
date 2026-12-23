@@ -9,7 +9,7 @@ export class AudioEngine {
     if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; }
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
     const C = window.AudioContext || window.webkitAudioContext, c = (this.ctx = new C({ latencyHint: 'interactive' })); c.resume();
-    this.master = c.createGain(); this.master.gain.value = 0.9 * this.vol; this.meter = c.createAnalyser(); this.meter.fftSize = 2048; this.master.connect(this.meter); this.route();
+    this.master = c.createGain(); this.master.gain.value = 0.9 * this.vol; this.meter = c.createAnalyser(); this.meter.fftSize = 2048; this.master.connect(this.meter); this.spec = c.createAnalyser(); this.spec.fftSize = 1024; this.spec.smoothingTimeConstant = 0.2; this.spec.minDecibels = -78; this.spec.maxDecibels = -14; this.meter.connect(this.spec); this.sb = new Uint8Array(512); this.niv = [0, 0, 60, 60]; this.route();
     // renfort des moments forts : graves relevés avant un écrêteur doux, sans retard ; la marge vient d'un niveau de base plus bas
     this.bus = c.createGain(); this.low = c.createBiquadFilter(); this.low.type = 'lowshelf'; this.low.frequency.value = 105; this.low.gain.value = 0; this.deep = c.createBiquadFilter(); this.deep.type = 'peaking'; this.deep.frequency.value = 58; this.deep.Q.value = 0.9; this.deep.gain.value = 0; this.lift = c.createGain(); this.lift.gain.value = BASE / 2; this.soft = c.createWaveShaper(); this.soft.curve = Float32Array.from({ length: 4097 }, (_, i) => { const x = (i / 2048 - 1) * 2, a = Math.abs(x), y = a < KNEE ? a : KNEE + (1 - KNEE) * Math.tanh((a - KNEE) / (1 - KNEE)); return Math.sign(x) * y; }); this.sourd = c.createBiquadFilter(); this.sourd.type = 'lowpass'; this.sourd.frequency.value = 20000; this.sourd.Q.value = 0.4; this.ek = 0; this.bus.connect(this.sourd); this.sourd.connect(this.low); this.low.connect(this.deep); this.deep.connect(this.lift); this.lift.connect(this.soft); this.soft.connect(this.master);
     this.gB = c.createGain(); this.gG = c.createGain(); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000;
@@ -32,6 +32,11 @@ export class AudioEngine {
   // contexte neuf : évite de rester accroché à une sortie débranchée. À appeler depuis un clic.
   renew() { const old = this.ctx; this.stop(); this.ctx = null; this.gv = null; this.init(); old?.close?.().catch(() => {}); }
   volume(k = 1) { if (!this.ctx) return; const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(0); this.master.gain.setTargetAtTime(0.9 * this.vol * k, t, 0.03); this.fx.gain.value = 0.5 * this.sfx / Math.max(0.05, this.vol); }
+  // ce que l'on entend vraiment : graves et aigus de 0 à 1, normalisés sur le volume du moment (enceintes, vumètres)
+  ecoute(dt) {
+    if (!this.spec || this.ctx.state !== 'running') return null; const b = this.sb, N = this.niv; this.spec.getByteFrequencyData(b); let lo = 0, hi = 0; for (let i = 1; i < 4; i++) lo = Math.max(lo, b[i]); for (let i = 60; i < 180; i++) hi += b[i]; hi /= 120; if (lo < 12 && hi < 3) return null;
+    N[2] = Math.max(lo, N[2] - dt * 12, 60); N[3] = Math.max(hi, N[3] - dt * 10, 24); const a = Math.max(0, (lo / N[2] - 0.62) / 0.38) ** 1.5, c = Math.max(0, (hi / N[3] - 0.35) / 0.65) ** 1.3; N[0] = a > N[0] ? N[0] + (a - N[0]) * Math.min(1, dt * 45) : N[0] * Math.exp(-dt * 9); N[1] = c > N[1] ? N[1] + (c - N[1]) * Math.min(1, dt * 45) : N[1] * Math.exp(-dt * 12); return N;
+  }
   level() { const d = new Float32Array(2048); this.meter.getFloatTimeDomainData(d); let s = 0; for (const x of d) s += x * x; return Math.sqrt(s / 2048); }
   async test() {
     this.renew(); const c = this.ctx; await Promise.race([c.resume(), new Promise(r => setTimeout(r, 800))]); const t0 = c.currentTime; let m = 0;

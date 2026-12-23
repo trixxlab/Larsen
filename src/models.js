@@ -36,11 +36,14 @@ export function skin(tex, o = {}, un = {}) {
 }
 async function image(b) { const t = new THREE.Texture(); let im; try { const o = { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; im = await createImageBitmap(b, o); if (res < 1) im = await createImageBitmap(im, { resizeWidth: im.width * res, resizeHeight: im.height * res, resizeQuality: 'medium' }); } catch { im = await new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = URL.createObjectURL(b); }); } t.flipY = false; t.image = im; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = aniso; t.needsUpdate = true; return t; }
 // Paquet : entête JSON, géométrie en plans d'octets différenciés (zlib), images WebP
-export function decode(buf) {
-  const D = new DataView(buf); if (D.getUint32(0) !== 0x4c525331) throw new Error('modèle illisible'); const hl = D.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl))); let at = 8 + hl; const raw = unzlibSync(new Uint8Array(buf, at, H.g)); at += H.g; let q = 0; const G = {};
+// Chargement sans à-coup : hors du premier démarrage, le travail est coupé en tranches et chaque texture monte seule vers la carte graphique
+export const monte = { doux: false, f: null }; const tour = () => monte.doux ? new Promise(r => setTimeout(r, 10)) : 0;
+const gonfle = async z => { try { return new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); } catch { return unzlibSync(z); } };
+export async function decode(buf) {
+  const D = new DataView(buf); if (D.getUint32(0) !== 0x4c525331) throw new Error('modèle illisible'); const hl = D.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl))); let at = 8 + hl; const raw = await gonfle(new Uint8Array(buf, at, H.g)); at += H.g; let q = 0; const G = {};
   const plane = (n, k) => { const o = new Uint8Array(n * k); for (let b = 0; b < k; b++) { let v = 0; for (let i = 0; i < n; i++) { v = (v + raw[q++]) & 255; o[i * k + b] = v; } } return o; };
   for (const m of H.m) { const g = new THREE.BufferGeometry(), P = new Uint16Array(plane(m.nv, 6).buffer), F = new Float32Array(m.nv * 3); for (let i = 0; i < m.nv * 3; i++) F[i] = P[i] / 65535 * m.sc[i % 3] + m.lo[i % 3]; g.setAttribute('position', new THREE.BufferAttribute(F, 3)); g.setAttribute('aUv', new THREE.BufferAttribute(new Uint16Array(plane(m.nv, 4).buffer), 2, true)); if (m.skin) { g.setAttribute('aBone', new THREE.BufferAttribute(plane(m.nv, 4), 4)); g.setAttribute('aW', new THREE.BufferAttribute(plane(m.nv, 4), 4, true)); } if (m.extra) g.setAttribute('aPoil', new THREE.BufferAttribute(plane(m.nv, m.extra), m.extra, true));
-    const n = m.ni, I = m.nv > 65535 ? new Uint32Array(n) : new Uint16Array(n); let v = 0; for (let i = 0; i < n; i++) { const z = raw[q + i] | raw[q + n + i] << 8 | raw[q + 2 * n + i] << 16; v += z & 1 ? -(z + 1) / 2 : z / 2; I[i] = v; } q += 3 * n; g.setIndex(new THREE.BufferAttribute(I, 1)); g.userData = m; G[m.name.split('.')[0]] = g; }
+    const n = m.ni, I = m.nv > 65535 ? new Uint32Array(n) : new Uint16Array(n); let v = 0; for (let i = 0; i < n; i++) { const z = raw[q + i] | raw[q + n + i] << 8 | raw[q + 2 * n + i] << 16; v += z & 1 ? -(z + 1) / 2 : z / 2; I[i] = v; } q += 3 * n; g.setIndex(new THREE.BufferAttribute(I, 1)); g.userData = m; G[m.name.split('.')[0]] = g; if (m.ni > 6000) await tour(); }
   const imgs = H.i.map(([name, l]) => [name, l.map(n => { const b = new Blob([new Uint8Array(buf, at, n)], { type: 'image/webp' }); at += n; return b; })]); return { G, imgs };
 }
 // le manche, indispensable pour jouer, est glissé dans la page ; les autres paquets sont redemandés deux fois en cas de coupure
@@ -50,7 +53,7 @@ async function paquet(name) {
 }
 export function model(name, onP) {
   if (cache.has(name)) return cache.get(name).p; const c = {}; cache.set(name, c);
-  c.p = (async () => { const { G, imgs } = decode(await paquet(name)); onP?.(name); const t = {}; for (const [n, l] of imgs) { const [C, N, O] = await Promise.all(l.map(image)); t[n] = { C: { value: C }, N: { value: N }, O: { value: O } }; } return { G, T: t[name] || Object.values(t)[0], tex: t }; })();
+  c.p = (async () => { const { G, imgs } = await decode(await paquet(name)); onP?.(name); const t = {}; for (const [n, l] of imgs) { const [C, N, O] = await Promise.all(l.map(image)); for (const i of [C, N, O]) { await tour(); if (monte.doux) monte.f?.(i); } t[n] = { C: { value: C }, N: { value: N }, O: { value: O } }; } return { G, T: t[name] || Object.values(t)[0], tex: t }; })();
   c.p.catch(() => cache.delete(name)); return c.p;
 }
 // libère la mémoire graphique d'un décor quitté

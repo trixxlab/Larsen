@@ -18,6 +18,8 @@ export class Post {
   quality(samples, aa) { if (this.rt.samples !== samples) { this.rt.samples = samples; this.rt.dispose(); } this.aa = aa; }
   size(w, h) { if (this.w === w && this.h === h) return; this.w = w; this.h = h; this.rt.setSize(w, h); this.ldr.setSize(w, h); this.smaa.setSize(w, h); this.m.forEach((m, i) => m.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); this.fxaa.uniforms.px.value.set(1 / w, 1 / h); }
   go(mat, to) { this.q.material = mat; this.r.setRenderTarget(to); this.r.render(this.s, this.cam); }
+  // dessin d'essai dans un coin de la cible principale (même format que l'image finale)
+  coin(draw) { const r = this.r; r.setRenderTarget(this.rt); this.rt.scissor.set(0, 0, 2, 2); this.rt.scissorTest = true; r.setRenderTarget(this.rt); draw(); this.rt.scissorTest = false; this.rt.scissor.set(0, 0, this.w, this.h); r.setRenderTarget(null); }
   render(draw) {
     const r = this.r; r.autoClear = false; r.setRenderTarget(this.rt); r.clear(); draw(); const M = this.m, D = this.down; let src = this.rt; M.forEach((m, i) => { D.uniforms.t.value = src.texture; D.uniforms.px.value.set(1 / src.width, 1 / src.height); D.uniforms.k.value = i ? 0 : 1; this.go(D, m); src = m; });
     for (let i = M.length - 1; i > 0; i--) { this.up.uniforms.t.value = M[i].texture; this.up.uniforms.px.value.set(1 / M[i].width, 1 / M[i].height); this.go(this.up, M[i - 1]); }

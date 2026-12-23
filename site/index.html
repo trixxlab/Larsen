@@ -22,8 +22,12 @@
     <h1><span>Larsen</span><em aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#coq"/></svg></em></h1>
     <p class="acc" data-t="acc">The metal rhythm game with a rooster on lead guitar.</p>
     <p class="sou" data-t="sou">Free and open source. Twelve original songs, and any MP3 you own.</p>
-    <div class="bt"><a class="b o" href="play/" data-t="jouer">Play in your browser</a><a class="b" href="https://github.com/trixxlab/Larsen/releases/latest/download/Larsen-Windows.zip" data-t="win">Download for Windows</a><button class="b film" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span data-t="film">Watch the film</span></button></div>
+    <div class="bt"><a class="b o jouer" href="play/" data-t="jouer">Play in your browser</a><a class="b" href="https://github.com/trixxlab/Larsen/releases/latest/download/Larsen-Windows.zip" data-t="win">Download for Windows</a><button class="b film" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span data-t="film">Watch the film</span></button></div>
     <p class="mini" data-t="mini">No account, no ads. Contains flashing lights.</p>
+  </div>
+  <div id="scene" hidden>
+    <div class="bar"><b>Larsen</b><button class="pe" type="button" data-t="j_pe">Full screen</button><a class="ap" href="play/" data-t="j_ap">Own page</a><button class="x" type="button" data-t="j_x">Back to the site</button></div>
+    <div class="cadre"><p class="at" role="status" data-t="j_at">The band is plugging in…</p></div>
   </div>
   <div id="film" hidden><video controls playsinline preload="none" poster="media/final.webp"></video><button class="b x" type="button" data-t="fermer">Close</button></div>
 </header>
@@ -41,7 +45,7 @@
   </div>
   <div class="jeu" hidden><b class="sc">0</b><span class="se"></span><button class="b" type="button" data-t="r_x">Stop</button></div>
   <div class="dec" aria-hidden="true"></div>
-  <div class="fin" hidden role="status"><p class="pc"></p><p class="mot"></p><div class="bt"><a class="b o" href="play/" data-t="r_f">Play the whole set</a><button class="b re" type="button" data-t="r_re">Again</button></div></div>
+  <div class="fin" hidden role="status"><p class="pc"></p><p class="mot"></p><div class="bt"><a class="b o jouer" data-s="comete" href="play/" data-t="r_f">Play the whole set</a><button class="b re" type="button" data-t="r_re">Again</button></div></div>
 </section>
 
 <section id="songs">
@@ -75,7 +79,7 @@
 <section id="get">
   <img class="bg" src="media/final.webp" alt="" loading="lazy">
   <div class="in"><h2 data-t="g_h">Doors are open.</h2>
-  <div class="bt"><a class="b o" href="play/" data-t="jouer">Play in your browser</a><a class="b" href="https://github.com/trixxlab/Larsen/releases/latest/download/Larsen-Windows.zip" data-t="win2">Download for Windows, 249 MB</a><a class="b" href="https://github.com/trixxlab/Larsen" data-t="src">Get the source</a></div>
+  <div class="bt"><a class="b o jouer" href="play/" data-t="jouer">Play in your browser</a><a class="b" href="https://github.com/trixxlab/Larsen/releases/latest/download/Larsen-Windows.zip" data-t="win2">Download for Windows, 249 MB</a><a class="b" href="https://github.com/trixxlab/Larsen" data-t="src">Get the source</a></div>
   <details><summary data-t="w_h">Windows shows a blue warning?</summary><p data-t="w_p">The program carries no paid signature, so Windows does not know it yet. Click “More info”, then “Run anyway”. To avoid the screen, right-click the zip before extracting it, choose Properties, tick Unblock.</p></details></div>
 </section>
 </main>

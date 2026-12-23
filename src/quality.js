@@ -10,7 +10,7 @@ export const ORDER = ['low', 'medium', 'high', 'ultra'];
 export class Quality {
   constructor(gl, mobile, apply) {
     this.mobile = mobile; this.apply = apply; this.mode = 'auto'; let g = ''; try { const x = gl.getExtension('WEBGL_debug_renderer_info'); g = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; } catch {} this.gpu = g;
-    this.i = /swiftshader|llvmpipe|software/i.test(g) ? 0 : mobile || /intel|mali|adreno|powervr/i.test(g) ? 1 : 2; this.top = mobile ? 2 : 3; this.t = 0; this.n = 0; this.calm = 0; this.fps = 60; this.w = [];
+    this.i = /swiftshader|llvmpipe|software/i.test(g) ? 0 : mobile || /intel|mali|adreno|powervr/i.test(g) ? 1 : 2; this.top = mobile ? 2 : 3; this.t = 0; this.n = 0; this.calm = 0; this.fps = 60; this.w = []; this.H = new Float32Array(512);
   }
   get id() { return this.mode === 'auto' ? ORDER[this.i] : this.mode; }
   get tier() { return TIERS[this.id]; }
@@ -22,7 +22,8 @@ export class Quality {
   ratio(W, H, dpr) { const q = this.tier, want = this.mobile ? Math.min(dpr, q.mob) : dpr > 1 ? Math.min(dpr * (this.id === 'ultra' ? 1.25 : 1), this.id === 'low' ? 1 : this.id === 'medium' ? 1.25 : 2.5) : q.pc; return Math.min(want, Math.sqrt(q.px / (W * H))); }
   // ms : durée d'une image ; cap : limite choisie ; menu : seul endroit où l'on tente de monter
   tick(ms, cap, menu) {
-    if (ms > 250) return this.reset(); this.t += ms; this.n++; if (this.t < 1500) return; const avg = this.t / this.n; this.fps = 1000 / avg; this.t = this.n = 0; if (this.mode !== 'auto') return; const goal = 1000 / Math.min(60, cap || 60);
+    if (ms > 250) return this.reset(); this.t += ms; this.H[this.n++ & 511] = ms; if (this.t < 1500) return; const H = this.H.subarray(0, Math.min(512, this.n)).sort(), avg = H[H.length >> 1] * 0.7 + H[Math.floor(H.length * 0.8)] * 0.3; this.fps = 1000 * this.n / this.t; // la médiane compte plus que la moyenne : un à-coup isolé ne fait pas baisser l'image
+    this.t = this.n = 0; if (this.mode !== 'auto') return; const goal = 1000 / Math.min(60, cap || 60);
     if (avg > goal * 1.22) { this.calm = 0; this.w.push(1); if (this.w.length >= 2 && this.i > 0) { this.top = --this.i; this.w.length = 0; this.apply(); } }
     else { this.w.length = 0; if (avg < goal * 1.06 && ++this.calm >= 3) { this.calm = 0; if (menu && this.i < this.top) { this.i++; this.apply(); } } }
   }

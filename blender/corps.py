@@ -1,6 +1,6 @@
 # Les quatre musiciens de Fonte Noire : anatomie, vêtements, masques. Usage : python corps.py <nom> [apercu]
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sculpt import *; from forge import *
+from sculpt import *; from forge import *; import poids
 LEN = dict(thigh=0.47, shin=0.46, arm=0.31, fore=0.30); sg = (-1, 1)
 BN = ['pelvis', 'chest', 'head', 'thigh0', 'thigh1', 'shin0', 'shin1', 'foot0', 'foot1', 'arm0', 'arm1', 'fore0', 'fore1', 'hand0', 'hand1', 'f0', 'f1', 'f2', 'f3', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5']; BI = {n: i for i, n in enumerate(BN)}
 # matières (numéros)
@@ -14,6 +14,15 @@ def rest(w):
         ep = unit((s * 0.9, -0.75, 0.15)) if i else unit((-0.8, -0.2, -0.75)); hp = unit((s * 0.5, 0.86, 0.3)); B[f'arm{i}'] = (S, frame(S, E, ep)); B[f'fore{i}'] = (E, frame(E, W, hp)); B[f'hand{i}'] = (W, frame(E, W, hp)); B[f'thigh{i}'] = (hip, frame(hip, K, po)); B[f'shin{i}'] = (K, frame(K, an, po)); yaw = s * 0.30; B[f'foot{i}'] = (an, euler(0, yaw, 0)); J[i] = dict(S=S, E=E, W=W, hip=hip, K=K, an=an, s=s)
     return B, J
 
+def rest4(w):
+    """Batteur : deux grands bras levés vers les cymbales, deux bras plus bas vers les caisses."""
+    B, J = rest(w)
+    for i in range(4):
+        s = sg[i % 2]; hp = unit((s * 0.4, 0.8, 0.45))
+        if i < 2: S = v3(s * 0.2 * w, 1.56, 0); E = S + LEN['arm'] * unit((s * 0.92, -0.10, 0.12)); W = E + LEN['fore'] * unit((s * 0.35, 0.62, 0.72)); hp = unit((s * 0.3, 0.6, -0.7)); ep = unit((s * 0.6, -0.8, 0.1)); K = (f'arm{i}', f'fore{i}', f'hand{i}')
+        else: S = v3(s * 0.165 * w, 1.375, 0.0); E = S + LEN['arm'] * unit((s * 0.62, -0.78, 0.02)); W = E + LEN['fore'] * unit((s * 0.05, -0.10, 0.99)); ep = unit((s * 0.9, -0.5, -0.4)); K = (f'c{i - 2}', f'c{i}', f'c{i + 2}')
+        B[K[0]] = (S, frame(S, E, ep)); B[K[1]] = (E, frame(E, W, hp)); B[K[2]] = (W, frame(E, W, hp)); J[i] = {**J[i % 2], 'S': S, 'E': E, 'W': W}
+    return B, J
 def anatomy(S, w, J, bulk=1.0, ripped=0.0, belly=0.0):
     k = 0.045
     S.add(ell((0, 1.42, -0.005), (0.158 * w, 0.185, 0.108 * bulk)), SKIN); S.add(cap((-0.135 * w, 1.528, -0.012), (0.135 * w, 1.528, -0.012), 0.056 * bulk), SKIN, 0.07); S.add(ell((0, 1.2, 0.0), (0.122 * w, 0.17, 0.092 * bulk + belly)), SKIN, 0.07); S.add(ell((0, 1.05, -0.005), (0.148 * w, 0.115, 0.108 * bulk)), SKIN, 0.06)
@@ -37,10 +46,10 @@ def folds(a, b, n=9, amp=0.006, seed=0, ends=1.0):
     a, b = np.asarray(a, float), np.asarray(b, float); L = np.linalg.norm(b - a); d = (b - a) / L
     def f(x, y, z): t = ((x - F(a[0])) * F(d[0]) + (y - F(a[1])) * F(d[1]) + (z - F(a[2])) * F(d[2])) / F(L); k = noise(x + seed, y, z, 11, 2); r = np.sin((t * n + k * 0.55) * 6.283) * 0.5 + noise(x, y + seed, z, 26, 1) * 0.35; e = 0.35 + F(ends) * (np.abs(np.clip(t, 0, 1) - 0.5) * 2) ** 2; return (r * e * F(amp)).astype(F)
     return f
-def boots(S, j, top=0.36, mat=BOOT, buckles=3, met=MET, toe=False):
+def boots(S, j, top=0.36, mat=BOOT, buckles=3, met=MET, toe=False, sol=DARK, bas=0.0, cambre=True):
     s, an, K = j['s'], j['an'], j['K']; Y = euler(0, s * 0.30, 0); o = v3(an[0], 0, an[2]); L = lambda *p: Y @ v3(*p) + o; ax = unit(K - an)
-    S.add(cap(an + ax * 0.0, an + ax * top, 0.052, 0.062), mat, 0.02); S.add(ell(L(0, 0.052, 0.085), (0.050, 0.044, 0.105), Y), mat, 0.03); S.add(ell(L(0, 0.05, -0.02), (0.044, 0.050, 0.055), Y), mat, 0.03); S.add(cap(L(0, 0.09, 0.03), L(0, 0.062, 0.12), 0.040, 0.036), mat, 0.03); S.cut(slab(1, -0.2, 0.028)); S.push(cap(an, an + ax * top, 0.09), folds(an, an + ax * top, 6, 0.004, s, 0.2), 0.02, [mat])
-    S.save('botte'); S.wrap(box(L(0, 0.018, 0.105), (0.09, 0.017, 0.125), 0.004, Y), 0.0065, DARK, 'botte', 0.003); S.wrap(box(L(0, 0.0, 0.105), (0.09, 0.020, 0.115), 0.0, Y) & slab(1, 0.0, 0.03), 0.030, DARK, 'botte', 0.004); S.wrap(box(L(0, 0.018, -0.045), (0.09, 0.024, 0.048), 0.004, Y), 0.0075, DARK, 'botte', 0.003)
+    S.add(cap(an + ax * 0.0, an + ax * top, 0.052, 0.062), mat, 0.02); S.add(ell(L(0, 0.052, 0.085), (0.050, 0.044, 0.105), Y), mat, 0.03); S.add(ell(L(0, 0.05, -0.02), (0.044, 0.050, 0.055), Y), mat, 0.03); S.add(cap(L(0, 0.09, 0.03), L(0, 0.062, 0.12), 0.040, 0.036), mat, 0.03); pi = box(L(0, 0, 0.05), (0.088, 0.25, 0.19), 0.0, Y); S.cut(slab(1, -0.2, 0.028) & pi); S.push(cap(an, an + ax * top, 0.09), folds(an, an + ax * top, 6, 0.004, s, 0.2), 0.02, [mat])
+    S.save('botte'); S.semelle(pi, bas, 0.034, 0.0055, sol, 'botte', creux=cap(L(-0.12, bas - 0.006, 0.022), L(0.12, bas - 0.006, 0.022), 0.0175) if cambre else None)
     if toe: S.wrap(ell(L(0, 0.05, 0.155), (0.06, 0.06, 0.065), Y), 0.005, met)
     c = an + ax * (top - 0.012); S.wrap(cyl(c, 0.12, 0.018, frame(K, an, (0, 0, 1))), 0.008, LEA2)
     for q in range(buckles): c = an + ax * (0.05 + q * (top - 0.11) / max(1, buckles - 1)); S.wrap(cyl(c, 0.12, 0.0095, frame(K, an, (0, 0.1 * (-1) ** q, 1))), 0.006, LEA2, ku=0.002); p, n = S.snap(c + v3(s * 0.05, 0, 0.2), v3(-s * 0.05, 0, -0.2)); S.add(box(p, (0.014, 0.015, 0.005), 0.002, frame((0, 1, 0), (0, 0, 0), n)), met); S.cut(box(p + n * 0.004, (0.008, 0.009, 0.006), 0.001, frame((0, 1, 0), (0, 0, 0), n)))
@@ -54,13 +63,13 @@ def strap(S, pts, hw, t, mat, base=None):
 def studs(S, pts, r, mat, h=0.6):
     for p in pts: S.add(ell(p, (r, r, r * h) if not isinstance(p, tuple) else (r, r, r)), mat, 0.001)
 def spike(S, p, n, r, L, mat): n = unit(n); S.add(cap(np.asarray(p) - n * r * 0.4, np.asarray(p) + n * L, r, 0.0016), mat, 0.004); S.add(cyl(np.asarray(p) + n * 0.002, r * 1.35, 0.004, frame(n, (0, 0, 0), (0.3, 0.9, 0.31)), 0.002), mat, 0.002)
-def tails(S, w, mat, lining, y0=1.06, y1=0.42, flare=0.17, gap=0.05, t=0.010, seed=0.0, front=0.05, ragged=0.03):
-    """Basques du manteau : coque évasée fendue dans le dos, avec de vrais plis."""
+def tails(S, w, mat, lining, y0=1.06, y1=0.42, flare=0.17, gap=0.05, t=0.010, seed=0.0, front=0.05, ragged=0.03, hanche=0.10):
+    """Basques du manteau : coque évasée fendue dans le dos, avec de vrais plis, sculptée à part du corps."""
+    C = S.tissu('pan', (-0.50, y1 - 0.09, -0.52), (0.50, y0 + 0.02, front + 0.08)); H = lambda k: F(hanche) * step(0.02, 0.20, k) * (1 - 0.6 * step(0.35, 0.95, k))
     def f(x, y, z):
-        k = np.clip((F(y0) - y) / F(y0 - y1), 0, 1.15); a = np.arctan2(x, -z); zz = z + F(0.01) + k * F(0.07); fl = np.sin(a * 7 + F(seed) + noise(x, y * 0.3, z, 6) * 0.8) * (k * F(0.018)) + noise(x + F(seed), y * 0.5, z, 16) * F(0.004) * k; r = np.sqrt((x / F(0.158 * w)) ** 2 + (zz / F(0.125)) ** 2); R0 = 1 + k * F(flare / 0.14) * (0.75 + 0.25 * np.cos(a)); d = np.abs((r - R0) * F(0.135) - fl) - F(t / 2); e = y - F(y0); b = F(y1) + noise(a * 0.5, F(seed), F(0.0), 9, 2) * F(ragged) - y; sl = F(gap) * np.clip(k * 1.6 - 0.25, 0, 1) - np.abs(x) - (z > 0.0) * 9.0; fr = z - F(front) - k * F(0.02); return np.maximum(np.maximum(np.maximum(d, e), np.maximum(b, sl)), fr)
-    S.add(fn(f, (-0.42, y1 - 0.06, -0.46), (0.42, y0, 0.12)), mat, 0.006)
-    def g(x, y, z): k = np.clip((F(y0) - y) / F(y0 - y1), 0, 1.15); a = np.arctan2(x, -z); zz = z + F(0.01) + k * F(0.07); r = np.sqrt((x / F(0.158 * w)) ** 2 + (zz / F(0.125)) ** 2); R0 = 1 + k * F(flare / 0.14) * (0.75 + 0.25 * np.cos(a)); fl = np.sin(a * 7 + F(seed) + noise(x, y * 0.3, z, 6) * 0.8) * (k * F(0.018)); return (r - R0) * F(0.135) - fl
-    S.paint(fn(g, (-0.42, y1 - 0.06, -0.46), (0.42, y0 - 0.03, 0.12)), lining, [mat])
+        k = np.clip((F(y0) - y) / F(y0 - y1), 0, 1.15); a = np.arctan2(x, -z); zz = z + F(0.01) + k * F(0.07); fl = np.sin(a * 7 + F(seed) + noise(x, y * 0.3, z, 6) * 0.8) * (k * F(0.018)) + noise(x + F(seed), y * 0.5, z, 16) * F(0.004) * k; r = np.sqrt((x / F(0.158 * w)) ** 2 + (zz / F(0.125)) ** 2); R0 = 1 + H(k) + k * F(flare / 0.14) * (0.75 + 0.25 * np.cos(a)); d = np.abs((r - R0) * F(0.135) - fl) - F(t / 2); e = y - F(y0); b = F(y1) + noise(a * 0.5, F(seed), F(0.0), 9, 2) * F(ragged) - y; sl = F(gap) * np.clip(k * 1.6 - 0.25, 0, 1) - np.abs(x) - (z > 0.0) * 9.0; fr = z - F(front) - k * F(0.02); return np.maximum(np.maximum(np.maximum(d, e), np.maximum(b, sl)), fr)
+    C.add(fn(f, (-0.48, y1 - 0.06, -0.50), (0.48, y0, front + 0.06)), mat)
+    C.doublure = (mat, lining, 0.158 * w); C.pli = (poids.PAN, y0, y1); S.reunis(); return C
 
 # ------------------------------------------------------------------ mains
 def hand(kind, t, glove, h, mats, bulk=1.0):
@@ -93,7 +102,7 @@ def grooves(freq, amp, seed=0):
 def hairline(S, cover=0.0, amp=0.0035):
     S.wrap(ell((0, 0.215, -0.035 + cover), (0.13, 0.125, 0.115)) - box((0, 0.10, 0.10), (0.2, 0.11, 0.085), 0.03, euler(-0.5, 0, 0)), 0.010, HAIR, 'peau', 0.008); S.push(ell((0, 0.19, -0.02), (0.14, 0.16, 0.15)), grooves(30, amp), 0.01, [HAIR])
 
-def head_vesper(S):
+def head_vesper0(S):
     skull(S); hairline(S); m = (box((0, 0.197, 0.10), (0.092, 0.036, 0.075), 0.02) | ell((0, 0.165, 0.10), (0.030, 0.032, 0.06))) | ell((0, 0.236, 0.075), (0.045, 0.032, 0.05)); S.wrap(m, 0.0065, MET, 'peau', 0.004, 0.0)
     for s in sg:
         S.add(cap((s * 0.055, 0.214, 0.078), (s * 0.083, 0.258, 0.052), 0.0125, 0.0085), MET, 0.010); S.tube([(s * 0.083, 0.256, 0.052), (s * 0.103, 0.300, 0.022), (s * 0.108, 0.352, -0.012)], 0.0095, MET, 0.006, r1=0.002); S.tube([(s * 0.079, 0.232, 0.060), (s * 0.108, 0.262, 0.024), (s * 0.124, 0.300, -0.012)], 0.0075, MET, 0.006, r1=0.0018)
@@ -106,109 +115,11 @@ def beard(S):
     S.push(box((0, -0.05, 0.08), (0.13, 0.20, 0.09)), grooves(46, 0.0042, 3), 0.01, [HAIR]); 
     for s in sg:
         for y, x in ((-0.06, 0.0335), (-0.135, 0.031), (-0.195, 0.027)): S.add(cyl((s * x, y, 0.113 - max(0, -y - 0.1) * 0.12), 0.0205 - (0.004 if y < -0.17 else 0), 0.009, euler(-0.05, 0, 0), 0.003), MET, 0.001)
-def head_magne(S):
-    skull(S, 1, 1.12); hairline(S); beard(S); V = ell((0, 0.205, -0.004), (0.108, 0.118, 0.122)); I = ell((0, 0.205, -0.008), (0.098, 0.110, 0.112)); S.add((V - I) & box((0, 0.27, 0), (0.2, 0.068, 0.2)), MET2, 0.0)
-    f = (cyl((0, 0.185, 0.0), 0.119, 0.068, None, 0.006) - cyl((0, 0.185, 0.0), 0.109, 0.2)) & box((0, 0.18, 0.10), (0.2, 0.2, 0.108)); S.add(f, MET, 0.004); S.cut(cap((-0.066, 0.196, 0.13), (0.066, 0.196, 0.13), 0.0072) & box((0, 0.196, 0.13), (0.2, 0.1, 0.05)), 0.002); S.add(cyl((0, 0.196, 0.0), 0.1115, 0.0125) & box((0, 0.196, 0.10), (0.092, 0.02, 0.09)), GLOW); S.tube([(-0.105, 0.222, 0.062), (-0.066, 0.222, 0.103), (0, 0.226, 0.123), (0.066, 0.222, 0.103), (0.105, 0.222, 0.062)], 0.0085, MET2, 0.004); S.tube([(0, 0.232, 0.120), (0, 0.29, 0.085), (0, 0.325, 0.02), (0, 0.318, -0.06), (0, 0.27, -0.112)], 0.0115, MET2, 0.005)
-    for s in sg:
-        for q in range(5): S.cut(cap((s * (0.016 + q * 0.013), 0.166 - q * 0.002, 0.12), (s * (0.020 + q * 0.014), 0.142, 0.12), 0.0028) & box((0, 0.15, 0.12), (0.1, 0.1, 0.05)), 0.001, DARK)
-        S.add(cyl((s * 0.116, 0.200, 0.008), 0.024, 0.009, euler(0, 0, 1.5708), 0.003), MET2, 0.002); S.add(ball((s * 0.127, 0.200, 0.008), 0.009), MET, 0.002)
-        for q in range(4): a = 0.35 + q * 0.36; S.add(ball((s * np.sin(a) * 0.1195, 0.244, np.cos(a) * 0.1195), 0.0048), MET2); S.add(ball((s * np.sin(a) * 0.1195, 0.124, np.cos(a) * 0.1195), 0.0048), MET2)
-def head_ivoire(S):
-    skull(S, 1, 0.92); hairline(S, 0, 0.003); S.wrap(box((0, 0.17, 0.09), (0.088, 0.075, 0.075), 0.03), 0.0075, BONE, 'peau', 0.004); C = [(0, 0.158, 0.085), (0, 0.150, 0.150), (0, 0.128, 0.215), (0, 0.088, 0.275), (0, 0.038, 0.312)]; R = [0.040, 0.033, 0.025, 0.016, 0.005]
-    for a, b, r, q in zip(C[:-1], C[1:], R[:-1], R[1:]): S.add(cap(a, b, r, q), BONE, 0.012)
-    for s in sg:
-        S.tube([(s * 0.034, 0.145, 0.098), (s * 0.029, 0.133, 0.155), (s * 0.021, 0.110, 0.218), (s * 0.011, 0.073, 0.274)], 0.0026, DARK, 0.002, cut=True); S.add(torus((s * 0.040, 0.192, 0.094), 0.0225, 0.0062, euler(1.5708, 0, 0) @ euler(0, 0, -s * 0.45)), MET, 0.002); S.add(ell((s * 0.0395, 0.192, 0.088), (0.0205, 0.0205, 0.011), euler(0, s * 0.45, 0)), GLOW); S.cut(cap((s * 0.020, 0.160, 0.140), (s * 0.034, 0.156, 0.128), 0.0042), 0.002, DARK); S.tube([(s * 0.018, 0.206, 0.108), (s * 0.034, 0.224, 0.100), (s * 0.062, 0.226, 0.080)], 0.007, BONE, 0.006)
-        for q in range(4): S.cut(cap((s * 0.012, 0.242 + q * 0.008, 0.098 - q * 0.004), (s * (0.045 - q * 0.007), 0.246 + q * 0.009, 0.080 - q * 0.003), 0.0016), 0.001, DARK)
-    S.wrap(box((0, 0.20, -0.02), (0.2, 0.0095, 0.11)), 0.014, LEA2, 'peau', 0.003); S.tube([(0, 0.175, 0.125), (0, 0.215, 0.106), (0, 0.262, 0.088)], 0.0052, BONE, 0.006); S.push(box((0, 0.16, 0.18), (0.1, 0.13, 0.15)), lambda x, y, z: noise(x, y, z, 42, 2) * F(0.0009), 0.01, [BONE])
-def horn(S, s, turns=1.32, r0=0.036, R=0.082, c=(0.098, 0.225, -0.035), out=0.075):
-    pts, rs = [], []; n = 46
-    for i in range(n + 1): u = i / n; a = 0.9 + u * turns * 6.283; q = R * (1 - 0.62 * u); pts.append(v3(s * (c[0] - 0.022 + u * out + 0.02 * np.sin(a)), c[1] + np.sin(a) * q - 0.01, c[2] - np.cos(a) * q + 0.03)); rs.append(r0 * (1 - u) ** 0.8 + 0.004)
-    for i in range(n): S.add(cap(pts[i], pts[i + 1], rs[i] * (1.07 if i % 2 else 0.93), rs[i + 1]), FUR, 0.004)
-def head_tonnerre(S):
-    skull(S, 1, 1.05); hairline(S); S.wrap(ell((0, 0.205, 0.085), (0.085, 0.080, 0.085)), 0.010, BONE, 'peau', 0.004)
-    for a, b, r, q in [((0, 0.200, 0.080), (0, 0.140, 0.118), 0.052, 0.038), ((0, 0.140, 0.118), (0, 0.068, 0.142), 0.038, 0.027), ((0, 0.068, 0.142), (0, 0.036, 0.146), 0.027, 0.022)]: S.add(cap(a, b, r, q), BONE, 0.022)
-    for s in sg:
-        S.add(cap((s * 0.030, 0.226, 0.094), (s * 0.076, 0.214, 0.060), 0.017, 0.015), BONE, 0.012); S.add(cap((s * 0.066, 0.186, 0.072), (s * 0.034, 0.112, 0.124), 0.012, 0.009), BONE, 0.012); S.cut(ell((s * 0.046, 0.190, 0.108), (0.0195, 0.0170, 0.030), euler(0, s * 0.5, s * -0.25)), 0.008, DARK); S.add(ball((s * 0.044, 0.189, 0.082), 0.0100), GLOW); S.cut(ell((s * 0.0115, 0.076, 0.168), (0.0062, 0.021, 0.016), euler(0.2, 0, s * 0.18)), 0.004, DARK)
-        for q in range(4): S.add(cap((s * (0.0055 + q * 0.0082), 0.028 + q * 0.006, 0.160 - q * 0.0085), (s * (0.0055 + q * 0.0078), 0.010 + q * 0.006, 0.160 - q * 0.0085), 0.0044, 0.0030), BONE, 0.001)
-        S.tube([(s * 0.004, 0.262, 0.098), (s * 0.012, 0.236, 0.115), (s * 0.006, 0.205, 0.124), (s * 0.014, 0.172, 0.134)], 0.0013, DARK, 0.001, cut=True); horn(S, s); S.add(cap((s * 0.050, 0.262, 0.030), (s * 0.095, 0.262, 0.022), 0.030, 0.034), FUR, 0.012)
-    S.push(box((0, 0.15, 0.1), (0.12, 0.16, 0.10)), lambda x, y, z: noise(x, y, z, 40, 2) * F(0.0011), 0.01, [BONE])
-
-# ------------------------------------------------------------------ silhouettes
-def vesper(S, w, J):
-    anatomy(S, w, J, 0.94, 0.4); 
-    for j in J.values(): S.wrap(cap(j['hip'], j['K'], 0.16, 0.10) | cap(j['K'], j['an'], 0.10) | box((0, 1.04, 0), (0.3, 0.085, 0.2)), 0.007, PANT, 'corps', 0.004); S.push(cap(j['hip'], j['K'], 0.13), folds(j['hip'], j['K'], 7, 0.0045, j['s']), 0.02, [PANT]); S.tube([S.snap(j['hip'] + (j['K'] - j['hip']) * u + v3(j['s'] * 0.3, 0, 0.02), v3(-j['s'], 0, 0))[0] for u in np.linspace(0.15, 0.95, 12)], 0.0032, MET, 0.001); boots(S, j, 0.37, BOOT, 5)
-    S.wrap(box((0, 1.30, 0), (0.3, 0.20, 0.3)), 0.006, LEA2, 'corps', 0.004); tails(S, w, CLOTH, CLOTH2, 1.10, 0.34, 0.20, 0.045, 0.010, 0.4, 0.03)
-    op = fn(lambda x, y, z: (F(0.028) + np.clip(y - F(1.10), 0, 1) * F(0.13) - np.abs(x)) * 0.9 - (z < 0) * F(9), (-0.5, 0.9, -0.5), (0.5, 1.8, 0.5)); S.wrap(box((0, 1.33, 0), (0.24 * w + 0.03, 0.27, 0.3), 0.05) & op, 0.015, CLOTH, 'corps', 0.006, 0.0)
-    for j in J.values():
-        s = j['s']; e = j['E'] + (j['W'] - j['E']) * 0.80; S.wrap(cap(j['S'] + v3(-s * 0.02, 0.03, 0), j['E'], 0.115, 0.10) | cap(j['E'], e, 0.10, 0.10), 0.013, CLOTH, 'corps', 0.005, 0.02); S.push(cap(j['S'], j['E'], 0.12), folds(j['S'], j['E'], 6, 0.0055, s), 0.03, [CLOTH]); S.push(cap(j['E'], e, 0.11), folds(j['E'], e, 6, 0.005, s + 3), 0.03, [CLOTH]); fd = unit(j['W'] - j['E']); S.wrap(cyl(e - fd * 0.030, 0.13, 0.034, frame(j['E'], j['W'], (0, 0, 1))), 0.022, CLOTH2, 'corps', 0.005); S.tube([S.snap(e - fd * 0.062 + (np.cos(a) * frame(j['E'], j['W'], (0, 0, 1))[:, 0] + np.sin(a) * frame(j['E'], j['W'], (0, 0, 1))[:, 2]) * 0.2, -(np.cos(a) * frame(j['E'], j['W'], (0, 0, 1))[:, 0] + np.sin(a) * frame(j['E'], j['W'], (0, 0, 1))[:, 2]))[0] for a in np.linspace(0, 6.283, 17)], 0.0035, MET)
-        # revers, passepoil et col montant
-        S.tube([(s * 0.036, 1.10, 0.118), (s * 0.048, 1.22, 0.119), (s * 0.066, 1.36, 0.125), (s * 0.082, 1.47, 0.117), (s * 0.078, 1.56, 0.083)], 0.017, CLOTH2, 0.004, r1=0.026); S.tube([S.snap((s * (0.040 + max(0, y - 1.1) * 0.13), y, 0.4), (0, 0, -1))[0] for y in np.linspace(1.09, 1.50, 14)], 0.0034, MET, 0.001)
-        for y in np.linspace(1.13, 1.40, 5): p, n = S.snap((s * (0.074 + (y - 1.1) * 0.16), y, 0.4), (0, 0, -1)); S.add(ell(p, (0.0095, 0.0095, 0.005), frame((0, 1, 0), (0, 0, 0), n)), MET, 0.001)
-        S.wrap(ell(j['S'] + v3(s * 0.012, 0.022, 0), (0.088, 0.060, 0.090), euler(0, 0, -s * 0.5)), 0.028, MET2, 'corps', 0.006)
-        for q in range(3): p, n = S.snap(j['S'] + v3(s * (0.02 + q * 0.035), 0.2, (q - 1) * 0.02), (0, -1, 0)); spike(S, p, n + v3(s * 0.25, 0.3, 0), 0.0125, 0.055 + 0.012 * (q == 1), MET)
-    def collar(x, y, z): a = np.arctan2(x, z); h = F(0.085) + (1 - np.cos(a)) * F(0.030); k = np.clip((y - F(1.575)) / F(0.12), 0, 1.4); r = np.sqrt((x / F(1.05)) ** 2 + (z + F(0.018)) ** 2) - (F(0.082) + k * F(0.030)); op = F(0.42) - np.abs(a); return np.maximum(np.maximum(np.abs(r) - F(0.0055), np.maximum(y - F(1.580) - h, F(1.55) - y)), op * F(0.09))
-    S.add(fn(collar, (-0.16, 1.54, -0.18), (0.16, 1.73, 0.15)), CLOTH2, 0.004); belt(S, 1.075, 0.022, 0.012, LEA, 0.05, None, MET, 1.15); belt(S, 1.03, 0.014, 0.012, LEA2, -0.16, None, MET, 0)
-    for q, y in enumerate(np.linspace(1.16, 1.31, 4)): S.tube([S.snap((x, y + abs(x) * 0.15, 0.4), (0, 0, -1))[0] for x in np.linspace(-0.032, 0.032, 5)], 0.0036, MET, 0.001)
-    S.tube([(-0.055, 1.565, 0.078), (-0.035, 1.51, 0.112), (0, 1.475, 0.124), (0.035, 1.51, 0.112), (0.055, 1.565, 0.078)], 0.0032, MET); S.add(ell((0, 1.462, 0.126), (0.014, 0.019, 0.007)), MET, 0.002); S.add(ell((0, 1.462, 0.132), (0.008, 0.012, 0.004)), GLOW)
-def magne(S, w, J):
-    anatomy(S, w, J, 1.22, 0.5, 0.022)
-    S.wrap(box((0, 1.27, 0), (0.22 * w, 0.235, 0.3)) | cap((-0.13 * w, 1.55, 0), (0.13 * w, 1.55, 0), 0.10), 0.007, CLOTH, 'corps', 0.005); S.cut(ell((0, 1.60, 0.10), (0.075, 0.075, 0.09)), 0.004)
-    S.wrap(box((0, 1.27, 0), (0.22 * w, 0.235, 0.3)) - ell((0, 1.62, 0.10), (0.085, 0.085, 0.12)), 0.007, CLOTH, 'corps', 0.005)
-    for j in J.values():
-        s = j['s']; S.wrap(cap(j['hip'], j['K'], 0.17, 0.12) | cap(j['K'], j['an'], 0.12) | box((0, 1.04, 0), (0.3, 0.085, 0.24)), 0.012, PANT, 'corps', 0.004); S.push(cap(j['hip'], j['K'], 0.15), folds(j['hip'], j['K'], 6, 0.007, s), 0.02, [PANT]); boots(S, j, 0.30, BOOT, 3, MET, True); T = frame(j['K'], j['an'], (s * .35, 0, 1)); S.wrap(ell(j['K'] + T[:, 2] * 0.045, (0.075, 0.095, 0.06), T), 0.018, MET, 'corps', 0.005); S.add(ball(S.snap(j['K'] + T[:, 2] * 0.3, -T[:, 2])[0], 0.016), MET2, 0.004)
-        # épaulières de fer en écailles
-        for q in range(3): c = j['S'] + unit(j['E'] - j['S']) * (0.0 + q * 0.050) + v3(s * 0.008, 0.012 - q * 0.004, 0); S.wrap(ell(c, (0.105 - q * 0.006, 0.050, 0.110 - q * 0.006), frame(j['S'], j['E'], (0, 0, 1)) @ euler(0, 0, -s * 0.15)), 0.034 - q * 0.009, MET if q % 2 == 0 else MET2, 'corps', 0.006)
-        for q in range(5): a = -1.1 + q * 0.55; p, n = S.snap(j['S'] + v3(s * 0.10, 0.02, 0) + v3(s * 0.3 * np.cos(a), 0.10, 0.3 * np.sin(a)), -v3(s * np.cos(a), 0.25, np.sin(a))); S.add(ball(p, 0.0085), MET2, 0.001)
-        p, n = S.snap(j['S'] + v3(s * 0.03, 0.3, 0), (0, -1, 0)); spike(S, p, v3(s * 0.45, 1, 0), 0.020, 0.075, MET)
-        fd = unit(j['W'] - j['E']); T = frame(j['E'], j['W'], (0, 0, 1)); S.wrap(cyl(j['E'] + fd * 0.165, 0.14, 0.085, T), 0.011, LEA, 'corps', 0.004); [S.wrap(cyl(j['E'] + fd * u, 0.14, 0.010, T), 0.016, LEA2, 'corps', 0.003) for u in (0.105, 0.165, 0.225)]
-        for u in (0.105, 0.165, 0.225):
-            for a in np.linspace(0, 6.283, 9)[:-1]: q = np.cos(a) * T[:, 0] + np.sin(a) * T[:, 2]; S.add(ball(S.snap(j['E'] + fd * u + q * 0.15, -q)[0], 0.0062), MET, 0.001)
-    ap = fn(lambda x, y, z: np.maximum(np.abs(x) - (F(0.105) + np.clip(F(1.30) - y, 0, 1) * F(0.16)), np.maximum(y - F(1.47), F(0.64) - y)) - (z < 0) * -F(9), (-0.3, 0.6, 0.0), (0.3, 1.5, 0.5)); S.wrap(ap & slab(1, 0.98, 1.6), 0.016, LEA, 'corps', 0.005)
-    def skirt(x, y, z): k = np.clip((F(1.02) - y) / F(0.38), 0, 1.1); r = np.sqrt((x / F(0.176 * w)) ** 2 + ((z + F(0.004)) / F(0.166)) ** 2); d = np.abs((r - 1 - k * F(0.50)) * F(0.17) - np.sin(np.arctan2(x, z) * 8 + noise(x, y * .3, z, 6)) * k * F(0.009)) - F(0.005); return np.maximum(np.maximum(d, np.maximum(y - F(1.03), F(0.64) + noise(x, z, y * 0, 12, 2) * F(0.018) - y)), np.abs(np.arctan2(x, z)) * F(0.17) - F(0.155))
-    S.add(fn(skirt, (-0.40, 0.60, -0.05), (0.40, 1.03, 0.40)), LEA, 0.004)
-    for s in sg: strap(S, [S.snap((s * x, y, 0.45), (0, 0, -1), 'corps')[0] for x, y in ((0.088, 1.45), (0.098, 1.51), (0.108, 1.565))], 0.017, 0.020, LEA2, 'corps'); p, n = S.snap((s * 0.086, 1.445, 0.45), (0, 0, -1)); S.add(cyl(p, 0.019, 0.006, frame(n, (0, 0, 0), (0, 1, 0)), 0.002), MET, 0.001)
-    belt(S, 1.055, 0.034, 0.024, LEA2, 0.0, 'corps', MET, 1.5, 0.0); q, n = S.snap((0, 1.36, 0.45), (0, 0, -1)); A = [(-0.045, 0.026), (0.030, 0.026), (0.062, 0.018), (0.030, 0.006), (0.014, 0.0), (0.012, -0.016), (0.030, -0.028), (-0.030, -0.028), (-0.012, -0.016), (-0.014, 0.0), (-0.036, 0.008)]; S.tube([q + v3(x * 1.05, y * 1.15, -abs(x) * 0.25 + 0.001) for x, y in A], 0.0038, MET, 0.001, True)
-def ivoire(S, w, J):
-    anatomy(S, w, J, 0.90, 0.0)
-    for j in J.values():
-        s = j['s']; S.wrap(cap(j['hip'], j['K'], 0.16, 0.10) | cap(j['K'], j['an'], 0.10) | box((0, 1.04, 0), (0.3, 0.085, 0.2)), 0.007, PANT, 'corps', 0.004); S.push(cap(j['hip'], j['K'], 0.13), folds(j['hip'], j['K'], 9, 0.0045, s), 0.02, [PANT]); boots(S, j, 0.38, BOOT, 6)
-    S.wrap(box((0, 1.31, 0), (0.24 * w, 0.27, 0.3)), 0.009, CLOTH, 'corps', 0.005); S.push(box((0, 1.30, 0), (0.24, 0.20, 0.25)), folds((0, 1.05, 0), (0, 1.5, 0), 7, 0.004, 5), 0.03, [CLOTH]); tails(S, w, CLOTH, CLOTH2, 1.10, 0.26, 0.24, 0.02, 0.009, 2.2, 0.055, 0.075)
-    for j in J.values(): # bandages sur les bras
-        s = j['s']; e = j['W'] - unit(j['W'] - j['E']) * 0.012
-        for a, b, n, sd in ((j['S'], j['E'], 9, 0), (j['E'], e, 10, 5)):
-            d = unit(b - a); L = np.linalg.norm(b - a); T = frame(a, b, (0, 0, 1)); S.wrap(cap(a, b, 0.11, 0.09), 0.004, CLOTH2, 'corps', 0.004)
-            for q in range(n): c = a + d * L * (q + 0.5) / n; S.wrap(cyl(c, 0.12, L / n * 0.62, T @ euler(0.28 * (-1) ** (q + sd), 0, 0.16 * ((q * 7 + sd) % 3 - 1))), 0.0065 + 0.002 * (q % 2), CLOTH2, 'corps', 0.002)
-        S.wrap(cyl(j['E'] + unit(e - j['E']) * 0.20, 0.12, 0.030, frame(j['E'], j['W'], (0, 0, 1))), 0.012, LEA, 'corps', 0.003)
-    # mantelet de plumes : lames séparées, couchées sur les épaules, rang par rang
-    rng = np.random.default_rng(4); S.plumes = []
-    for row in range(6):
-        r = 0.075 + row * 0.034; n = 13 + row * 5
-        for q in range(n):
-            a = (q + (row % 2) * 0.5) / n * 6.283 + rng.uniform(-0.05, 0.05); fa = abs(((a + np.pi) % 6.283) - np.pi)
-            if fa < 0.42 + (row < 2) * 0.12: continue
-            d = v3(np.sin(a) * 1.5, 0, np.cos(a) * 0.92); p, nn = S.snap(v3(0, 1.80, -0.012) + d * r, (0, -1, 0))
-            if p[1] < 1.36: continue
-            t = unit(d * 0.55 + v3(0, -0.62, 0)); t = unit(t - nn * np.dot(t, nn) + nn * rng.uniform(0.14, 0.30)); L = 0.085 + row * 0.013 + rng.uniform(-0.012, 0.02); S.plumes.append((p + nn * (0.004 + (5 - row) * 0.0016), frame((0, 0, 0), t, unit(nn + rng.normal(0, 0.10, 3))), L, rng.uniform(0.8, 1.15)))
-    belt(S, 1.08, 0.018, 0.013, LEA, 0.06, None, MET, 0.9); belt(S, 1.11, 0.010, 0.015, LEA2, -0.08, None, MET, 0)
-    for q in range(7): p, n = S.snap((-0.09 + q * 0.03, 1.06 - abs(q - 3) * -0.004, 0.4), (0, 0, -1)); L = 0.05 + (q % 3) * 0.018; S.tube([p, p + v3(0, -L, 0.006)], 0.0018, LEA2); S.add(cap(p + v3(0, -L, 0.006), p + v3(0.004 * (-1) ** q, -L - 0.030, 0.010), 0.0065, 0.0022), BONE, 0.001)
-    S.tube([S.snap((np.sin(a) * 0.078, 1.50 - np.cos(a) * 0.055, 0.4), (0, 0, -1))[0] for a in np.linspace(-2.0, 2.0, 15)], 0.0030, LEA2)
-    for a in np.linspace(-1.2, 1.2, 7): p, n = S.snap((np.sin(a) * 0.078, 1.50 - np.cos(a) * 0.055, 0.4), (0, 0, -1)); S.add(cap(p, p + v3(np.sin(a) * 0.012, -0.030, 0.004), 0.0068, 0.0018), BONE, 0.001)
-def tonnerre(S, w, J):
-    anatomy(S, w, J, 1.12, 1.0)
-    for j in J.values():
-        s = j['s']; S.wrap(cap(j['hip'], j['K'], 0.17, 0.12) | cap(j['K'], j['an'], 0.12) | box((0, 1.03, 0), (0.3, 0.075, 0.24)), 0.010, PANT, 'corps', 0.004); S.push(cap(j['hip'], j['K'], 0.15), folds(j['hip'], j['K'], 7, 0.006, s), 0.02, [PANT]); boots(S, j, 0.24, BOOT, 2); T = frame(j['K'], j['an'], (s * .35, 0, 1)); c = j['an'] + unit(j['K'] - j['an']) * 0.25; S.wrap(cyl(c, 0.14, 0.040, T), 0.026, FUR, 'corps', 0.012); S.push(cyl(c, 0.14, 0.06, T), lambda x, y, z: noise(x * 1.6, y * 0.45, z * 1.6, 70, 2) * F(0.007), 0.01, [FUR])
-        fd = unit(j['W'] - j['E']); T = frame(j['E'], j['W'], (0, 0, 1)); S.wrap(cyl(j['E'] + fd * 0.20, 0.12, 0.062, T), 0.008, LEA, 'corps', 0.004); [S.wrap(cyl(j['E'] + fd * u, 0.12, 0.007, T), 0.013, MET, 'corps', 0.002) for u in (0.143, 0.257)]
-        for a in np.linspace(0, 6.283, 8)[:-1]: q = np.cos(a) * T[:, 0] + np.sin(a) * T[:, 2]; p, n = S.snap(j['E'] + fd * 0.20 + q * 0.15, -q); spike(S, p, n, 0.0085, 0.026, MET)
-        d = unit(j['E'] - j['S']); T = frame(j['S'], j['E'], (0, 0, 1)); S.wrap(cyl(j['S'] + d * 0.115, 0.12, 0.013, T @ euler(0.1, 0, 0)), 0.007, MET, 'corps', 0.003); S.wrap(cyl(j['S'] + d * 0.143, 0.12, 0.005, T @ euler(-0.1, 0, 0)), 0.006, MET, 'corps', 0.003)
-    # peau de bête à la taille, baudrier et ceinture
-    def pelt(x, y, z): k = np.clip((F(1.09) - y) / F(0.30), 0, 1.1); r = np.sqrt((x / F(0.170 * w)) ** 2 + ((z + F(0.004)) / F(0.140)) ** 2); d = np.abs((r - 1 - k * F(0.30)) * F(0.15)) - F(0.014) - noise(x * 1.6, y * 0.4, z * 1.6, 60, 2) * F(0.0075); return np.maximum(d, np.maximum(y - F(1.10), F(0.80) + noise(x, z, y * 0, 16, 2) * F(0.045) - y)) - F(0)
-    S.add(fn(pelt, (-0.36, 0.70, -0.28), (0.36, 1.10, 0.28)), FUR, 0.006); belt(S, 1.10, 0.030, 0.020, LEA, 0.03, 'corps', MET, 1.4)
-    for a, b in (((-0.13 * w, 1.555), (0.115 * w, 1.16)), ((0.13 * w, 1.555), (-0.115 * w, 1.16))): P0 = [S.snap((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0.45), (0, 0, -1), 'corps')[0] for u in np.linspace(0, 1, 9)]; strap(S, P0, 0.0165, 0.009, LEA, 'corps'); [S.add(ball(S.snap(p + v3(0, 0, 0.2), (0, 0, -1))[0], 0.0068), MET, 0.001) for p in P0[1:-1]]
-    c, n = S.snap((0, 1.365, 0.45), (0, 0, -1)); S.add(torus(c + v3(0, 0, 0.002), 0.030, 0.0068, euler(1.5708, 0, 0)), MET, 0.002)
-
 # ------------------------------------------------------------------ fiches
 W = dict(vesper=0.94, magne=1.24, ivoire=0.88, tonnerre=1.12)
-def palette(n):
+TETE = dict(magne=((-0.29, -0.24, -0.20), (0.29, 0.50, 0.20)), ivoire=((-0.16, -0.16, -0.16), (0.16, 0.47, 0.40)), tonnerre=((-0.29, -0.16, -0.26), (0.29, 0.53, 0.24)), vesper=((-0.20, -0.16, -0.18), (0.20, 0.44, 0.17))); TETE_H = dict(magne=1.25, ivoire=1.1, tonnerre=1.25)
+TRIS = dict(magne=15000, ivoire=11500, tonnerre=14000, vesper=11500); TRIS_T = dict(magne=6500, ivoire=5200, tonnerre=8000, vesper=4600)
+def palette0(n):
     skin = dict(vesper=(0xc99478, 0xb97c60), magne=(0xb67f5f, 0x9c6446), ivoire=(0xa9aeb6, 0x8d929c), tonnerre=(0xbd8866, 0xa56d4c))[n]; brass, gun, sil = dict(c=0xb98534, c2=0x7f5a24, g=0.80, m=0.92, wear=0.75, wc=0xffd98a, dirt=0.75, vary=0.7, gv=0.16), dict(c=0x4b4e55, c2=0x33343a, g=0.70, m=0.88, wear=0.8, wc=0xb9bec8, dirt=0.7, vary=0.8, gv=0.2), dict(c=0x9aa3ae, c2=0x6c747e, g=0.80, m=0.92, wear=0.7, wc=0xf0f6ff, dirt=0.75, vary=0.7, gv=0.16)
     P = {SKIN: Mat(*skin, g=0.36, grain=0.10, scale=260, dirt=0.45, vary=0.35), DARK: Mat(0x0b0a0c, g=0.4), BONE: Mat(0xe2d8bf, 0xb9a57d, g=0.42, grain=0.12, scale=120, dirt=0.95, wear=0.3, wc=0xf6efdc, vary=0.8)}
     lea = lambda c, c2, wc, g=0.50: Mat(c, c2, g=g, grain=0.20, scale=170, wear=0.55, wc=wc, dirt=0.55, vary=0.7, gv=0.16); clo = lambda c, c2: Mat(c, c2, g=0.16, grain=0.14, scale=330, dirt=0.5, vary=0.6)
@@ -229,6 +140,8 @@ def weights_for(B, w):
     for i in (0, 1): S, E, Wr = B[f'arm{i}'][0], B[f'fore{i}'][0], B[f'hand{i}'][0]; fd = unit(Wr - E); K, an, hip = B[f'shin{i}'][0], B[f'foot{i}'][0], B[f'thigh{i}'][0]; seg[f'arm{i}'] = (S + unit(E - S) * 0.05, E, 0.05); seg[f'fore{i}'] = (E, Wr, 0.045); seg[f'thigh{i}'] = (hip + unit(K - hip) * 0.10, K, 0.08); seg[f'shin{i}'] = (K, an + unit(K - an) * 0.05, 0.05); seg[f'foot{i}'] = (an + v3(0, -0.02, 0), an + B[f'foot{i}'][1] @ v3(0, -0.04, 0.15), 0.045)
     par = {'pelvis': ['chest', 'thigh0', 'thigh1'], 'chest': ['pelvis', 'head', 'arm0', 'arm1'], 'head': ['chest']}
     for i in (0, 1): par[f'thigh{i}'] = ['pelvis', f'shin{i}']; par[f'shin{i}'] = [f'thigh{i}', f'foot{i}']; par[f'foot{i}'] = [f'shin{i}']; par[f'arm{i}'] = ['chest', f'fore{i}']; par[f'fore{i}'] = [f'arm{i}']
+    if 'c5' in B:
+        for i in (0, 1): S, E, Wr = B[f'c{i}'][0], B[f'c{i + 2}'][0], B[f'c{i + 4}'][0]; seg[f'c{i}'] = (S + unit(E - S) * 0.05, E, 0.05); seg[f'c{i + 2}'] = (E, Wr, 0.045); par[f'c{i}'] = ['chest', f'c{i + 2}']; par[f'c{i + 2}'] = [f'c{i}']; par['chest'].append(f'c{i}')
     N = list(seg); A = np.zeros((len(N), len(N)), bool)
     for a in N: A[N.index(a), [N.index(b) for b in par[a]] + [N.index(a)]] = True
     def f(p, blend=0.055):
@@ -238,12 +151,28 @@ def weights_for(B, w):
         for i, n in enumerate(N): O[:, BI[n]] = wt[:, i]
         return O / O.sum(1, keepdims=True)
     return f
-def coat_weights(p, O, y0, w):
-    """Basques : six os de tissu (trois colonnes, deux étages) qui prennent le relais du bassin."""
-    k = np.clip((y0 - 0.04 - p[:, 1]) / 0.62, 0, 1); a = np.arctan2(p[:, 0], -p[:, 2] - k * 0.05); c = np.clip(a / 1.0 + 1, 0, 2); lo = np.floor(np.minimum(c, 1.999)).astype(int); fr = c - lo; up = np.clip(1.6 - k * 2.4, 0, 1); hold = np.clip(1 - k * 5, 0, 1); O[:] = 0; r = np.arange(len(p)); O[r, BI['pelvis']] = hold
-    for q, f in ((lo, 1 - fr), (lo + 1, fr)): O[r, BI['c0'] + q] += (1 - hold) * f * up; O[r, BI['c0'] + 3 + q] += (1 - hold) * f * (1 - up)
+def habits(sep, P, teinte, hi, lo, sc=1.0):
+    """Vêtements sculptés à part : maillage fin, maillage léger, et numéro de pièce pour l'ossature."""
+    plis = [None]; out = []
+    for o in lo: marque(o, 0)
+    for nm, T in sep.items():
+        m = T.mesh()
+        if getattr(T, 'doublure', None): # face intérieure : la surface regarde vers le corps
+            a, b, rx = T.doublure; v = m['v']; d = np.stack([v[:, 0] / rx ** 2, v[:, 1] * 0, (v[:, 2] + 0.05) / 0.125 ** 2], 1); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; m['m'] = np.where((m['m'] == a) & ((m['n'] * d).sum(1) < -0.12), np.uint8(b), m['m'])
+        c, o, g = shade(m, P, teinte); hi.append(mesh(nm, m['v'], m['q'], c, o, g)); hi[-1]['piece_k'] = len(plis); q = reduce(hi[-1], int(getattr(T, 'tris', 4200) * sc), 'l_' + nm); lo.append(marque(q, len(plis))); plis.append(T.pli); out.append(m); log('pièce', nm, ntri(q))
+    return plis, out
+def cuit(low, hi, pcs, *a):
+    """Cuisson pièces écartées : le tissu ne déteint pas sur la peau voisine."""
+    co = np.zeros(len(pcs) * 3, F); low.data.vertices.foreach_get('co', co); d = co.reshape(-1, 3).copy(); d[:, 0] += pcs * 3.0; low.data.vertices.foreach_set('co', d.ravel()); low.data.update()
+    H = [o for o in hi if o.get('piece_k')]
+    for o in H: o.data.transform(Matrix.Translation((3.0 * o['piece_k'], 0, 0)))
+    R = bake(low, hi, *a); low.data.vertices.foreach_set('co', co); low.data.update(); [o.data.transform(Matrix.Translation((-3.0 * o['piece_k'], 0, 0))) for o in H]; return R
+def poids_tissus(p, pc, plis, O):
+    for i, pl in enumerate(plis):
+        if pl is None: continue
+        q = pc == i
+        if q.any(): O[q] = poids.basque(p[q], pl[1]) if pl[0] == poids.PAN else poids.jupe(p[q], *pl[1:]) if pl[0] == poids.JUPE else np.eye(len(BN))[BI[pl[1]]][None]
     return O
-
 def plumes(L, fine):
     """Plumes : fines pour la cuisson (barbes gravées), en huit facettes pour le jeu."""
     V, Q, C = [], [], []; nu, nx = (16, 9) if fine else (4, 3); us = np.linspace(0, 1, nu + 1); xs = np.linspace(-1, 1, nx)
@@ -256,25 +185,30 @@ def plumes(L, fine):
     V = np.concatenate(V); C = np.array(C); n = noise(*V.T, 30, 2)[:, None] * 0.12; col = hx(0x12141b) * (1 - C[:, :1] * 0.5) + hx(0x3a4360) * C[:, :1] * 0.5 + n * 0.25; e = (np.abs(C[:, 1:]) < 0.15) * 0.25; col = col * (1 - e) + hx(0x8a8fa0) * e; orm = np.zeros_like(col); orm[:, 0] = 0.55 + n[:, 0]; return V, np.array(Q)[:, ::-1], np.clip(col, 0, 1), orm
 
 def build(n, fast=False, view=True):
-    fresh(); w = W[n]; B, J = rest(w); P = palette(n); hb = 0.0055 if fast else 0.0032; hh = 0.003 if fast else 0.0017; X = 0.62 if n != 'magne' else 0.70; coat = n in ('vesper', 'ivoire')
-    S = Sculpt((-X, -0.02, -0.46), (X, 1.80 if n != 'vesper' else 1.80, 0.46), hb); globals()[n](S, w, J); S.cut(slab(1, 1.70, 3)); log(n, 'corps sculpté', S.n); pl = getattr(S, 'plumes', None); b = S.mesh(); del S; log('peau', len(b['v']))
-    H = Sculpt((-0.25, -0.24, -0.20), (0.25, 0.40, 0.36), hh); globals()['head_' + n](H); H.cut(slab(1, -9, -0.08) & box((0, 0, -0.1), (1, 1, 0.13))) ; hd = H.mesh(); del H; hd['v'] = hd['v'] + B['head'][0]; log('tête', len(hd['v'])); objs = []; kinds = ('fist', 'fist') if n == 'tonnerre' else ('pick', 'fret'); hs = []
-    for i in (0, 1): m = hand(kinds[i], 1 if i == 0 else -1, True, 0.0022 if fast else 0.0013, P, {'magne': 1.16, 'ivoire': 0.95}.get(n, 1.03)); m['loc'] = m['v']; o, R = B[f'hand{i}']; m['v'] = m['v'] @ R.T + o; m['n'] = m['n'] @ R.T; hs.append(m)
+    import musiciens as mu; fresh(); w = W[n]; quatre = n == 'tonnerre'; B, J = rest4(w) if quatre else rest(w); P = mu.palette(n); mains = ['hand0', 'hand1'] + (['c4', 'c5'] if quatre else []); tb = TETE.get(n, ((-0.25, -0.24, -0.20), (0.25, 0.40, 0.36))); teinte = mu.TEINTE.get(n); hb = 0.0055 if fast else 0.0032; hh = 0.003 if fast else 0.0017; X = 0.70 if n in ('magne', 'ivoire') else 0.84 if quatre else 0.62; Y1 = 1.84 if n != 'tonnerre' else 1.98; Z1 = 0.56 if quatre else 0.46
+    S = Sculpt((-X, -0.02, -0.46), (X, Y1, Z1), hb); getattr(mu, n)(S, w, J); S.cut(slab(1, 1.70, 3) & box((0, 1.8, 0.02), (0.085, 0.3, 0.12))); log(n, 'corps sculpté', S.n); pl = getattr(S, 'plumes', None); sep = S.sep; b = S.mesh(); del S; log('peau', len(b['v']))
+    H = Sculpt(*tb, hh * TETE_H.get(n, 1)); getattr(mu, 'head_' + n)(H); plt = getattr(H, 'plumes', None); H.cut(slab(1, -9, -0.08) & box((0, 0, -0.1), (1, 1, 0.13))) ; hd = H.mesh(); del H; hd['v'] = hd['v'] + B['head'][0]; log('tête', len(hd['v'])); objs = []; kinds = ('fist',) * 4 if quatre else ('pick', 'fret'); hs = []
+    for i, hb_ in enumerate(mains): m = hand(kinds[i], 1 if i % 2 == 0 else -1, True, 0.0022 if fast else 0.0013, P, {'magne': 1.16, 'ivoire': 0.95}.get(n, 1.03)); m['loc'] = m['v']; o, R = B[hb_]; m['v'] = m['v'] @ R.T + o; m['n'] = m['n'] @ R.T; hs.append(m)
     hi = []; sc = 0.5 if fast else 1
-    for nm, M in (('corps', b), ('tete', hd), ('main0', hs[0]), ('main1', hs[1])): c, o, g = shade(M, P, runes if n == 'tonnerre' and nm == 'corps' else None); hi.append(mesh(nm, M['v'], M['q'], c, o, g))
-    lo = [reduce(o, t, 'l_' + o.name) for o, t in zip(hi, (int(9500 * sc), int((5200 if n == 'tonnerre' else 4200) * sc), int(1300 * sc), int(1300 * sc)))]; log('réduit', [ntri(o) for o in lo])
+    for nm, M in [('corps', b), ('tete', hd)] + [(f'main{i}', h) for i, h in enumerate(hs)]: c, o, g = shade(M, P, teinte if nm == 'corps' else None); hi.append(mesh(nm, M['v'], M['q'], c, o, g))
+    lo = [reduce(o, t, 'l_' + o.name) for o, t in zip(hi, [int(k * sc) for k in (TRIS[n], TRIS_T[n], 1200, 1200, 1200, 1200)])]; log('réduit', [ntri(o) for o in lo])
     if pl: hi.append(mesh('plumes', *plumes(pl, True))); lo.append(mesh('l_plumes', *plumes(pl, False))); log(len(pl), 'plumes')
+    plis, _ = habits(sep, P, None, hi, lo, sc)
+    for k, T in enumerate(sep.values()): # plumes cousues sur un vêtement : elles en partagent les os
+        if getattr(T, 'plumes', None): hi.append(mesh('plumes_p', *plumes(T.plumes, True))); hi[-1]['piece_k'] = k + 1; lo.append(marque(mesh('l_plumes_p', *plumes(T.plumes, False)), k + 1)); log(len(T.plumes), 'plumes du bas')
+    if plt: L_ = [(p + B['head'][0], *q) for p, *q in plt]; plis.append((poids.RIGIDE, 'head')); hi.append(mesh('plumes_t', *plumes(L_, True))); hi[-1]['piece_k'] = len(plis) - 1; lo.append(marque(mesh('l_plumes_t', *plumes(L_, False)), len(plis) - 1))
+    del sep
     f = weights_for(B, w); low = join(lo, n); unwrap(low, 62, 0.0035, lambda p: np.where(p[:, 1] > 1.60, 1.5, np.where((np.abs(p[:, 0]) > 0.24) & (p[:, 2] > 0.2), 1.25, 1.0)) * np.where((p[:, 1] < 1.0) & (p[:, 2] < -0.02), 0.85, 1.0)); log('déplié')
-    size = 512 if fast else 1024; R = bake(low, hi, size, 0.010, 0.026, 8 if fast else 40, 0.45)
-    inv = {i: (B[f'hand{i}'][0], B[f'hand{i}'][1]) for i in (0, 1)}
-    def weights(p):
-        O = f(p)
-        if coat: k = (p[:, 2] < 0.075) & (p[:, 1] < 1.07) & (np.minimum(np.linalg.norm((p - v3(0, 0.6, 0.0)) * [1, 0, 1], axis=1), 9) > 0); q = k & (D_coat(p, B, w) > 0.028); O[q] = coat_weights(p[q], O[q], 1.09, w)
-        for i in (0, 1):
-            l = (p - inv[i][0]) @ inv[i][1]; s = np.clip((0.035 - l[:, 1]) / 0.03, 0, 1); q = (np.abs(l[:, 0]) < 0.08) & (np.abs(l[:, 2]) < 0.125) & (l[:, 1] < 0.035) & (l[:, 1] > -0.2); s = s * q; O *= (1 - s)[:, None]; O[:, BI[f'hand{i}']] += s
-            if i and n != 'tonnerre':
+    pcs = marques(low); size = 512 if fast else 1536; R = cuit(low, hi, pcs, size, 0.010, 0.026, 8 if fast else 40, 0.45)
+    inv = [(B[k][0], B[k][1]) for k in mains]
+    def weights(p, iv=None):
+        O = f(p); pc = pcs if iv is None else pcs[iv]
+        h = p[:, 1] > 1.70; h &= (np.abs(p[:, 0]) < 0.30) & (n != 'magne' or True) & ~((np.abs(p[:, 0]) > 0.075) & (p[:, 2] < -0.15) & (n == 'magne')) & ~((np.abs(p[:, 0]) > 0.13) & (p[:, 1] < 1.80) & (n in ('ivoire', 'vesper', 'tonnerre'))); O[h] = 0; O[h, BI['head']] = 1
+        for i, hb_ in enumerate(mains):
+            l = (p - inv[i][0]) @ inv[i][1]; s = np.clip((0.035 - l[:, 1]) / 0.03, 0, 1); q = (np.abs(l[:, 0]) < 0.08) & (np.abs(l[:, 2]) < 0.125) & (l[:, 1] < 0.035) & (l[:, 1] > -0.2); s = s * q; O *= (1 - s)[:, None]; O[:, BI[hb_]] += s
+            if i == 1 and not quatre:
                 b1 = np.maximum(np.clip((-0.086 - l[:, 1]) / 0.012, 0, 1), np.clip((-0.026 - l[:, 2]) / 0.012, 0, 1) * (l[:, 1] < -0.058)) * q; fi = np.clip(np.round((0.029 + l[:, 0]) / 0.0193), 0, 3).astype(int); r = np.arange(len(p)); O[r, BI['f0'] + fi] += O[:, BI['hand1']] * b1; O[:, BI['hand1']] *= 1 - b1
-        return O
+        return poids_tissus(p, pc, plis, O)
     skin_blend(low, B, weights, n)
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'models'); os.makedirs(out, exist_ok=True); rows = [[round(float(x), 5) for x in np.concatenate([B[k][1].T.ravel(), B[k][0]])] for k in BN if k in B]
     g = geometry(low, weights); g[0]['bones'] = rows; pack(os.path.join(out, n + '.bin'), [g], [(n, im := images(R))])
@@ -282,20 +216,14 @@ def build(n, fast=False, view=True):
     if view: VW(n, low, R)
     if not fast: save(os.path.join(SRC, n + '.blend'), [low], [(n, im)], [bpy.data.objects[n + '_squelette']])
     return low, hi, R
-def D_coat(p, B, w):
-    """Distance aux jambes : ce qui en est loin appartient aux basques."""
-    m = np.full(len(p), 9.0)
-    for i in (0, 1):
-        for a, b, r in ((B[f'thigh{i}'][0], B[f'shin{i}'][0], 0.085 * w), (B[f'shin{i}'][0], B[f'foot{i}'][0], 0.058)): d = b - a; q = np.clip((p - a) @ d / (d @ d), 0, 1); m = np.minimum(m, np.linalg.norm(p - a - q[:, None] * d, axis=1) - (r + (0.054 - 0.085 * w) * q * (r > 0.06)))
-    return np.minimum(m, np.where(p[:, 1] > 0.98, np.hypot(p[:, 0] / w, p[:, 2] * 1.3) - 0.150, 9))
 def skin_blend(low, B, weights, n):
     """Squelette et poids dans le fichier Blender, pour pouvoir poser le personnage à la main."""
     a = bpy.data.armatures.new(n + '_os'); o = bpy.data.objects.new(n + '_squelette', a); bpy.context.scene.collection.objects.link(o); only(o); bpy.ops.object.mode_set(mode='EDIT'); L = dict(pelvis=-0.12, chest=-0.42, head=-0.22, thigh=0.47, shin=0.46, foot=0.1, arm=0.31, fore=0.30, hand=0.16); par = dict(chest='pelvis', head='chest', thigh='pelvis', shin='thigh', foot='shin', arm='chest', fore='arm', hand='fore')
     for k in BN:
         if k not in B: continue
-        b = a.edit_bones.new(k); p, R = B[k]; base = k.rstrip('01'); e = p - R[:, 1] * L[base]; b.head = p @ YUP.T; b.tail = e @ YUP.T; q = par.get(base)
+        b = a.edit_bones.new(k); p, R = B[k]; base = ('arm' if k in ('c0', 'c1') else 'fore' if k in ('c2', 'c3') else 'hand') if k[0] == 'c' and k[1:].isdigit() else k.rstrip('01'); e = p - R[:, 1] * L[base]; b.head = p @ YUP.T; b.tail = e @ YUP.T; q = {'c0': 'chest', 'c1': 'chest', 'c2': 'c0', 'c3': 'c1', 'c4': 'c2', 'c5': 'c3'}.get(k) or par.get(base)
         if q: b.parent = a.edit_bones[q if q in a.edit_bones else q + k[-1]]
-    bpy.ops.object.mode_set(mode='OBJECT'); co = np.zeros(len(low.data.vertices) * 3, F); low.data.vertices.foreach_get('co', co); O = weights(co.reshape(-1, 3).astype(float) @ YUP); O[:, BI['pelvis']] += O[:, BI['c0']:].sum(1); O[:, BI['hand1']] += O[:, BI['f0']:BI['c0']].sum(1)
+    bpy.ops.object.mode_set(mode='OBJECT'); co = np.zeros(len(low.data.vertices) * 3, F); low.data.vertices.foreach_get('co', co); O = weights(co.reshape(-1, 3).astype(float) @ YUP); O[:, BI['pelvis']] += O[:, BI['c0']:].sum(1) * (n != 'tonnerre'); O[:, BI['hand1']] += O[:, BI['f0']:BI['c0']].sum(1)
     for k in B:
         g = low.vertex_groups.new(name=k); c = O[:, BI[k]]
         for i in np.flatnonzero(c > 0.004): g.add([int(i)], float(c[i]), 'REPLACE')

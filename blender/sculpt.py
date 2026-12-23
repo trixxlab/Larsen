@@ -73,7 +73,16 @@ step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a)
 class Sculpt:
     def __init__(s, lo, hi, h):
         s.lo, s.h = np.asarray(lo, float), h; s.n = np.ceil((np.asarray(hi, float) - s.lo) / h).astype(int) + 1; s.D = np.full(s.n, F(0.12)); s.M = np.zeros(s.n, np.uint8)
-        s.ax = [(s.lo[i] + np.arange(s.n[i]) * h).astype(F) for i in range(3)]; s.keep = {}
+        s.ax = [(s.lo[i] + np.arange(s.n[i]) * h).astype(F) for i in range(3)]; s.keep = {}; s.sep = {}
+    def tissu(s, name, lo, hi):
+        """Pièce de vêtement sculptée à part (jamais soudée au corps), sur la même grille."""
+        if name in s.sep: return s.sep[name]
+        i0 = np.clip(np.floor((np.asarray(lo, float) - s.lo) / s.h).astype(int), 0, s.n - 2); i1 = np.clip(np.ceil((np.asarray(hi, float) - s.lo) / s.h).astype(int) + 1, i0 + 2, s.n); T = Sculpt(s.lo + i0 * s.h, s.lo + (i1 - 1) * s.h, s.h); T.lo = s.lo + i0 * s.h; T.n = i1 - i0; T.D = np.full(T.n, F(0.12)); T.M = np.zeros(T.n, np.uint8); T.ax = [s.ax[k][i0[k]:i1[k]] for k in range(3)]; T.bloc = tuple(slice(a, b) for a, b in zip(i0, i1)); s.sep[name] = T; return T
+    def reunis(s, name='taille'):
+        """Garde la silhouette corps + vêtements, pour poser une ceinture par-dessus."""
+        K = s.D.copy()
+        for T in s.sep.values(): K[T.bloc] = np.minimum(K[T.bloc], T.D)
+        s.keep[name] = K; return s
     def cut_out(s, p, m):
         a, b = p.box(); i0 = np.clip(np.floor((a - m - s.lo) / s.h).astype(int), 0, s.n); i1 = np.clip(np.ceil((b + m - s.lo) / s.h).astype(int) + 1, 0, s.n)
         if (i1 <= i0).any(): return None, None
@@ -95,6 +104,14 @@ class Sculpt:
         if q is None: return s
         B = s.D if base is None else s.keep[base]; r = np.broadcast_to(region(*g), s.D[q].shape).astype(F); th = F(t) if disp is None else F(t) + disp(*g); d = smax(B[q] - th, r, k); o = s.D[q]
         s.M[q] = np.where(d < o, np.uint8(mat), s.M[q]); s.D[q] = smin(o, d, ku) if ku > 0 else np.minimum(o, d); return s
+    def semelle(s, region, bas, haut, t, mat, base, talon=None, creux=None):
+        """Semelle : contour de la chaussure au ras de la tige (instantané base), élargi de t et tiré droit de bas à haut ; creux : cambrure entre talon et avant-pied."""
+        q, g = s.cut_out(region, 0.01)
+        if q is None: return s
+        iy = int(np.clip(round((haut + 0.006 - s.lo[1]) / s.h), 0, s.n[1] - 1)); C = s.keep[base][q[0], iy, q[2]][:, None, :]; y = g[1]; r = np.broadcast_to(region(*g), s.D[q].shape).astype(F)
+        gorge = F(0.0035) * np.exp(-((y - F(haut - 0.008)) / F(0.0022)) ** 2); d = np.maximum(smax(C - F(t) + gorge, np.maximum(y - F(haut), F(bas) - y), 0.005), r)
+        if creux is not None: d = smax(d, -np.broadcast_to(creux(*g), d.shape).astype(F), 0.004)
+        o = s.D[q]; s.M[q] = np.where(d < o, np.uint8(mat), s.M[q]); s.D[q] = np.minimum(o, d.astype(F)); return s
     def push(s, region, amt, soft=0.01, only=None):
         """Déplace la surface (amt > 0 : relief) dans une région aux bords fondus ; amt : nombre ou fonction."""
         q, g = s.cut_out(region, soft + 0.01)

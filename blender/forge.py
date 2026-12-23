@@ -54,6 +54,10 @@ def reduce(o, tris, name, keep=None):
         modify(d, 'DECIMATE', ratio=tris / ntri(d), vertex_group='k', vertex_group_factor=1.0, invert_vertex_group=True)
     else: modify(d, 'DECIMATE', ratio=tris / ntri(d))
     modify(d, 'TRIANGULATE'); d.data.shade_smooth(); return d
+def marque(o, k):
+    """Numérote les sommets d'une pièce, pour retrouver ses poids d'ossature après assemblage."""
+    a = o.data.attributes.get('piece') or o.data.attributes.new('piece', 'INT', 'POINT'); a.data.foreach_set('value', np.full(len(o.data.vertices), k, np.int32)); return o
+def marques(o): a = np.zeros(len(o.data.vertices), np.int32); o.data.attributes['piece'].data.foreach_get('value', a); return a
 def join(objs, name):
     only(objs); bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = name; return o
 def unwrap(o, angle=60, margin=0.004, scale=None):
@@ -139,7 +143,7 @@ def geometry(o, weights=None, extra=None):
     """Sommets uniques (position + dépliage), quantifiés sur 16 bits, os et poids sur 8 bits."""
     co, vi, uv, tr = corners(o); key = np.stack([vi, np.round(uv[:, 0] * 16383).astype(int), np.round(uv[:, 1] * 16383).astype(int)], 1); u, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); ix, mp = order(inv[tr], len(u)); inv2 = np.argsort(mp); u = u[inv2]; p = co[u[:, 0]]; lo, hi = p.min(0), p.max(0); sc = np.maximum(hi - lo, 1e-6)
     g = dict(name=o.name, nv=len(u), ni=len(ix), lo=lo.round(5).tolist(), sc=sc.round(5).tolist()); B = [np.round((p - lo) / sc * 65535).astype('<u2'), np.round(np.stack([u[:, 1], 16383 - u[:, 2]], 1) / 16383 * 65535).astype('<u2')]
-    if weights is not None: w = weights(p); t = np.argsort(-w, 1)[:, :4]; q = np.take_along_axis(w, t, 1); q = q / q.sum(1, keepdims=True); q8 = np.round(q * 255).astype(int); q8[:, 0] += 255 - q8.sum(1); B += [t.astype(np.uint8), q8.astype(np.uint8)]; g['skin'] = 1
+    if weights is not None: w = weights(p, u[:, 0]); t = np.argsort(-w, 1)[:, :4]; q = np.take_along_axis(w, t, 1); q = q / q.sum(1, keepdims=True); q8 = np.round(q * 255).astype(int); q8[:, 0] += 255 - q8.sum(1); B += [t.astype(np.uint8), q8.astype(np.uint8)]; g['skin'] = 1
     if extra is not None: e = extra(u[:, 0], p); B.append(e); g['extra'] = int(e.shape[1])
     g['bytes'] = [int(b.shape[1]) * b.itemsize for b in B]; return g, B, ix
 def planes(a): a = np.ascontiguousarray(a); return a.view(np.uint8).reshape(len(a), -1)
@@ -188,7 +192,7 @@ def save(path, objs, sets, extra=()):
         for x in objs:
             if x.type == 'MESH' and (len(sets) == 1 or x.get('planche') == name): x.data.materials.clear(); x.data.materials.append(m)
     for x in objs:
-        for a in [a.name for a in x.data.attributes if a.name in ('col', 'orm', 'gr', 'wear', 'part')] if x.type == 'MESH' else []: x.data.attributes.remove(x.data.attributes[a])
+        for a in [a.name for a in x.data.attributes if a.name in ('col', 'orm', 'gr', 'wear', 'part', 'piece')] if x.type == 'MESH' else []: x.data.attributes.remove(x.data.attributes[a])
         x.hide_render = False
     bpy.ops.outliner.orphans_purge(do_recursive=True); os.makedirs(os.path.dirname(path), exist_ok=True); s.render.resolution_x, s.render.resolution_y = 1280, 1280; s.cycles.samples = 64; bpy.ops.wm.save_as_mainfile(filepath=path, compress=True, copy=True); log('enregistré', os.path.basename(path), os.path.getsize(path) // 1024, 'Ko')
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fichiers')
