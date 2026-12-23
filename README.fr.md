@@ -4,9 +4,9 @@
 
 Un jeu de rythme metal, libre et gratuit, pour PC et téléphone. Un coq furieux en haut-de-forme tient la guitare, un groupe masqué l'accompagne, et n'importe quel morceau que tu possèdes peut devenir jouable.
 
-[![Quelques secondes du film d'ouverture : le coq sur scène lève sa guitare](images/film.webp)](https://github.com/trixxlab/Larsen/raw/main/public/menu/ouverture.mp4)
+[![Quelques secondes du film d'ouverture : le coq sur scène lève sa guitare](images/film.webp)](https://trixxlab.github.io/Larsen/#film)
 
-*Le film d'ouverture. [Récupérer les 30 secondes complètes, avec le son](https://github.com/trixxlab/Larsen/raw/main/public/menu/ouverture.mp4) (MP4, 10 Mo).*
+### [▶ Jouer dans le navigateur](https://trixxlab.github.io/Larsen/play/) · [Site](https://trixxlab.github.io/Larsen/) · [Voir le film avec le son](https://trixxlab.github.io/Larsen/#film)
 
 ![Le coq joue La Comète écarlate sur un manche à cinq frettes](images/concert.jpg)
 
@@ -19,6 +19,8 @@ Un jeu de rythme metal, libre et gratuit, pour PC et téléphone. Un coq furieux
 > **Attention, lumières vives.** Les concerts contiennent des flashs et des lumières clignotantes. Réglages, Image, « Réduire les flashs et les secousses » les adoucit.
 
 ## Jouer
+
+**Dans le navigateur :** [trixxlab.github.io/Larsen/play](https://trixxlab.github.io/Larsen/play/), sur PC ou téléphone. Rien à installer.
 
 **Windows :** télécharge `Larsen-Windows.zip` dans la [dernière version](../../releases/latest), extrais-le et lance `Larsen.exe`. Rien à installer.
 

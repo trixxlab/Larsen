@@ -4,9 +4,9 @@
 
 A free, open-source metal rhythm game for PC and phones. A furious rooster in a top hat plays lead guitar, a masked band plays along, and any song you own can become a playable track.
 
-[![A few seconds of the opening film: the rooster on stage, raising his guitar](images/film.webp)](https://github.com/trixxlab/Larsen/raw/main/public/menu/ouverture.mp4)
+[![A few seconds of the opening film: the rooster on stage, raising his guitar](images/film.webp)](https://trixxlab.github.io/Larsen/#film)
 
-*The opening film. [Get the full 30 seconds, with sound](https://github.com/trixxlab/Larsen/raw/main/public/menu/ouverture.mp4) (MP4, 10 MB).*
+### [▶ Play in your browser](https://trixxlab.github.io/Larsen/play/) · [Website](https://trixxlab.github.io/Larsen/) · [Watch the film with sound](https://trixxlab.github.io/Larsen/#film)
 
 ![The rooster playing La Comète écarlate on a five-fret highway](images/concert.jpg)
 
@@ -19,6 +19,8 @@ A free, open-source metal rhythm game for PC and phones. A furious rooster in a 
 > **Photosensitivity warning.** The concerts contain flashes and blinking lights. Settings, Picture, "Reduce flashes and shaking" softens them.
 
 ## Play
+
+**In your browser:** [trixxlab.github.io/Larsen/play](https://trixxlab.github.io/Larsen/play/), on a PC or a phone. Nothing to install.
 
 **Windows:** download `Larsen-Windows.zip` from the [latest release](../../releases/latest), extract it and run `Larsen.exe`. There is nothing to install.
 
