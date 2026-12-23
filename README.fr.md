@@ -16,7 +16,12 @@ Un jeu de rythme metal, libre et gratuit, pour PC et téléphone. Un coq furieux
 
 ## Jouer
 
-**Windows :** télécharge `Larsen-Windows.zip` dans la [dernière version](../../releases/latest), extrais-le et lance `Larsen.exe`. Rien à installer. Le programme n'est pas signé, Windows peut donc afficher un avertissement : « Informations complémentaires », puis « Exécuter quand même ».
+**Windows :** télécharge `Larsen-Windows.zip` dans la [dernière version](../../releases/latest), extrais-le et lance `Larsen.exe`. Rien à installer.
+
+> **Un écran bleu « Windows a protégé votre ordinateur » ?** Windows l'affiche pour les programmes sans signature payante et encore peu téléchargés. Cela ne veut pas dire qu'un virus a été trouvé.
+> - Pour lancer le jeu : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+> - Pour éviter cet écran : avant d'extraire, clic droit sur le zip, **Propriétés**, coche **Débloquer**, puis **OK**.
+> - Ne télécharge Larsen que depuis cette page. Si tu préfères ne pas lancer le `.exe`, démarre le jeu depuis le code, comme expliqué plus bas.
 
 **Depuis le code** (tout système, avec [Node.js](https://nodejs.org) 22 ou plus) :
 

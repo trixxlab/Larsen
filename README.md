@@ -16,7 +16,12 @@ A free, open-source metal rhythm game for PC and phones. A furious rooster in a 
 
 ## Play
 
-**Windows:** download `Larsen-Windows.zip` from the [latest release](../../releases/latest), extract it and run `Larsen.exe`. There is nothing to install. The program is not signed, so Windows may warn you: "More info", then "Run anyway".
+**Windows:** download `Larsen-Windows.zip` from the [latest release](../../releases/latest), extract it and run `Larsen.exe`. There is nothing to install.
+
+> **Blue "Windows protected your PC" screen?** Windows shows it for programs that carry no paid signature and that few people have downloaded yet. It does not mean a virus was found.
+> - To start the game: click **More info**, then **Run anyway**.
+> - To avoid the screen: before extracting, right-click the zip, choose **Properties**, tick **Unblock**, then **OK**.
+> - Only download Larsen from this page. If you would rather not run the `.exe`, start the game from source, as shown below.
 
 **From source** (any system, needs [Node.js](https://nodejs.org) 22 or later):
 
