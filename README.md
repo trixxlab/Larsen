@@ -29,6 +29,8 @@ On Windows, plug a wired Xbox 360 guitar into USB. For other models, try **Setti
 
 ## What’s new in 3.1.1
 
+**[Browse all 300 changes in the changelog](https://trixxlab.github.io/Larsen/changelog/?lang=en)**
+
 | Four tours, three shows each | Club career |
 |---|---|
 | ![The High voltage tour with its three songs, difficulty and progress](site/public/media/v311/tour-en.jpg) | ![The Career tab in the Club offers ten challenges per song](site/public/media/v311/club-en.jpg) |

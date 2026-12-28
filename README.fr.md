@@ -29,6 +29,8 @@ Sous Windows, branche ta guitare Xbox 360 filaire en USB. Pour un autre modèle,
 
 ## Nouveautés de la 3.1.1
 
+**[Consulter les 300 améliorations dans le journal des versions](https://trixxlab.github.io/Larsen/changelog/?lang=fr)**
+
 | Quatre tournées de trois concerts | Carrière au Club |
 |---|---|
 | ![Les trois morceaux de la tournée Haute tension, la difficulté et la progression](site/public/media/v311/tour-fr.jpg) | ![L’onglet Carrière du Club présente dix épreuves par morceau](site/public/media/v311/club-fr.jpg) |
