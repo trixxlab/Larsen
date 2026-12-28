@@ -8,7 +8,24 @@ export class Chunk {
     const { L, R, g, off, from, to, all, light, gpu } = this, n = to - from, H = await hear(L, R, p => onP(p * (light ? 1 : 0.28), 0), g), N = light ? { on: new Float32Array(n), hold: new Float32Array(n), chord: new Float32Array(n) } : await guitarist(H, p => onP(0.28 + p * 0.44, 1), rest, { from, to, off, all, gpu }), X = H.X;
     const flux = ZONES.map(() => new Float32Array(n)), nrg = new Float32Array(n);
     for (let f = from; f < to; f++) { const o = (f - off) * C * B, p = o - 2 * C * B; let e = 0; ZONES.forEach(([a, z], i) => { let s = 0; for (let b = a; b < z; b++) { if (f > 1) s += Math.max(0, X[o + b] - X[p + b]); e += X[o + B + b]; } flux[i][f - from] = s / (z - a); }); nrg[f - from] = e / B; }
-    if (light) { this.L = this.R = null; return { ...N, flux, nrg }; } this.Q = (await pitchgram(L, R, p => onP(0.72 + p * 0.28, 2), g)).X; this.L = this.R = null; return { ...N, flux, nrg };
+    if (light) { this.L = this.R = null; return { ...N, flux, nrg }; }
+    // Complément stéréo pour les guitares panoramiquées. Les mêmes trames servent au réentraînement.
+    const extra = Array.from({length: 6}, () => new Float32Array(n));
+    for (let f = from; f < to; f++) {
+      const row = (f - off) * C * B, i = f - from;
+      for (let zone = 0; zone < 3; zone++) {
+        const a = [1, 10, 32][zone], z = [10, 32, 63][zone];
+        let energy = 0, delta = 0;
+        for (let b = a; b < z; b++) {
+          const j = row + 2 * B + b;
+          energy += X[j + B];
+          if (f > 1) delta += Math.max(0, X[j] - X[j - 2 * C * B]);
+        }
+        extra[zone][i] = energy / (z - a);
+        extra[zone+3][i] = delta / (z - a);
+      }
+    }
+    this.Q = (await pitchgram(L, R, p => onP(0.72 + p * 0.28, 2), g)).X; this.L = this.R = null; return { ...N, flux, nrg, extra };
   }
   // empreinte de hauteur de chaque fenêtre [début, fin[ en images du morceau
   prints(l) { const out = new Float32Array(l.length * 2 * PB); l.forEach(([a, z], i) => { for (let f = a; f < z; f++) { const o = (f - this.off) * 2 * PB; for (let b = 0; b < 2 * PB; b++) out[i * 2 * PB + b] += (this.Q[o + b] || 0) / (z - a); } }); return out; }

@@ -21,9 +21,9 @@ const FORCE = [0.10, 0.05, 0.02, 0]; // en Facile, l'ordinateur joue aussi une p
 export class Rival extends GuitarGame {
   constructor(notes, di, o, R) { super(notes, di, { ...o, bot: true }); this.R = R; this.p = clamp(R.force - FORCE[di] * (1 - R.force) * 2, 0.5, 0.995); this.forme = 0; this.k = -1; this.gene = 0; this.env = 0; }
   auto(t) {
-    for (let g = 0; g < 4; g++) { const e = this.ev[this.i]; if (!e) return; if (this.k !== this.i) { this.k = this.i; this.forme = clamp(this.forme * 0.94 + (Math.random() - 0.5) * 0.10, -0.12, 0.10); const p = this.p + this.forme * (1.05 - this.p) * 3 - (e.fast ? 0.35 * (1 - this.p) : 0) - this.gene * 0.22; this.rate = Math.random() > p; this.ecart = (Math.random() + Math.random() - 1) * (0.030 + 0.12 * (1 - this.p)); }
-      if (this.rate) { if (t < e.t + 0.06) break; if (this.sus) this.drop(t); this.missEv(e); this.i++; continue; } if (t < e.t + this.ecart) break; this.down.fill(0); for (const n of e.n) this.down[n.l] = 1; this.f = e.m; this.upAt = e.t + Math.max(0.07, e.d); this.hitEv(e, e.t + this.ecart); if (this.spin) this.spin.last = 1e9; }
-    if (t > (this.upAt ?? 0)) this.down.fill(0); if (this.energy >= 0.5 && !this.fury) { if (!this.env) this.env = t + 1 + (1 - this.R.coups) * 14 * Math.random(); if (t > this.env) { this.env = 0; this.activate(); } }
+    for (let g = 0; g < 4; g++) { const e = this.ev[this.i]; if (!e) break; if (this.k !== this.i) { this.k = this.i; this.forme = clamp(this.forme * 0.94 + (Math.random() - 0.5) * 0.10, -0.12, 0.10); const p = this.p + this.forme * (1.05 - this.p) * 3 - (e.fast ? 0.35 * (1 - this.p) : 0) - this.gene * 0.22; this.rate = Math.random() > p; this.ecart = (Math.random() + Math.random() - 1) * (0.030 + 0.12 * (1 - this.p)); }
+      if (this.rate) { if (t < e.t + 0.06) break; if (this.sus) this.drop(t); this.missEv(e); this.i++; continue; } if (t < e.t + this.ecart) break; this.down.fill(0); for (const n of e.n) this.down[n.l] = 1; this.f = e.m; this.upAt = e.t + Math.max(0.07, e.d); this.hitEv(e, e.t + this.ecart); }
+    if (t > (this.upAt ?? 0)) this.down.fill(0); if (this.i < this.ev.length && this.energy >= 0.5 && !this.fury) { if (!this.env) this.env = t + 1 + (1 - this.R.coups) * 14 * Math.random(); if (t > this.env) { this.env = 0; this.activate(); } }
   }
 }
 // plumes qui tombent devant un manche
@@ -45,15 +45,15 @@ export class Duel {
   a(i, id) { const e = this.eff[i].find(e => e.c.id === id); return e ? clamp(Math.min((this.t - e.a) * 2.5, (e.z - this.t) * 2)) : 0; }
   update(t, dt) {
     const [G1, G2] = this.G; if (this.t > t + 1) this.eff = [[], []]; this.t = t; G2.update(t, dt); this.tir = clamp((G1.score - G2.score) / G1.base / ECART, -1, 1);
-    this.vu += (this.tir - this.vu) * (1 - Math.exp(-dt * 5)); for (const i of [0, 1]) { this.eff[i] = this.eff[i].filter(e => e.z > t); const H = this.hw[i]; if (H) { H.u.uBrume.value = Math.max(this.brume || 0, this.a(i, 'fumee') > 0.3 ? 1 : 0); H.vis = this.vis * (1 - 0.36 * this.a(i, 'turbo')); const r = this.a(i, 'roulis'); H.cam.rotation.z = Math.sin(t * 2.1) * 0.13 * r; H.cam.position.x = Math.sin(t * 1.4 + 1) * 0.9 * r; H.cam.updateMatrixWorld(); if (!this.a(i, 'plumes') && this.P[i].firstChild) this.P[i].innerHTML = ''; } }
-    if (G2.R) G2.gene = this.eff[1].length ? 1 : 0; this.dessine(); if (!this.fini && Math.abs(this.tir) >= 1) { this.fini = this.tir > 0 ? 0 : 1; this.on.ko?.(this.fini); }
+    this.vu += (this.tir - this.vu) * (1 - Math.exp(-dt * 5)); for (const i of [0, 1]) { this.eff[i] = this.eff[i].filter(e => e.z > t); const H = this.hw[i]; if (H) { H.u.uBrume.value = Math.max(this.brume || 0, this.a(i, 'fumee') > 0.3 ? 1 : 0); H.vis = this.vis * (1 - 0.36 * this.a(i, 'turbo')); const r = this.a(i, 'roulis'); H.cam.rotation.z = Math.sin(t * 2.1) * 0.13 * r; H.cam.position.x = Math.sin(t * 1.4 + 1) * 0.9 * r; H.cam.updateMatrixWorld(); if (this.P[i].firstChild && !this.eff[i].some(e => e.c.id === 'plumes')) this.P[i].innerHTML = ''; } }
+    if (G2.R) G2.gene = this.eff[1].length ? 1 : 0; this.dessine(); if (this.fini == null && Math.abs(this.tir) >= 1) { this.fini = this.tir > 0 ? 0 : 1; this.on.ko?.(this.fini); }
   }
   dessine() {
     const x = Math.round(this.vu * 1000) / 10; if (this.x !== x) { this.x = x; this.f.style.setProperty('--x', x); this.f.parentElement.classList.toggle('danger', Math.abs(x) > 72); } this.E.forEach((e, i) => { const G = this.G[i], h = this.h[i], s = Math.round(G.score), m = G.mult, k = Math.round(G.energy * 50) * 2, q = G.streak > 9 ? G.streak : 0; if (h.s !== s) e.children[0].textContent = num((h.s = s)); if (h.m !== m || h.f !== G.fury) { h.m = m; h.f = G.fury; e.children[1].textContent = '×' + m; e.classList.toggle('fur', G.fury); } if (h.q !== q) { h.q = q; e.children[2].textContent = q ? tr`${q} d'affilée` : ''; } if (h.k !== k) { h.k = k; e.children[3].firstChild.style.width = k + '%'; e.children[3].classList.toggle('pret', k >= 50 && !G.fury); } });
   }
   // remet les manches d'aplomb
   range() { for (const H of this.hw) if (H) { H.cam.rotation.z = 0; H.cam.position.x = 0; H.u.uBrume.value = 0; H.vis = this.vis; H.cam.updateMatrixWorld(); } const D = this.$('duel'); D.hidden = true; D.innerHTML = ''; }
-  bilan() { const d = this.G[0].score - this.G[1].score, g = this.fini ?? (Math.abs(d) < 1 ? -1 : d > 0 ? 0 : 1); return { g, ko: this.fini != null, foule: Math.round((this.tir + 1) * 50), L: this.G.map(G => [num(G.score), tr`${Math.round(G.acc * 100)} %`, num(G.perfect), num(G.miss), num(G.best), num(G.furies || 0)]) }; }
+  bilan() { const d = Math.round(this.G[0].score) - Math.round(this.G[1].score), g = this.fini ?? (Math.abs(d) < 1 ? -1 : d > 0 ? 0 : 1); return { g, ko: this.fini != null, foule: Math.round((this.tir + 1) * 50), L: this.G.map(G => [num(G.score), tr`${Math.round(G.acc * 100)} %`, num(G.perfect), num(G.miss), num(G.best), num(G.furies || 0)]) }; }
 }
 export const LIGNES = [tr('Score'), tr('Précision'), tr('Parfaits'), tr('Ratés'), tr('Meilleure série'), tr('Coups bas')]; void dec;
 // commandes du second joueur sur le même clavier

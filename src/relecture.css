@@ -1,0 +1,13 @@
+#part #methodes .seg button{min-width:100px;padding:4px 10px;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#part #methodes [aria-pressed=true]{color:var(--k);background:var(--p)}
+#part #methInfo{font-size:17px;color:var(--dim);margin-top:-4px;line-height:1.15}
+@media(max-width:530px){#part #methodes{display:grid;grid-template-columns:1fr;gap:6px}#part #methodes .seg{width:100%}}
+
+#part #methodes .seg button[hidden]{display:none}
+#part #methodes .seg button{min-width:0;padding-inline:5px}
+@media(max-width:470px){
+  #part #methodes .seg button{font-size:clamp(14px,4.2vw,18px);white-space:normal;line-height:1.16;min-height:44px;padding-inline:2px}
+}
+
+#part #proteger{width:100%;margin:1px 0 4px;min-height:36px;font-size:19px;border:1px solid var(--dim);padding:4px 8px}
+#part #proteger[aria-pressed=true]{color:var(--k);background:var(--p)}

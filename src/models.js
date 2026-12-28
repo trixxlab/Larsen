@@ -54,7 +54,7 @@ async function paquet(name) {
 export function model(name, onP) {
   if (cache.has(name)) return cache.get(name).p; const c = {}; cache.set(name, c);
   c.p = (async () => { const { G, imgs } = await decode(await paquet(name)); onP?.(name); const t = {}; for (const [n, l] of imgs) { const [C, N, O] = await Promise.all(l.map(image)); for (const i of [C, N, O]) { await tour(); if (monte.doux) monte.f?.(i); } t[n] = { C: { value: C }, N: { value: N }, O: { value: O } }; } return { G, T: t[name] || Object.values(t)[0], tex: t }; })();
-  c.p.catch(() => cache.delete(name)); return c.p;
+  c.p.catch(() => { if (cache.get(name) === c) cache.delete(name); }); return c.p;
 }
 // libère la mémoire graphique d'un décor quitté
 export function free(name) { const c = cache.get(name); if (!c) return; cache.delete(name); c.p.then(({ G, tex }) => { for (const g of Object.values(G)) g.dispose(); for (const t of Object.values(tex)) for (const u of [t.C, t.N, t.O]) { u.value.dispose(); u.value.image?.close?.(); } }).catch(() => {}); }
@@ -62,7 +62,17 @@ export function free(name) { const c = cache.get(name); if (!c) return; cache.de
 export class Shadow {
   constructor(size = 1536) { this.rt = new THREE.WebGLRenderTarget(size, size, { depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType), generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.cam = new THREE.OrthographicCamera(-3.6, 3.6, 3.0, -2.4, 1, 16); this.list = []; }
   render(r, scene) {
-    const c = this.cam, d = U.uKeyDir.value; c.position.set(0, 1.1, -0.3).addScaledVector(d, 8); c.lookAt(0, 1.1, -0.3); c.updateMatrixWorld(); SH.uShM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); const hid = [], old = []; scene.traverseVisible(o => { if (o.isMesh || o.isPoints) { if (o.material.depth && o.userData.cast) old.push([o, o.material]); else hid.push(o); } }); for (const o of hid) o.visible = false; for (const [o, m] of old) o.material = m.depth; const t = r.getRenderTarget(), ac = r.autoClear; SH.tSh.value = null; SH.uShK.value = 0; r.autoClear = true; r.setRenderTarget(this.rt); r.render(scene, c); r.setRenderTarget(t); r.autoClear = ac; for (const o of hid) o.visible = true; for (const [o, m] of old) o.material = m; SH.tSh.value = this.rt.depthTexture; SH.uShK.value = 1;
+    const c = this.cam, d = U.uKeyDir.value; c.position.set(0, 1.1, -0.3).addScaledVector(d, 8); c.lookAt(0, 1.1, -0.3); c.updateMatrixWorld(); SH.uShM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); const hid = [], old = []; scene.traverseVisible(o => { if (o.isMesh || o.isPoints) { if (o.material.depth && o.userData.cast) old.push([o, o.material]); else hid.push(o); } }); for (const o of hid) o.visible = false; for (const [o, m] of old) o.material = m.depth; const t = r.getRenderTarget(), ac = r.autoClear; SH.tSh.value = null; SH.uShK.value = 0; try {
+      r.autoClear = true;
+      r.setRenderTarget(this.rt);
+      r.render(scene, c);
+    } finally {
+      r.autoClear = ac;
+      for (const o of hid) o.visible = true;
+      for (const [o, m] of old) o.material = m;
+      r.setRenderTarget(t);
+    }
+    SH.tSh.value = this.rt.depthTexture; SH.uShK.value = 1;
   }
   off() { SH.uShK.value = 0; SH.tSh.value = null; }
 }

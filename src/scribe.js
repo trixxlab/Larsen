@@ -11,6 +11,6 @@ export class Scribe extends Game {
   note(f, t) { f.forEach((l, k) => { const n = this.add(l, t); this.on.hit?.(l, true, n, 0, k === 0); }); this.streak = this.rec.length; this.score = this.rec.length; }
   update(t) { this.t = t; for (let l = 0; l < this.live.length; l++) { const n = this.live[l]; this.held[l] = n && t - n.t > 0.3 ? n : null; } }
   // après une pause, le son reprend un peu plus tôt : ce passage est à refaire
-  rewind(t) { this.rec = this.rec.filter(n => n.t < t); this.live.fill(null); this.held.fill(null); this.score = this.streak = this.rec.length; }
+  rewind(t) { this.rec = this.rec.filter(n => n.t < t); for (const n of this.rec) if (n.t + n.d > t || this.live[n.l] === n) n.d = t - n.t; this.down.fill(0); this.live.fill(null); this.held.fill(null); this.score = this.streak = this.rec.length; }
   activate() { return false; }
 }

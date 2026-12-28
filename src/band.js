@@ -1,3 +1,6 @@
+import * as Tonnerre from './tonnerre.js';
+import { downbeat, finger, phrase, reach, soloist } from './gestes.js';
+import { accent, placer, departPas, semelle } from './danse.js';
 // Fonte Noire : quatre musiciens masqués, sculptés dans Blender, animés par les notes réelles du morceau (squelette, cinématique inverse, cheveux et basques simulés).
 import * as THREE from 'three';
 import { lit2, clamp, lerp, smooth, lastIdx, U, mat } from './shared.js';
@@ -9,6 +12,56 @@ const MG = `if(uFin>.5&&uMoi>.5){ float hi=max(al.r,max(al.g,al.b)),k=smoothstep
 const MT = `if(uTen>.5&&uMoi>.5){ float l=dot(al,vec3(.35,.5,.15)),hi=max(al.r,max(al.g,al.b)),lo=min(al.r,min(al.g,al.b)),s=(hi-lo)/max(hi,.001),h=(al.r-al.g)/max(al.r-al.b,.001); float peau=smoothstep(.30,.40,h)*smoothstep(.80,.68,h)*smoothstep(.25,.35,s)*smoothstep(.85,.75,s)*smoothstep(.05,.10,l)*step(al.b,al.r),t=clamp(sqrt(l)*1.2,0.,1.),k=(1.-peau); if(uTen<1.5) al=vec3(l)*vec3(1.05,1.03,1.); else if(uTen<2.5) al=mix(al,mix(vec3(.05,.01,.09),vec3(.62,.22,.92),t),k); else if(uTen<3.5){ float d=smoothstep(.30,.55,t); al=mix(al,mix(vec3(.09,.006,.012)+vec3(.30,.02,.03)*t,vec3(1.,.66,.22)*t,d),k); o.b=mix(o.b,.40,d*k*step(o.b,.5)); } else if(uTen<4.5) al=mix(al,mix(vec3(.012,.05,.09),vec3(.60,.90,1.),t),k); else if(uTen<5.5) al=mix(vec3(.004,.03,.018),vec3(.10,.50,.30),t)*.8;
  else { float m=k*smoothstep(.085,.035,l)*step(o.b,.5); vec2 g=vUv*230.; g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g),q=fract(g)-.5; float a=h21(i),b2=h21(i+7.3),r=length(q); float dq=smoothstep(.50,.42,r); vec3 tl=(vec3(h21(i+1.7),h21(i+3.1),h21(i+5.9))-.5)*.85; N=normalize(mix(N,N+tl,m*dq)); al=mix(al,mix(vec3(.10,.09,.12),mix(vec3(.80,.80,.88),vec3(1.,.62,.82),step(.72,a)),dq),m); o.g=mix(o.g,.86,m); o.b=mix(o.b,.43,m*dq); float ec=pow(max(0.,sin(uTime*(1.5+b2*3.)+a*40.+dot(vW,vec3(9.,7.,5.)))),26.); eclat=m*dq*ec; } }`;
 const ME = `c+=vec3(1.,.93,1.)*eclat*(.5+.6*uKick); if(uTen>4.5&&uTen<5.5&&uMoi>.5) c+=vec3(.10,1.,.50)*(pow(1.-nv,2.)*.9+.06*(.5+.5*sin(vW.y*26.-uTime*5.)))*(.7+.5*uKick);`;
+// La poursuite est attachée à la pondération de l'os du crâne (indice 2).
+// Elle reste sur le visage en plein saut, dans la loge et sur le praticable.
+const PORTRAIT = `{
+  vec3 fill=normalize(vec3(-.46,.21,.87));
+  float face=smoothstep(.12,.94,vPortrait)*(.66+.34*uMoi);
+  float wrap=smoothstep(-.4,.95,dot(N,fill));
+  vec3 white=mix(uKey,vec3(1.,.92,.84),.72);
+  vec3 side=mix(uRA,uRB,smoothstep(-.25,.25,N.x));
+  c+=face*ao*(white*df*wrap*(.51-.22*kd)
+    +white*(.035+.14*me)*pow(max(0.,dot(N,normalize(fill+V))),34.)
+    +(.1+sqrt(al)*.2)*side*pow(1.-nv,1.8)*(.65+.35*N.y));
+}`;
+
+// Le velours des tissus mats diffuse au ras des fibres. Le resserrement
+// des reflets métalliques est limité par la taille du pixel à l'écran.
+const HABIT = `{
+  float cloth=(1.-me)*(1.-em)*smoothstep(.32,.68,ro)*(1.-vPortrait);
+  vec3 light=mix(uRA,uRB,smoothstep(-.55,.55,N.x));
+  float edge=(1.-nv)*(1.-nv);
+  c+=cloth*ao*(.032+sqrt(al)*.33)*(light*(.25+1.35*edge)+uKey*hm*.30);
+  c+=me*ao*mix(al,vec3(1.),.38)*light*edge*.21;
+}`;
+const TENUE_SHADER = {
+  skin: 1, head: 'varying float vPortrait;',
+  pre: 'vPortrait=dot(aW,vec4(1.)-step(vec4(.5),abs(aBone-2.)));',
+  fhead: 'varying float vPortrait; uniform float uTen,uMoi; float eclat=0.;',
+  mid: MT + `{
+    vec3 width=fwidth(N);
+    o.g=min(o.g,mix(.97,.64,smoothstep(.08,.72,dot(width,width))));
+  }`,
+  end: PORTRAIT + HABIT + ME
+};
+
+// Vernis des corps de guitare. Deux rangs de rampes se réfléchissent
+// dans le galbe quand l'instrument pivote, jusque sur les finitions sombres.
+const CORPS = {
+  fhead: 'uniform float uFin,uMoi;', mid: MG,
+  end: `{
+    vec3 r=reflect(-V,N);
+    float line=r.y-.30*r.x;
+    float w=clamp(fwidth(line),.012,.22);
+    float strip=1.-smoothstep(.03,.065+w,abs(line-.26));
+    float echo=1.-smoothstep(.01,.025+w,abs(line+.56));
+    float falloff=smoothstep(-.36,.42,r.z)*(.7+.3*sh);
+    vec3 shine=mix(uRA,uRB,smoothstep(-.6,.6,r.x));
+    float fresnel=.14+.36*pow(1.-nv,2.);
+    c+=ao*(1.-em)*fresnel*(shine*.28+falloff*.065/(.065+w)*
+       (strip*(shine+uKey*1.35)+echo*shine*.8));
+  }`
+};
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), t1 = V(), t2 = V(), t3 = V(), bx = V(), by = V(), bz = V(), M = new THREE.Matrix4();
 const Q1 = new THREE.Quaternion(), P0 = V(), P1 = V(), P2 = V(), P3 = V(), P4 = V(), P5 = V(), P6 = V();
 const TP = V(), HD = V(), PO = V(), HW = V(), HB = V(), HC = V();
@@ -34,9 +87,22 @@ class Hair {
     const pos = new Float32Array(n * k * 6), uv = new Float32Array(n * k * 6), nor = new Float32Array(n * k * 6), idx = []; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const o = (i * k + j) * 2; uv.set([0, j / (k - 1), i, 1, j / (k - 1), i], o * 3); if (j < k - 1) idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('h', new THREE.BufferAttribute(uv, 3)); g.setIndex(idx);
     const VS = 'attribute vec3 h; varying vec3 q; varying vec3 vT,vW; void main(){ q=h; vT=normal; vW=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', CUT = 'float s=q.x*11.+sin(q.y*7.+q.z*2.)*.35, id=floor(s)+q.z*17., r=h11(id), f=abs(fract(s)-.5)*2.; float w=fwidth(s); float thin=mix(1.,.62,q.y); if(q.y>.52+.48*r||(w<.55&&f>thin+.18-abs(q.x-.5)*q.y*.6)||abs(q.x-.5)>.5-.10*r) discard;';
-    const m = mat(VS, `varying vec3 q,vT,vW; uniform vec3 cA,cB; void main(){ ${CUT} vec3 T=normalize(vT),V=normalize(cameraPosition-vW); vec3 c=mix(cA,cB,clamp(q.y*.7+r*.35-.1,0.,1.))*(.55+.6*r)*mix(1.,.55,f*f); c*=mix(.45,1.,smoothstep(0.,.35,q.y));
-      vec3 La=normalize(vec3(-.8,.45,-.55)),Lb=normalize(vec3(.8,.4,-.55)); vec3 o=vec3(0.); vec3 H; float d,sh=.07*(r-.5);
-      #define KJ(L,C,K) H=normalize(L+V); d=dot(T,H)+sh; o+=C*(c*K*sqrt(max(1.-pow(dot(T,L),2.),0.))+(.16+c*1.5)*pow(max(1.-d*d,0.),70.)*K*.9);
+    const m = mat(VS, `varying vec3 q,vT,vW; uniform vec3 cA,cB;
+      vec3 fibre(vec3 T, vec3 V, vec3 L, vec3 c, float sh){
+        float tl=dot(T,L), d=dot(T,normalize(L+V))+sh;
+        // Double reflet anisotrope, le second teinté par la fibre.
+        float primary=pow(max(1.-d*d,0.),64.);
+        d-=.24;
+        float secondary=pow(max(1.-d*d,0.),20.);
+        return c*sqrt(max(1.-tl*tl,0.))+
+          (vec3(.18)+c*.94)*primary+(.015+sqrt(c)*.31)*secondary;
+      }
+      void main(){ ${CUT} vec3 T=normalize(vT),V=normalize(cameraPosition-vW);
+      float distant=smoothstep(.32,1.15,w);
+      r=mix(r,.5,distant); f=mix(f,.577,distant);
+      vec3 c=mix(cA,cB,clamp(q.y*.7+r*.35-.1,0.,1.))*(.55+.6*r)*mix(1.,.55,f*f); c*=mix(.45,1.,smoothstep(0.,.35,q.y));
+      vec3 La=normalize(vec3(-.8,.45,-.55)),Lb=normalize(vec3(.8,.4,-.55)); vec3 o=vec3(0.); float sh=.07*(r-.5);
+      #define KJ(L,C,K) o+=C*fibre(T,V,L,c,sh)*K;
       KJ(uKeyDir,uKey,.62) KJ(La,uRimA,(.30+.25*uKick)) KJ(Lb,uRimB,(.30+.25*uKick)) o+=c*uAmb*2.+c*uFlash*.6; float D=length(cameraPosition-vW); o=mix(uFog,o,exp(-D*uFogD)); gl_FragColor=vec4(min(o,vec3(5.)),1.); }`, { side: THREE.DoubleSide }, { cA: { value: new THREE.Color(L.hair[0]) }, cB: { value: new THREE.Color(L.hair[1]) } });
     m.depth = mat(VS, `varying vec3 q; void main(){ ${CUT} gl_FragColor=vec4(1.); }`, { side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(g, m); this.mesh.userData.cast = 1; this.mesh.frustumCulled = false;
   }
@@ -76,24 +142,96 @@ class Player {
     this.moi = { value: 0 }; this.vu = true; this.tour = 1; const L = (this.L = LOOK[id]), G = (this.g = new THREE.Group()); this.id = id; G.scale.setScalar(L.h * 1.06); scene.add(G); const bone = () => { const o = new THREE.Object3D(); G.add(o); return o; }, two = () => [bone(), bone()];
     this.pelvis = bone(); this.chest = bone(); this.head = bone(); this.thigh = two(); this.shin = two(); this.foot = two(); this.arm = two(); this.fore = two(); this.hand = two(); this.bones = [this.pelvis, this.chest, this.head, ...this.thigh, ...this.shin, ...this.foot, ...this.arm, ...this.fore, ...this.hand];
     if (L.bras === 4) { for (const k of ['arm', 'fore', 'hand']) this[k].push(bone(), bone()); this.plus = ['arm', 'fore', 'hand'].flatMap(k => this[k].slice(2)); } this.fing = [0, 0, 0, 0]; this.tail = [0, 1, 2].map(() => ({ a: 0, v: 0, b: 0, w: 0 })); this.vel = V(); this.last = V();
-    this.ready = model(id).then(({ G: geo, T, tex }) => { const g = geo[id], m = (this.m = skin(T, { skin: 1, fhead: 'uniform float uTen,uMoi; float eclat=0.;', mid: MT, end: ME }, { uTen: TEN, uMoi: this.moi })), me = (this.me = new THREE.Mesh(g, m)); me.frustumCulled = false; me.userData.cast = 1; me.matrixAutoUpdate = false; me.visible = this.vu; scene.add(me); this.inv = g.userData.bones.map(r => new THREE.Matrix4().set(r[0], r[3], r[6], r[9], r[1], r[4], r[7], r[10], r[2], r[5], r[8], r[11], 0, 0, 0, 1).invert()); if (g.attributes.aPoil && (this.fur = fourrure(g, T, { B: m.uniforms.B, uDim: m.uniforms.uDim, uTint: m.uniforms.uTint }, 1))) { this.fur.visible = this.vu; scene.add(this.fur); } if (geo.toast) this.pain = new Tartines(this.head, geo.toast, tex.toast, L.gros); });
-    if (id !== 'tonnerre') { this.inst = bone(); this.inst.userData.L = 0.7; this.strap = new Strap(L, scene); if (!GENS[id]) { this.ready = Promise.all([this.ready, model('g').then(({ G: geo, T }) => { const m = (this.orig = new THREE.Mesh(geo['g_' + id], (this.im = skin(T, { fhead: 'uniform float uFin,uMoi;', mid: MG }, { uFin: FIN, uMoi: this.moi })))); m.userData.cast = 1; m.visible = !this.gt; this.inst.add(m); if (!this.gt) this.inst.userData.L = id === 'ivoire' ? 0.86 : 0.7; this.moule(); })]); } this.par = new Parure(this, GENS[id] || ANCIENS[id]); }
+    this.ready = model(id).then(({ G: geo, T, tex }) => { const g = geo[id], m = (this.m = skin(T, TENUE_SHADER, { uTen: TEN, uMoi: this.moi })), me = (this.me = new THREE.Mesh(g, m)); me.frustumCulled = false; me.userData.cast = 1; me.matrixAutoUpdate = false; me.visible = this.vu; scene.add(me); this.inv = g.userData.bones.map(r => new THREE.Matrix4().set(r[0], r[3], r[6], r[9], r[1], r[4], r[7], r[10], r[2], r[5], r[8], r[11], 0, 0, 0, 1).invert()); if (g.attributes.aPoil && (this.fur = fourrure(g, T, { B: m.uniforms.B, uDim: m.uniforms.uDim, uTint: m.uniforms.uTint }, 1))) { this.fur.visible = this.vu; scene.add(this.fur); } if (geo.toast) this.pain = new Tartines(this.head, geo.toast, tex.toast, L.gros); });
+    if (id !== 'tonnerre') { this.inst = bone(); this.inst.userData.L = 0.7; this.strap = new Strap(L, scene); if (!GENS[id]) { this.ready = Promise.all([this.ready, model('g').then(({ G: geo, T }) => { const m = (this.orig = new THREE.Mesh(geo['g_' + id], (this.im = skin(T, CORPS, { uFin: FIN, uMoi: this.moi })))); m.userData.cast = 1; m.visible = !this.gt; this.inst.add(m); if (!this.gt) this.inst.userData.L = id === 'ivoire' ? 0.86 : 0.7; this.moule(); })]); } this.par = new Parure(this, GENS[id] || ANCIENS[id]); }
     if (L.hairN || L.tenta) { this.hair = new Hair(L, this.head, this.chest); this.hair.scale = L.h * 1.06; scene.add(this.hair.mesh); }
     this.feet = [V(-0.24, 0, 0.05), V(0.24, 0, 0.02)]; this.step = [1, 1]; this.from = [V(), V()]; this.to = [this.feet[0].clone(), this.feet[1].clone()]; this.elb = V(); this.sh = V(); this.tg = V(); this.pole = V(); this.fret = 0.4; this.str = 0; this.jump = 0; this.yaw = 0; this.bang = 0; this.seed = id.length * 1.7; this.pos = V(); this.home = V(); this.fin = 0;
   }
   // montre ou cache tout ce qui appartient au musicien
   montrer(v) { if (this.vu === v) return; this.vu = v; this.g.visible = v; for (const o of [this.me, this.fur, this.hair?.mesh, this.strap?.mesh]) if (o) o.visible = v; if (v && this.hair) this.hair.fresh = true; if (this.par) for (const S of Object.values(this.par.l)) S.g.visible = v; }
   // guitare choisie dans la loge ; « origine » rend au musicien son propre instrument
-  async jouer(id) { if (id === 'origine' && !this.orig && GENS[this.id]) id = 'lame'; if (this.vg === id) return; this.vg = id; let g = null; if (id !== 'origine') { try { g = await guitare(id, [{ fhead: 'uniform float uFin,uMoi;', mid: MG }, { uFin: FIN, uMoi: this.moi }]); } catch { return; } if (this.vg !== id) return g.jeter(); } this.gt?.jeter(); this.gt = g; if (g) this.inst.add(g.g); if (this.orig) this.orig.visible = !g; this.inst.userData.L = !g && this.id === 'ivoire' ? 0.86 : 0.7; this.moule(); }
+  async jouer(id) { if (id === 'origine' && !this.orig && GENS[this.id]) id = 'lame'; if (this.vg === id) return; this.vg = id; let g = null; if (id !== 'origine') { try { g = await guitare(id, [CORPS, { uFin: FIN, uMoi: this.moi }]); } catch { return; } if (this.vg !== id) return g.jeter(); } this.gt?.jeter(); this.gt = g; if (g) this.inst.add(g.g); if (this.orig) this.orig.visible = !g; this.inst.userData.L = !g && this.id === 'ivoire' ? 0.86 : 0.7; this.moule(); }
   moule() { const l = this.gt ? this.gt.g.children : this.orig ? [this.orig] : []; this.rel = l.length ? relief(l) : null; this.cp = null; }
   equiper(l) { return Promise.all([this.jouer(l.modele || 'origine'), ...['tete', 'visage', 'cou', 'dos'].map(k => this.par.mettre(k, l[k] || ''))]); }
   adieu() { this.par?.vide(); this.gt?.jeter(); this.hair?.jeter(); this.strap?.mesh.removeFromParent(); this.g.removeFromParent(); for (const o of [this.me, this.fur]) if (o) { o.removeFromParent(); o.material.dispose(); } this.fur?.geometry.dispose(); free(this.id); }
-  appui(i, stance) { return t3.set((i ? 1 : -1) * stance, 0, i ? 0.10 : -0.05).applyAxisAngle(Y, this.yaw).add(t1.set(this.pos.x, 0, this.pos.z)); }
-  pieds(stance) { for (let i = 0; i < 2; i++) { const h = this.appui(i, stance); this.from[i].copy(h); this.to[i].copy(h); this.feet[i].copy(h); this.step[i] = 1; } }
-  legs(pel, dt, stance, pas = 0.17) {
-    // pas procéduraux : un pied se déplace quand il s'éloigne trop de sa position de repos
-    for (let i = 0; i < 2; i++) { const h = this.appui(i, stance); if (this.step[i] >= 1 && this.step[1 - i] >= 1 && Math.hypot(h.x - this.to[i].x, h.z - this.to[i].z) > pas) { this.from[i].copy(this.to[i]); this.to[i].copy(h); this.step[i] = 0; } this.step[i] = Math.min(1, this.step[i] + dt * 4.2); const k = smooth(0, 1, this.step[i]); const f = this.feet[i]; f.lerpVectors(this.from[i], this.to[i], this.step[i] >= 1 ? 1 : k); f.y = Math.sin(Math.PI * k) * 0.12 * (this.step[i] < 1 ? 1 : 0) + this.jump; }
-    for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, hip = t3.set(s * 0.085 * this.L.w, -0.06, 0).applyQuaternion(this.pelvis.quaternion).add(pel).clone(), ank = this.feet[i].clone().sub(this.off); ank.y = this.feet[i].y + 0.085; this.pole.set(s * 0.35, 0, 1).applyAxisAngle(Y, this.yaw); ik(hip, ank, LEN.thigh, LEN.shin, this.pole, this.elb); place(this.thigh[i], hip, this.elb, this.pole); place(this.shin[i], this.elb, ank, this.pole); this.foot[i].position.copy(ank); this.foot[i].rotation.set(this.jump > 0.02 || this.step[i] < 1 ? 0.35 : 0, this.yaw + s * 0.35, 0, 'YXZ'); }
+  appui(i, stance) {
+    return t3.set((i ? 1 : -1) * stance, 0, i ? .10 : -.05).applyAxisAngle(Y, this.yaw).add(t1.set(this.pos.x, 0, this.pos.z));
+  }
+  pieds(stance) {
+    const m = this.marche;
+    m.direction = [this.yaw, this.yaw]; m.depuis = m.direction.slice();
+    m.longueur = [0, 0]; m.erreur = [0, 0]; m.vitesse = [0, 0];
+    m.trace = -1; m.x0 = this.pos.x; m.z0 = this.pos.z;
+    m.pointes = [0, 0]; m.ank = V(); m.hip = V();
+    for (let i = 0; i < 2; i++) {
+      const h = this.appui(i, stance);
+      this.from[i].copy(h); this.to[i].copy(h); this.feet[i].copy(h); this.step[i] = 1;
+    }
+  }
+  legs(pel, dt, stance, pas = .17) {
+    const m = this.marche;
+    const dx = (this.pos.x - m.x0) / Math.max(dt, .001), dz = (this.pos.z - m.z0) / Math.max(dt, .001);
+    m.x0 = this.pos.x; m.z0 = this.pos.z;
+    const libre = this.step[0] >= 1 && this.step[1] >= 1;
+    // Raccourcir la foulée à grande vitesse. Anticiper le déplacement
+    // du bassin et verrouiller la position de contact, angle compris.
+    if (libre && m.repli === 0) {
+      const seuil = m.actif ? clamp(pas - Math.hypot(dx, dz) * .065, .085, .135) : pas;
+      for (let i = 0; i < 2; i++) {
+        const h = this.appui(i, stance);
+        m.erreur[i] = Math.hypot(h.x - this.to[i].x, h.z - this.to[i].z, .54 * (m.direction[i] - this.yaw));
+      }
+      const i = departPas(m.erreur, m.trace, seuil, dx * Math.cos(this.yaw) - dz * Math.sin(this.yaw));
+      if (i !== -1) {
+        this.from[i].copy(this.to[i]); this.to[i].copy(this.appui(i, stance));
+        this.to[i].x += clamp(dx * .14, -.18, .18);
+        this.to[i].z += clamp(dz * .14, -.18, .18);
+        m.depuis[i] = m.direction[i];
+        m.direction[i] = this.yaw;
+        m.longueur[i] = this.to[i].distanceTo(this.from[i]);
+        m.vitesse[i] = 4.1 + 1.65 * clamp(Math.hypot(dx, dz));
+        m.trace = i; this.step[i] = 0;
+      } else if (Math.max(...m.erreur) < seuil * .75) m.trace = -1;
+    }
+    // Le bassin descend le strict nécessaire quand une jambe tendue
+    // atteindrait sa limite. Le buste suit le bassin avant de poser les bras.
+    let flexionBassin = 0;
+    for (let i = 0; i < 2; i++) {
+      if (this.step[i] + dt * m.vitesse[i] < 1) continue;
+      const hip = m.hip.set((i ? 1 : -1) * .085 * this.L.w, -.06, 0).applyQuaternion(this.pelvis.quaternion).add(pel);
+      const ancre = m.ank.copy(this.to[i]).sub(this.off);
+      const rayon = (.997 * (LEN.thigh + LEN.shin)) ** 2 - (hip.x - ancre.x) ** 2 - (hip.z - ancre.z) ** 2;
+      flexionBassin = Math.max(flexionBassin, hip.y - .085 - this.jump - Math.sqrt(Math.max(0, rayon)));
+    }
+    const correction = Math.min(.13, flexionBassin);
+    pel.y -= correction;
+    this.chest.position.y -= correction;
+    this.head.position.y -= correction;
+    for (let i = 0; i < 2; i++) {
+      const s = i ? 1 : -1;
+      const u = this.step[i] = Math.min(1, this.step[i] + dt * m.vitesse[i]);
+      const k = smooth(0, 1, u);
+      const f = this.feet[i].lerpVectors(this.from[i], this.to[i], k);
+      const marque = i === m.pied && libre && !this.jump
+        ? m.tap * (.5 - .5 * Math.cos(m.tempo * 2 * Math.PI)) : 0;
+      m.pointes[i] = lerp(m.pointes[i], marque, 1 - Math.exp(-dt * 36));
+      const { hauteur, flexion } = semelle(u, m.longueur[i], m.repli, m.pointes[i]);
+      const avant = m.pied === i;
+      f.y = hauteur + this.jump + (avant ? .125 : .048) * m.repli;
+      const hip = m.hip.set(s * .085 * this.L.w, -.06, 0).applyQuaternion(this.pelvis.quaternion).add(pel);
+      const ank = m.ank.copy(f).sub(this.off);
+      ank.y = f.y + .085;
+      const direction = lerp(m.depuis[i], m.direction[i], k);
+      // Le pied libre revient derrière la jambe. La réception réutilise
+      // exactement les appuis précédents et la jambe d'appel reste plus basse.
+      if (m.repli) ank.add(t1.set(0, 0, (avant ? -.130 : -.047) * m.repli).applyAxisAngle(Y, direction));
+      this.pole.set(s * .35, 0, 1).applyAxisAngle(Y, lerp(direction, this.yaw, .45));
+      ik(hip, ank, LEN.thigh, LEN.shin, this.pole, this.elb);
+      place(this.thigh[i], hip, this.elb, this.pole);
+      place(this.shin[i], this.elb, ank, this.pole);
+      this.foot[i].position.copy(ank);
+      this.foot[i].rotation.set(flexion, direction + s * .35, 0, 'YXZ');
+    }
   }
   armTo(i, target, palm, elbowPole, q) { const s = i % 2 ? 1 : -1; this.sh.set(s * (i > 1 ? 0.165 : 0.2) * this.L.w, i > 1 ? 0.205 : 0.39, 0).applyQuaternion(this.chest.quaternion).add(this.chest.position); ik(this.sh, target, LEN.arm, LEN.fore, elbowPole, this.elb); place(this.arm[i], this.sh, this.elb, elbowPole); place(this.fore[i], this.elb, target, palm); this.hand[i].position.copy(target); if (q) this.hand[i].quaternion.copy(q); else this.hand[i].quaternion.copy(this.fore[i].quaternion); }
   // main droite : le coude tourne autour de l'axe épaule-main jusqu'à ce que le bras passe devant la caisse
@@ -143,46 +281,138 @@ export class Band {
   }
   // répartit les coups entre les quatre mains : les deux basses tiennent les fûts, les deux hautes les cymbales
   setSong(S) {
-    this.S = S; const D = S.drums, all = []; for (const k of Object.keys(D)) if (k !== 'k' && k !== 'i' && this.at[k]) for (const t of D[k]) all.push([t, k]); all.sort((a, b) => a[0] - b[0]); const H = [[], [], [], []]; let alt = 0, cc = 0, lt = -9;
-    for (const [t, k] of all) { if ('hocrx'.includes(k)) { const q = k === 'c' && cc++ % 2 ? 'c2' : k, i = q === 'r' || q === 'c2' ? 3 : 2, l = H[i]; if (!l.length || t - l[l.length - 1][0] > 0.012) l.push([t, q]); } else { alt = k === 'f' ? 1 : t - lt < 0.24 ? 1 - alt : k === 'b' ? 1 : 0; const l = H[alt]; if (!l.length || t - l[l.length - 1][0] > 0.012) l.push([t, k]); lt = t; } }
-    this.H = H; this.k = D.k || []; this.riff = S.riff || []; this.lead = S.lead || []; this.bass = S.bass || []; for (const p of Object.values(this.p)) { p.set = false; if (p.hair) p.hair.fresh = true; }
+    this.S=S;
+    this.percu=Tonnerre.orchestration(S);
+    this.H=this.percu.H; this.k=this.percu.kick;
+    this.riff=S.riff||[]; this.lead=S.lead||[]; this.bass=S.bass||[];
+    for (const p of Object.values(this.p)) { p.set=false; if (p.hair) p.hair.fresh=true; }
   }
+
   sect(t) { const s = this.S.sections, i = lastIdx(s, t, x => x.t); return s[Math.max(0, i)]; }
   guitar(P, t, beat, dt, E, o) {
-    const { g, L } = P, amp = E * (0.6 + 0.4 * o.fire), half = o.half, b = beat * half + o.ph, ph = b - Math.floor(b), dn = Math.pow(0.5 + 0.5 * Math.cos(ph * Math.PI * 2), 1.6); P.bang = lerp(P.bang, o.bang * amp, 1 - Math.exp(-dt * 3));
-    const T = U.uTime.value, sway = Math.sin(beat * Math.PI * 0.5 + o.ph * 6) * 0.045 * (0.5 + amp), bounce = Math.abs(Math.sin(beat * Math.PI)) * 0.03 * amp; P.off = P.off || V(); P.jump = o.jump || 0;
-    const cl = !!o.loge; if (!P.set || P.cl !== cl || Math.hypot(o.x - P.pos.x, o.z - P.pos.z) > (cl ? 0.2 : 2.2)) { P.set = true; P.cl = cl; P.pos.x = o.x; P.pos.z = o.z; P.yaw = cl ? 0 : o.yaw; P.pieds(0.25 + 0.12 * o.low); if (P.hair) P.hair.fresh = true; } // chacun est déjà à sa place, pieds compris
-    P.pos.x += clamp(o.x - P.pos.x, -dt * 1.3, dt * 1.3); P.pos.z += clamp(o.z - P.pos.z, -dt * 1.3, dt * 1.3); P.yaw = o.loge ? 0 : lerp(P.yaw, o.yaw, 1 - Math.exp(-dt * 3)); g.rotation.y = o.loge ? o.loge.rot : 0; P.off.set(P.pos.x, 0, P.pos.z); g.position.set(P.pos.x * g.scale.x, o.y, P.pos.z * g.scale.x);
-    const pl = P.pelvis; pl.position.set(sway, 0.90 - 0.07 * o.low - bounce - 0.045 * dn * P.bang + P.jump, -0.02); pl.rotation.set(0.05 + 0.10 * o.low, P.yaw + sway * 0.8, sway * -0.9, 'YXZ');
-    const ch = P.chest; ch.position.set(0, 0.12, 0).applyQuaternion(pl.quaternion).add(pl.position); ch.rotation.set(0.06 + 0.36 * dn * P.bang + 0.10 * o.low - 0.32 * o.arch, P.yaw + sway * 1.4 + Math.sin(T * 0.7 + P.seed) * 0.05, sway * 0.9, 'YXZ');
-    const hd = P.head; hd.position.set(0, 0.455, 0.0).applyQuaternion(ch.quaternion).add(ch.position); hd.rotation.set(-0.08 + ch.rotation.x * 0.7 + (dn * 1.05 - 0.28) * P.bang - 0.35 * o.arch, P.yaw * 0.7 + Math.sin(b * Math.PI * 2) * 0.10 * P.bang + Math.sin(T * 0.9 + P.seed * 3) * 0.12 + o.look, Math.sin(b * Math.PI) * 0.16 * P.bang, 'YXZ');
-    P.legs(pl.position, dt, 0.25 + 0.12 * o.low, o.loge ? 0.03 : o.calme ? 0.07 : 0.17); // l'instrument suit le bassin et le buste
-    const I = P.inst; I.position.set(-0.05, 0.05 - 0.06 * o.low, 0.200 * Math.max(1, L.w * 0.98)).applyQuaternion(ch.quaternion).add(ch.position); I.rotation.set(-0.12 + ch.rotation.x * 0.5, P.yaw - 0.22, 0.34 + 0.30 * o.arch + 0.09 * Math.sin(beat * Math.PI * 0.5) * amp, 'YXZ');
-    if (o.esq) { ch.rotation.z += o.esq * 0.34; hd.rotation.z += o.esq * 0.30; hd.rotation.x += Math.abs(o.esq) * 0.22; }
-    const nx = I.userData.L; P.fret = lerp(P.fret, o.fret, 1 - Math.exp(-dt * 22)); const vib = o.sus * Math.sin(T * 36) * 0.006; P.tg.set(0.16 + nx * (0.90 - P.fret * 0.72) + vib, -0.092, -0.012).applyQuaternion(I.quaternion).add(I.position); t1.set(0, 0, 0); Q1.setFromRotationMatrix(M.makeBasis(V(-1, 0, 0), V(0, -0.82, -0.57), V(0, -0.57, 0.82))).premultiply(I.quaternion); P.armTo(1, P.tg, V(-0.15, -0.5, 0.85).applyQuaternion(I.quaternion), V(0.9, -0.75, 0.15).normalize(), Q1);
-    { const f = o.on ? o.note % 4 : -1; for (let i = 0; i < 4; i++) P.fing[i] = lerp(P.fing[i], o.on ? (i === f || (o.chord && i > 1) ? -0.10 : 0.28 + 0.05 * Math.sin(T * 9 + i)) : 0.16, 1 - Math.exp(-dt * 34)); }
-    P.str = lerp(P.str, o.strum, 1 - Math.exp(-dt * 40)); { const y = 0.072 + P.str * 0.040, z = P.rel ? Math.max(face(P.rel, -0.055, 0.03, 0.03), face(P.rel, -0.10, 0.08, 0.02)) : 0; P.tg.set(-0.055, y, clamp(z + 0.058, 0.094, 0.135)).applyQuaternion(I.quaternion).add(I.position); } P6.copy(P.coude(P.tg, dt, I)); P.armTo(0, P.tg, V(0.10, 0.1, 1).applyQuaternion(I.quaternion), P6); P.hand[0].rotateX(-0.12); P.hand[0].rotateZ(P.str * 0.22 + 0.15); P.sway(dt, amp, dn);
+    const { g, L } = P, bass = P === this.trio[2], chord = !bass && !!o.chord;
+    const line = bass ? this.bass : chord ? this.riff : this.lead;
+    const a = phrase(line,t,bass,chord);
+    const cl = !!o.loge, T = U.uTime.value;
+    const reset = !P.set || P.cl !== cl || P.soloAt == null || t < P.soloAt - .025 || t - P.soloAt > .26;
+    P.soloAt = t;
+    const damp = rate => reset ? 1 : 1 - Math.exp(-dt*rate);
+    const force = cl ? .10 : o.calme ? .32 : .31 + .69*E;
+    const b = beat * o.half + o.ph, dn = downbeat(b,0), nod = downbeat(b,.091);
+    const amp = E * (.6+.4*o.fire);
+    const signature = soloist(P.id,beat,force);
+    P.bang = lerp(P.bang, o.bang * amp * (1-.68*a.breath), damp(3));
+    P.focus = lerp(P.focus ?? 0, cl ? 0 : a.focus, damp(14));
+    P.arch = lerp(P.arch ?? 0, o.arch, damp(17));
+    // Le bras ne se lève qu'en plein silence. Le second guitariste peut
+    // relancer la salle sous le solo sans interrompre une note tenue.
+    const audience = !cl && !o.calme && !bass && o.arch >= 0 && !o.esq ? a.arm : 0;
+    P.salue = lerp(P.salue ?? 0,audience,damp(23));
+    const wave = P.salue, rest = a.breath * (1-wave);
+    const breath = Math.sin(T * (2.35 + .038 * P.seed) + P.seed);
+    const sway = Math.sin(beat * Math.PI * .5 + o.ph*6) * .045 * (.5+amp);
+    const bounce = Math.abs(Math.sin(beat * Math.PI)) * .03 * amp;
+    P.off = P.off || V(); P.jump = o.jump || 0;
+    if (!P.set || P.cl !== cl || Math.hypot(o.x-P.pos.x,o.z-P.pos.z) > (cl ? .2 : 2.2)) {
+      P.set = true; P.cl = cl; P.pos.x = o.x; P.pos.z = o.z; P.yaw = cl ? 0 : o.yaw;
+      P.pieds(.25+.12*o.low); if (P.hair) P.hair.fresh = true;
+    }
+    P.pos.x += clamp(o.x-P.pos.x,-dt*1.3,dt*1.3); P.pos.z += clamp(o.z-P.pos.z,-dt*1.3,dt*1.3);
+    P.yaw = o.loge ? 0 : lerp(P.yaw,o.yaw,1-Math.exp(-dt*3)); g.rotation.y = o.loge ? o.loge.rot : 0;
+    P.off.set(P.pos.x,0,P.pos.z); g.position.set(P.pos.x*g.scale.x,o.y,P.pos.z*g.scale.x);
+    const pl = P.pelvis;
+    pl.position.set(sway,.90-.07*o.low-bounce-.045*dn*P.bang+P.jump,-.02);
+    pl.rotation.set(.05+.10*o.low,P.yaw+sway*.8,sway*-.9,'YXZ');
+    const ch = P.chest;
+    const esq=o.esq||0;
+    ch.position.set(0,.12 + .009*rest*breath,0).applyQuaternion(pl.quaternion).add(pl.position);
+    ch.rotation.set(.06+.36*dn*P.bang+.10*o.low-.32*P.arch+signature.lean-.093*rest-.043*rest*breath-.105*wave,
+      P.yaw+sway*1.4+Math.sin(T*.7+P.seed)*.05+signature.turn,
+      sway*.9+signature.roll+wave*.087+esq*.34,'YXZ');
+    const hd = P.head;
+    hd.position.set(0,.455,0).applyQuaternion(ch.quaternion).add(ch.position);
+    const down = -.08 + ch.rotation.x*.70 + (nod*.96-.28)*P.bang - .35*P.arch;
+    const checking = P.focus * (1 - .75*P.bang*nod) * (1 - Math.min(1,Math.abs(o.look||0)));
+    hd.rotation.set(clamp(down+signature.nod+.31*checking-.16*wave+Math.abs(esq)*.22,-.78,1.22),
+      P.yaw*.7+Math.sin(b*Math.PI*2)*.10*P.bang+Math.sin(T*.9+P.seed*3)*.10+o.look+signature.gaze+.42*checking,
+      Math.sin(b*Math.PI)*.16*P.bang+signature.tilt-.087*checking+esq*.30, 'YXZ');
+    P.legs(pl.position,dt,.25+.12*o.low,o.loge ? .03 : o.calme ? .07 : .17);
+
+    const I = P.inst;
+    I.position.set(-.05,.05-.06*o.low - .024*rest,.200*Math.max(1,L.w*.98)).applyQuaternion(ch.quaternion).add(ch.position);
+    I.rotation.set(-.12+ch.rotation.x*.5,P.yaw-.22+signature.turn*.70,
+      .34+.30*P.arch+.09*Math.sin(beat*Math.PI*.5)*amp+signature.neck-.075*rest,'YXZ');
+    // La prise s'effectue dans le repère du manche avant l'IK des deux os.
+    P.fret = lerp(P.fret,a.fret,damp(69));
+    const desired = .16+I.userData.L*(.90-P.fret*.72)+a.vibrato*.008;
+    const shoulder = P1.set(.20*L.w,.39,0).applyQuaternion(ch.quaternion).add(ch.position).applyMatrix4(inverse(I.position,I.quaternion));
+    const y = -.092 + a.vibrato*.006, z = -.012;
+    const x = reach(desired,y,z,shoulder,(LEN.arm+LEN.fore)*.99);
+    P.tg.set(x,y,z).applyQuaternion(I.quaternion).add(I.position);
+    Q1.setFromRotationMatrix(M.makeBasis(P2.set(-1,0,0),P3.set(0,-.82,-.57),P4.set(0,-.57,.82))).normalize().premultiply(I.quaternion);
+    P.armTo(1,P.tg,P2.set(-.15,-.5,.85).applyQuaternion(I.quaternion),P3.set(.9,-.75,.15).normalize(),Q1);
+    P.hand[1].rotateZ(.126*a.vibrato);
+    for(let i=0;i<4;i++) P.fing[i] = lerp(P.fing[i],finger(a,i),damp(53));
+
+    const mute = a.damp*a.active;
+    const pickX = -.055 - .048*mute + (bass ? .037 : 0) + a.pick*.011;
+    const pickY = .072 + a.pick*.044;
+    const depth = P.rel ? Math.max(face(P.rel,pickX,pickY-.038,.03),face(P.rel,pickX-.046,pickY,.02)) : 0;
+    const baseZ = clamp(depth+.057,.094,.145);
+    const pickZ = baseZ + (bass ? .033*a.attack : .015*Math.abs(a.pick)) + .014*rest;
+    P.str = a.pick;
+    P.tg.set(pickX,pickY,pickZ).applyQuaternion(I.quaternion).add(I.position);
+    if(wave>0) {
+      // Arc devant le torse, hors du volume de la guitare.
+      const salute = P2.set(-.45+.063*Math.sin(beat*Math.PI),.84,.19).applyQuaternion(ch.quaternion).add(ch.position);
+      P.tg.lerp(salute,wave).add(P3.set(0,0,.123*Math.sin(wave*Math.PI)).applyQuaternion(ch.quaternion));
+    }
+    P6.copy(P.coude(P.tg,dt,I));
+    if(wave>0) P6.lerp(P2.set(-.90,-.59,.18).normalize().applyQuaternion(ch.quaternion),wave).normalize();
+    P.armTo(0,P.tg,P2.set(.10,.1,1).applyQuaternion(I.quaternion),P6);
+    P.hand[0].rotateX(-.12 - .25*mute + (bass ? .21*a.attack : 0));
+    P.hand[0].rotateZ((a.pick*.255+.15)*(1-wave));
+    P.sway(dt,amp,dn);
   }
+
   notes(list, t, get) { const i = lastIdx(list, t, x => x[0]), n = list[i]; if (!n) return { a: 0, p: 0, alt: 0, sus: 0, n: 0 }; const e = t - n[0]; return { a: Math.exp(-e * 7), p: get(n), alt: i % 2 ? 1 : -1, sus: n[1] > 0.4 && e < n[1] && e > 0.12 ? 1 : 0, n: i, e, on: e < (n[1] || 0.3) + 0.3 }; }
   update(t, beat, dt, cam, live) {
     if (!this.S) return; const s = this.sect(t), E = this.loge ? Math.max(0.6, Math.min(0.9, s.i)) : live ? s.i : 0.35, w = this.spread, idx = this.S.sections.indexOf(s), solo = s.play !== 'riff', A = this.p, st = this.S.bpm > 150 ? 0.5 : 1, bar = beat / 4, sl = this.S.bpm < 100;
     const r = this.notes(this.riff, t, n => n[2]), l = this.notes(this.lead, t, n => n[2]), b = this.notes(this.bass, t, n => n[1]), pick = n => (n.on ? n.alt * (1 - Math.min(1, n.e * 9) * 0.35) : -0.6 + 0.1 * Math.sin(U.uTime.value * 2));
-    const st1 = this.star, C1 = A[st1], iv = this.duel && A[this.invite] ? this.invite : null, dk = ['ivoire', 'vesper', 'magne'].find(k => k !== st1 && k !== iv), G1 = A[iv || ['magne', 'vesper', 'ivoire'].find(k => k !== st1 && k !== dk)], D1 = A[dk], lg = this.loge, co = this.cote && !lg, V1 = solo ? l : r, sw = idx % 4, jp = dt0 => { const q = (beat - (Math.round(beat / 16) * 16)) ; return E > 0.95 && q > -0.45 && q < 0.45 ? 0.26 * (1 - (q / 0.45) ** 2) * dt0 : 0; };
+    const st1 = this.star, C1 = A[st1], iv = this.duel && A[this.invite] ? this.invite : null, dk = ['ivoire', 'vesper', 'magne'].find(k => k !== st1 && k !== iv), G1 = A[iv || ['magne', 'vesper', 'ivoire'].find(k => k !== st1 && k !== dk)], D1 = A[dk], lg = this.loge, co = this.cote && !lg, V1 = solo ? l : r, sw = idx % 4;
     const eq = this.esqT ? (U.uTime.value - this.esqT) / 0.42 : 9, esq = Math.abs(eq) < 1 ? (this.esq || 0) * Math.cos(eq * Math.PI / 2) ** 2 : 0; this.trio = [C1, G1, D1]; for (const q of Object.values(A)) q.montrer(q === A.tonnerre || this.trio.includes(q)); if (lg) lg.rot = lg.rot || 0;
-    this.guitar(C1, t, beat, dt, E, { calme: !live, esq, loge: lg, x: lg ? 0 : iv ? -1.18 * Math.min(w, 1.25) : co ? (solo ? -1.22 : [-1.36, -1.24, -1.46, -1.30][sw]) * w : solo ? 0 : [0, -0.25, 0.25, 0][sw] * w, z: lg ? 2.3 : iv ? 1.5 : solo ? (co ? 2.35 : 1.75) : co ? 1.95 : 1.15, y: 0, yaw: iv ? 0.42 : co ? 0.20 + (solo ? Math.sin(bar * 0.8) * 0.22 : 0) : solo ? Math.sin(bar * 0.8) * 0.25 : 0.05, ph: 0, half: sl ? 1 : st, bang: lg ? 0.14 : solo ? 0.28 : 0.95, fire: V1.a, low: lg ? 0.3 : solo ? 0.55 : 0.8, arch: solo ? 0.35 + 0.35 * V1.sus : 0, look: solo ? 0.25 : 0, fret: solo ? clamp(0.25 + V1.p / 28) : clamp(V1.p / 13), sus: V1.sus, on: V1.on, note: Math.round(V1.p), chord: !solo, strum: pick(V1), jump: jp(solo ? 0 : 1) });
-    this.guitar(G1, t, beat, dt, E, { calme: !live, x: iv ? 1.18 * Math.min(w, 1.25) : co ? (sw === 2 ? 0.18 : -0.12) * w : (-1.32 - (sw === 2 ? 0.2 : 0)) * w, z: iv ? 1.5 : co ? 0.25 : sw === 1 ? 0.95 : 0.5, y: 0, yaw: iv ? -0.42 : co ? 0.05 : 0.28, ph: 0.0, half: sl ? 0.5 : st, bang: 0.8, fire: r.a, low: 0.9, arch: 0, look: 0, fret: clamp(r.p / 13), sus: 0, on: r.on, note: Math.round(r.p), chord: 1, strum: pick(r), jump: 0 });
-    this.guitar(D1, t, beat, dt, E, { calme: !live, x: iv ? 0.1 : (1.32 + (sw === 3 ? 0.2 : 0)) * w, z: iv ? -0.55 : sw === 3 ? 1.0 : 0.45, y: 0, yaw: -0.22, ph: sl ? 0 : 0.5 * st, half: sl ? 1 : st, bang: 1, fire: b.a, low: 0.6, arch: 0.05, look: -0.05, fret: clamp(0.1 + b.p / 20), sus: 0, on: b.on, note: Math.round(b.p), strum: b.alt * 0.5, jump: jp(1) });
+    const cue = { t, beat, s, duree: this.S.dur || Infinity, depart: this.S.t0 ?? this.S.sections[0].t, face: co, duel: !!iv, loge: !!lg, large: w > 1, rapide: st === .5, fureur: U.uFury.value, coup: accent(this.S, beat, t) };
+    this.guitar(C1, t, beat, dt, E, placer(C1, 0, { calme: !live, esq, loge: lg, x: lg ? 0 : iv ? -1.18 * Math.min(w, 1.25) : co ? (solo ? -1.22 : [-1.36, -1.24, -1.46, -1.30][sw]) * w : solo ? 0 : [0, -0.25, 0.25, 0][sw] * w, z: lg ? 2.3 : iv ? 1.5 : solo ? (co ? 2.35 : 1.75) : co ? 1.95 : 1.15, y: 0, yaw: iv ? 0.42 : co ? 0.20 + (solo ? Math.sin(bar * 0.8) * 0.22 : 0) : solo ? Math.sin(bar * 0.8) * 0.25 : 0.05, ph: 0, half: sl ? 1 : st, bang: lg ? 0.14 : solo ? 0.28 : 0.95, fire: V1.a, low: lg ? 0.3 : solo ? 0.55 : 0.8, arch: solo ? 0.35 + 0.35 * V1.sus : 0, look: solo ? 0.25 : 0, fret: solo ? clamp(0.25 + V1.p / 28) : clamp(V1.p / 13), sus: V1.sus, on: V1.on, note: Math.round(V1.p), chord: !solo, strum: pick(V1) }, cue, dt));
+    this.guitar(G1, t, beat, dt, E, placer(G1, 1, { calme: !live, x: iv ? 1.18 * Math.min(w, 1.25) : co ? (sw === 2 ? 0.18 : -0.12) * w : (-1.32 - (sw === 2 ? 0.2 : 0)) * w, z: iv ? 1.5 : co ? 0.25 : sw === 1 ? 0.95 : 0.5, y: 0, yaw: iv ? -0.42 : co ? 0.05 : 0.28, ph: 0.0, half: sl ? 0.5 : st, bang: 0.8, fire: r.a, low: 0.9, arch: 0, look: 0, fret: clamp(r.p / 13), sus: 0, on: r.on, note: Math.round(r.p), chord: 1, strum: pick(r) }, cue, dt));
+    this.guitar(D1, t, beat, dt, E, placer(D1, 2, { calme: !live, x: iv ? 0.1 : (1.32 + (sw === 3 ? 0.2 : 0)) * w, z: iv ? -0.55 : sw === 3 ? 1.0 : 0.45, y: 0, yaw: -0.22, ph: sl ? 0 : 0.5 * st, half: sl ? 1 : st, bang: 1, fire: b.a, low: 0.6, arch: 0.05, look: -0.05, fret: clamp(0.1 + b.p / 20), sus: 0, on: b.on, note: Math.round(b.p), strum: b.alt * 0.5 }, cue, dt));
     // batteur
-    const P = A.tonnerre, g = P.g, k = g.scale.x, by0 = this.riser; g.position.set(0, by0, this.dz); this.kit.position.set(0, by0, this.dz); this.kit.scale.setScalar(k); P.pos.set(0, 0, 0); P.off = P.off || V(); P.yaw = 0; const hb = beat * (sl ? 1 : st), dn = Math.pow(0.5 + 0.5 * Math.cos(hb * Math.PI * 2), 1.5) * E;
-    P.pelvis.position.set(0, 0.62, -0.14); P.pelvis.rotation.set(0.05, 0, 0); P.chest.position.set(0, 0.74, -0.14); P.chest.rotation.set(0.12 + dn * 0.16, Math.sin(beat * Math.PI * 0.5) * 0.12 * E, Math.sin(beat * Math.PI) * 0.04, 'YXZ'); P.head.position.set(0, 0.455, 0).applyQuaternion(P.chest.quaternion).add(P.chest.position); P.head.rotation.set(-0.05 + dn * 0.75 - 0.15, Math.sin(beat * Math.PI * 0.5) * 0.35 * E, Math.sin(beat * Math.PI * 0.5 + 1) * 0.12, 'YXZ');
-    const ki = lastIdx(this.k, t), kd = ki >= 0 ? Math.exp(-(t - this.k[ki]) * 16) : 0; for (let i = 0; i < 2; i++) { const s2 = i ? 1 : -1, mine = (ki + i) % 2 === 0 ? kd : 0, hip = V(s2 * 0.1, 0.58, -0.08), an = V(s2 * 0.3, 0.12 + (1 - mine) * 0.05, 0.42); ik(hip, an, LEN.thigh, LEN.shin, V(s2 * 0.5, 0.6, 0.6), P.elb); const po = V(s2 * 0.3, 0.3, 1).normalize(); place(P.thigh[i], hip, P.elb, po); place(P.shin[i], P.elb, an, po); P.foot[i].position.copy(an); P.foot[i].rotation.set(-0.25 * (1 - mine), s2 * 0.2, 0); }
-    for (let i = 0; i < 4; i++) { const H = this.H[i], bras = (i + 2) % 4, sd = i % 2 ? 1 : -1, haut = i > 1, j = lastIdx(H, t, x => x[0]), a = H[j], n = H[j + 1], rest = ['s', 'f', 'h', 'r'][i], pa = this.at[a ? a[1] : rest], pn = this.at[n ? n[1] : rest], ta = a ? a[0] : t - 1, tn = n ? n[0] : t + 1, gap = tn - ta, since = t - ta, till = tn - t, tip = TP;
-      // la baguette part tôt, frappe pile sur la note, puis rebondit ; au repos, les mains hautes la font tourner en l'air
-      const u = gap > 1.0 ? smooth(tn - 0.5, tn, t) : clamp(since / gap); const e = u * u * (3 - 2 * u); tip.lerpVectors(pa, pn, e); const lift = Math.min(0.34, 0.07 + gap * 0.75) * (0.7 + 0.5 * E); const pu = clamp(Math.min(since / Math.min(0.14, gap * 0.5), 1) * clamp(till / Math.min(0.10, gap * 0.45))); const lib = haut ? smooth(0.35, 0.9, since) * smooth(0.30, 0.75, till) : 0, hgt = lift * Math.sin(pu * Math.PI * 0.5) * (1 - lib) + lib * (0.46 + 0.10 * Math.sin(beat * Math.PI)); tip.y += hgt; tip.x += lib * sd * 0.10; tip.z -= lib * 0.10;
-      const hand = HD.set(lerp(tip.x, sd * (haut ? 0.50 : 0.26), 0.42), tip.y * 0.72 + 0.16 + hgt * 0.30, tip.z - 0.34); if (tip.y < 0.8) hand.y = Math.max(hand.y, 0.78 + hgt * 0.4); if (haut) hand.y += 0.05; P.tg.copy(hand); P.armTo(bras, P.tg, t3.set(sd * 0.35, 1, 0.1), PO.set(sd * (haut ? 1 : 0.9), haut ? -0.10 : -0.75, haut ? -0.45 : -0.35).normalize()); P.hand[bras].rotateX(0.25 - pu * 0.30); const S2 = this.stick[i]; S2.position.set(0, -0.068, -0.030).applyQuaternion(P.hand[bras].quaternion).add(P.tg); by.subVectors(tip, S2.position).normalize(); if (lib > 0.01) by.applyAxisAngle(t2.set(0, 0, 1), lib * sd * Math.sin(beat * Math.PI * 2) * 1.1).normalize(); S2.quaternion.setFromUnitVectors(Y, by);
-      if (a && since < 0.05 && this['h' + i] !== j) { this['h' + i] = j; const c = this.cym[a[1] === 'o' ? 'h' : a[1]]; if (c) c.userData.a = 1; this.onHit?.(a[1], this.at[a[1]]); } }
-    this.ga = Math.max((this.ga || 0) * Math.exp(-dt * 0.9), this.cym.c.userData.a * 0.8, this.cym.c2.userData.a * 0.8, this.cym.x.userData.a); this.gong.rotation.set(Math.sin(U.uTime.value * 5.2) * 0.13 * this.ga, 0, Math.sin(U.uTime.value * 3.1) * 0.03 * this.ga); if (this.km) { this.km.uniforms.uGlow.value = 0.15 + kd * 1.9 + U.uFury.value * 0.8; this.om.uniforms.uGlow.value = 0.5 + U.uSnare.value * 1.8 + U.uFury.value; this.gm.uniforms.uGlow.value = 0.1 + this.ga * 1.6 + U.uFury.value * 0.8; }
-    for (const c of Object.values(this.cym)) { const u = c.userData; u.a *= Math.exp(-dt * 2.6); const T = U.uTime.value; c.rotation.x = u.rx + Math.sin(T * 17) * 0.28 * u.a * u.k; c.rotation.z = u.rz + Math.cos(T * 14) * 0.18 * u.a * u.k; }
+    const P = A.tonnerre, g = P.g, k = g.scale.x, by0 = this.riser;
+    g.position.set(0, by0, this.dz); this.kit.position.set(0, by0, this.dz);
+    this.kit.scale.setScalar(k); P.pos.set(0,0,0); P.off ||= V(); P.yaw = 0;
+    const seq = this.percu;
+    const body = Tonnerre.posture(seq,this.at,t,beat,E,live && !this.loge);
+    Tonnerre.torso(P,body,t,beat,E,solo ? A[this.star].pos.x : 0);
+    this.ga = Tonnerre.react(seq,this.cym,this.gong,t);
+    const ki=lastIdx(this.k,t), kd=ki>=0 ? Math.exp(-(t-this.k[ki])*16) : 0;
+    for(let i=0;i<2;i++) {
+      const sd=i?1:-1, pulse=i?body.pedalR:body.pedalL;
+      const hip=seq.hip.set(sd*.085*P.L.w,-.06,0).applyQuaternion(P.pelvis.quaternion).add(P.pelvis.position);
+      const an=seq.ankle.set(sd*.3,.144-.026*pulse,.401+.009*pulse);
+      ik(hip,an,LEN.thigh,LEN.shin,seq.elbow.set(sd*.50,.60,.60),P.elb);
+      const po=seq.palm.set(sd*.3,.3,1).normalize();
+      place(P.thigh[i],hip,P.elb,po); place(P.shin[i],P.elb,an,po);
+      P.foot[i].position.copy(an); P.foot[i].rotation.set(-.19+.26*pulse,sd*.2,0);
+    }
+    for(let i=0;i<4;i++) {
+      const tip=Tonnerre.trajectory(seq,i,t,beat,E,this.cym,this.at);
+      Tonnerre.grip(seq,P,i,this.stick[i],tip);
+      const hit=seq.H[i][body.index];
+      const continuous=seq.prior!==null && t>=seq.prior && t-seq.prior<.15;
+      if(hit && (continuous ? hit[0]>seq.prior : t-hit[0]<.05)) this.onHit?.(hit[1],this.at[hit[1]]);
+    }
+    seq.prior=t;
+    if (this.km) { this.km.uniforms.uGlow.value = 0.15 + kd * 1.9 + U.uFury.value * 0.8; this.om.uniforms.uGlow.value = 0.5 + U.uSnare.value * 1.8 + U.uFury.value; this.gm.uniforms.uGlow.value = 0.1 + this.ga * 1.6 + U.uFury.value * 0.8; }
+
     this.scene.updateMatrixWorld(); for (const q of Object.values(A)) { if (!q.vu) continue; q.pain?.update(beat, dt, E, live && U.uFury.value > 0.5); q.par?.update(beat, dt, E, q.vel, q.pain); q.pose(); q.hair?.update(dt, cam, 1.2 + E * 2); }
   }
 }

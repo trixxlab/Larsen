@@ -1,5 +1,14 @@
 // Textes anglais. Clé : le texte français du code. Une clé absente reste en français et se lit dans manque (i18n.js).
 export default {
+  'Aucun signal musical exploitable': 'No usable musical signal',
+  'Vérification des attaques…': 'Checking note candidates…',
+  'Analyse des attaques rapides…': 'Checking fast attacks…',
+  'Record': 'Best',
+  'Médiators': 'Picks',
+  'Effacer la recherche': 'Clear search',
+  'Reprendre le riff': 'Practise riff',
+  'Score cumulé': 'Total score',
+  'Tournées': 'Tours',
   'Écouter': 'Listen',
   ', modifiée': ', edited',
   ' Tes changements sont enregistrés.': ' Your changes are saved.',

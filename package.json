@@ -1,7 +1,7 @@
 {
   "name": "larsen",
   "private": true,
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Larsen, an open-source metal rhythm game for PC and phones",
   "license": "MIT",
   "type": "module",
@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
     "windows": "npm run build && node app/assembler.mjs",
     "audio": "node studio/all.js",
     "site": "vite build && vite build --config site/vite.config.js && node site/assembler.mjs"

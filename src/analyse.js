@@ -1,5 +1,9 @@
+import {refine, generation, protectedSet, lockProfile} from './precision.js';
+import { channels, finale } from './relecture.js';
 // Écoute d'un fichier du joueur. listen() repère la guitare, le tempo, la batterie et les parties du morceau ;
 // arrange() en tire la partition de chaque difficulté. Tout se passe sur l'appareil.
+import { infer, blend, edition } from './adaptateur.js';
+import { tr } from './i18n.js';
 import { gain, rest, FPS, HOP, PB } from './ears.js'; import { Chunk, split, ZONES } from './chunk.js'; import { align, shift } from './charts.js'; import { stretch } from './stretch.js'; import { melody } from './melody.js'; import { revoir } from './reprises.js'; import { thin, rolls } from './jouable.js'; import { lows, find, title } from './moments.js';
 // VERSION : l'augmenter fait réécouter toute la bibliothèque des joueurs. Les poids de la 3.0 ne l'ont pas changée : les partitions déjà écrites restent.
 export const VERSION = 8; const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -7,26 +11,70 @@ export const VERSION = 8; const clamp = (x, a = 0, b = 1) => Math.max(a, Math.mi
 // ─── 1. mesures brutes, réparties sur les cœurs disponibles ───
 let make = null; export const workers = f => { make = f; }; export const carte = { on: false }; // carte graphique pour le réseau d'écoute
 class Remote {
-  constructor(w) { this.w = w; } ask(m, tr, onP, wait = 20000) { return new Promise((ok, ko) => { const w = this.w; let t = setTimeout(() => ko(new Error('ouvrier muet')), wait); w.onmessage = ({ data: d }) => { clearTimeout(t); if (d.k === 'p') { t = setTimeout(() => ko(new Error('ouvrier muet')), 60000); return onP?.(d.p, d.s); } if (d.k === 'ok') ok(d.r); else ko(new Error(d.e)); }; w.onerror = e => { clearTimeout(t); ko(new Error(e.message || 'ouvrier refusé')); }; w.postMessage(m, tr); }); }
+  constructor(w) { this.w = w; }
+  ask(m, tr, onP, wait = 20000) {
+    return new Promise((ok, ko) => {
+      const w = this.w;
+      const finish = (end, value) => {
+        clearTimeout(this.timeout); w.onmessage = w.onerror = w.onmessageerror = this.abort = null;
+        end(value);
+      };
+      this.abort = () => finish(ko, new Error('ouvrier arrêté'));
+      const reset = ms => {
+        clearTimeout(this.timeout); this.timeout = setTimeout(() => finish(ko, new Error('ouvrier muet')), ms);
+      };
+      reset(wait);
+      w.onmessage = ({ data: d }) => {
+        if (d.k === 'p') { reset(60000); return onP?.(d.p, d.s); }
+        if (d.k === 'ok') finish(ok, d.r); else finish(ko, new Error(d.e));
+      };
+      w.onerror = w.onmessageerror = e => finish(ko, new Error(e.message || 'ouvrier refusé'));
+      try { w.postMessage(m, tr); } catch (e) { finish(ko, e); }
+    });
+  }
+  close() { this.abort?.(); this.w.terminate(); }
 }
 // étirement du son, à côté du jeu quand c'est possible
-export async function slower(ch, rate, sr) { if (make) { let w; try { const c = ch.map(x => x.slice()); w = new Remote(make()); return await w.ask({ k: 'st', ch: c, rate, sr }, c.map(x => x.buffer), null, 90000); } catch (e) { console.warn('étirement sur place :', e.message); } finally { w?.w.terminate(); } } return stretch(ch, rate, sr); }
+export async function slower(ch, rate, sr) { if (make) { let w; try { const c = ch.map(x => x.slice()); w = new Remote(make()); return await w.ask({ k: 'st', ch: c, rate, sr }, c.map(x => x.buffer), null, 90000); } catch (e) { console.warn('étirement sur place :', e.message); } finally { w?.close(); } } return stretch(ch, rate, sr); }
 const STEP = ['Écoute du morceau…', 'Repérage de la guitare…', 'Écoute des hauteurs…'];
-export async function features(L, R, onP = () => {}, cores = 1, light = false) {
-  const g = gain(L, R), all = Math.floor(L.length / HOP), E = { F: all, on: new Float32Array(all), hold: new Float32Array(all), chord: new Float32Array(all), flux: ZONES.map(() => new Float32Array(all)), nrg: new Float32Array(all) };
-  const put = (c, r) => { for (const k of ['on', 'hold', 'chord', 'nrg']) E[k].set(r[k], c.from); r.flux.forEach((f, i) => E.flux[i].set(f, c.from)); };
+export async function features(L, R, onP = () => {}, cores = 1, light = false, compare = false) {
+  const g = gain(L, R), all = Math.floor(L.length / HOP), E = { F: all, on: new Float32Array(all), hold: new Float32Array(all), chord: new Float32Array(all), flux: ZONES.map(() => new Float32Array(all)), nrg: new Float32Array(all), extra:light ? [] : Array.from({length:6},()=>new Float32Array(all)) };
+  const put = (c, r) => { for (const k of ['on', 'hold', 'chord', 'nrg']) E[k].set(r[k], c.from); r.flux.forEach((f, i) => E.flux[i].set(f, c.from)); r.extra?.forEach((f,i)=>E.extra[i].set(f,c.from)); };
   // une image sur deux ouvriers : la même analyse qu'en une fois, au bit près
   const gang = []; let parts = null; if (make && cores > 1 && all > 6000) try {
     parts = split(L, R, cores); const pr = parts.map(() => [0, 0]), say = () => { let p = 0, s = 2; for (const x of pr) { p += x[0] / pr.length; s = Math.min(s, x[1]); } onP(p * 0.94, STEP[s]); };
     const got = await Promise.all(parts.map((c, i) => { const w = new Remote(make()); gang.push(w); const l = L.slice(c.s0, c.s1), r = R.slice(c.s0, c.s1); return w.ask({ k: 'go', L: l, R: r, g, off: c.off, from: c.from, to: c.to, all, light, gpu: carte.on }, [l.buffer, r.buffer], (p, s) => { pr[i] = [p, s]; say(); }); })); got.forEach((r, i) => put(parts[i], r));
-  } catch (e) { console.warn('écoute sur un seul cœur :', e.message); for (const w of gang) w.w.terminate(); gang.length = 0; }
+  } catch (e) { console.warn('écoute sur un seul cœur :', e.message); for (const w of gang) w.close(); gang.length = 0; }
   if (!gang.length) { parts = split(L, R, 1); const c = new Chunk({ L, R, g, off: 0, from: 0, to: all, all, light, gpu: carte.on }); put(parts[0] = { from: 0, to: all }, await c.listen((p, s) => onP(p * 0.94, STEP[s]))); gang.push(c); }
-  onP(0.95, 'Écriture de la partition…'); await rest(); if (light) { for (const w of gang) w.w?.terminate(); return E; }
-  secours(E);
-  // empreinte spectrale de chaque attaque possible, pour reconnaître les notes répétées et le sens de la mélodie
-  const pk = peaks(E.on, 0.12, 4), win = pk.map(([t], i) => { const a = clamp(Math.round(t * FPS + 2), 0, all - 3); return [a, Math.min(all, Math.max(a + 3, Math.min(a + 11, Math.round((pk[i + 1]?.[0] ?? 1e9) * FPS))))]; }), pr = new Array(pk.length);
-  await Promise.all(gang.map(async (w, i) => { const c = parts[i], ix = []; win.forEach(([a], k) => { if (a >= c.from && a < c.to) ix.push(k); }); const l = ix.map(k => win[k]), r = w.w ? await w.ask({ k: 'pr', l }) : w.prints(l); ix.forEach((k, q) => { pr[k] = r.slice(q * 2 * PB, (q + 1) * 2 * PB); }); w.w?.terminate(); }));
-  return { ...E, pk, pr };
+  try {
+    if (light) return E;
+    onP(.95, 'Analyse des attaques rapides…'); await rest();
+    const alternate=compare?{...E,extra:undefined}:null;
+    const adapt=await infer(E);
+    if(compare)E.proof={base:E.on,adapt,stereo:E.extra};
+    Object.assign(E,blend(E,adapt));
+    delete E.extra; E.adapted=true;
+    onP(.98, 'Écriture de la partition…'); await rest();
+    const empreintes=async part=>{
+      part.fallback=secours(part);
+      const pk=peaks(part.on,.12,4),pr=new Array(pk.length);
+      const win=pk.map(([t],i)=>{
+        const a=clamp(Math.round(t*FPS+2),0,all-3);
+        const z=Math.round((pk[i+1]?.[0]??1e9)*FPS);
+        return [a,Math.min(all,Math.max(a+3,Math.min(a+11,z)))];
+      });
+      await Promise.all(gang.map(async(w,i)=>{
+        const c=parts[i],ix=[];
+        win.forEach(([a],k)=>{if(a>=c.from&&a<c.to)ix.push(k)});
+        const l=ix.map(k=>win[k]),r=w.w?await w.ask({k:'pr',l}):w.prints(l);
+        ix.forEach((k,q)=>{pr[k]=r.subarray(q*2*PB,(q+1)*2*PB)});
+      }));
+      return {...part,pk,pr};
+    };
+    const result=await empreintes(E);
+    if(alternate)result.alternate=await empreintes(alternate);
+    return result;
+  } finally { for (const w of gang) w.close?.(); }
 }
 // Morceau sans vraie guitare (piano, électro, voix seule) : le réseau entend trop peu de notes. On suit alors aussi les attaques du son.
 export const MAIGRE = 1.1; // notes sûres par seconde de musique, sous lesquelles le secours s'active
@@ -37,7 +85,7 @@ export function secours(E) {
   return true;
 }
 // sommets d'une courbe, position affinée entre deux images
-function peaks(o, th, gap) { const r = []; for (let f = 1; f < o.length - 1; f++) if (o[f] >= th && o[f] > o[f - 1] && o[f] >= o[f + 1]) { const a = o[f - 1], b = o[f], c = o[f + 1], x = f + 0.5 * (a - c) / (a - 2 * b + c - 1e-9); if (r.length && x - r.at(-1)[2] < gap) { if (b > r.at(-1)[1]) r[r.length - 1] = [x / FPS, b, x]; } else r.push([x / FPS, b, x]); } return r.map(([t, v]) => [t, v]); }
+export function peaks(o, th, gap) { const r = []; for (let f = 1; f < o.length - 1; f++) if (o[f] >= th && o[f] > o[f - 1] && o[f] >= o[f + 1]) { const a = o[f - 1], b = o[f], c = o[f + 1], x = f + 0.5 * (a - c) / (a - 2 * b + c - 1e-9); if (r.length && x - r.at(-1)[2] < gap) { if (b > r.at(-1)[1]) r[r.length - 1] = [x / FPS, b, x]; } else r.push([x / FPS, b, x]); } return r.map(([t, v]) => [t, v]); }
 const hits = (o, sens, gap) => { const F = o.length, R = Math.round(FPS * 0.4), pre = new Float64Array(F + 1), r = []; let l = -99; for (let f = 0; f < F; f++) pre[f + 1] = pre[f] + o[f]; for (let f = 2; f < F - 2; f++) { const a = Math.max(0, f - R), z = Math.min(F, f + R), m = (pre[z] - pre[a]) / (z - a); if (o[f] > m * sens + 0.02 && o[f] >= o[f - 1] && o[f] > o[f + 1] && f - l > gap * FPS) { r.push(+((f - 0.5) / FPS).toFixed(3)); l = f; } } return r; };
 
 // ─── 2. tempo et temps, même quand ça bouge ───
@@ -92,7 +140,13 @@ export function compose(E, dur, U = TUNE) {
   const T = pk.map(p => p[0]), has = (t, tol) => { const j = lower(T, t); let v = 0; for (const q of [j - 1, j]) if (T[q] != null && Math.abs(T[q] - t) < tol) v = Math.max(v, pk[q][1]); return v; };
   const G = pk.map((_, i) => grid(i)), ev = [], more = []; pk.forEach(([t, v], i) => { const [x, gt, e] = G[i], b = clamp(Math.floor(x), 0, nb - 2), s = (bt[b + 1] - bt[b]) / div[b]; let r = 0; for (const k of [1, 2]) r = Math.max(r, Math.min(has(t - s * k, 0.014), has(t + s * k, 0.014)), Math.min(has(t - s * k, 0.014), has(t - 2 * s * k, 0.016)), Math.min(has(t + s * k, 0.014), has(t + 2 * s * k, 0.016))); const w = v + (e < 0.02 ? U.grid : e < 0.03 ? 0 : -U.grid) + (r > 0.4 ? U.run : 0); if (w >= U.th - 0.2) (w >= U.th ? ev : more).push({ t: e < 0.03 ? t + (gt - t) * U.pull : t, q: x, v, i, w }); });
   for (let i = 1; i < ev.length;) if (ev[i].t - ev[i - 1].t < 0.055) ev.splice(ev[i].w > ev[i - 1].w ? i - 1 : i, 1); else i++;
-  const lim = edges(E, ev, dur); for (const l of [ev, more]) { const k = l.filter(n => n.t >= lim.a && n.t <= lim.z); l.length = 0; l.push(...k); }
+  const edges0=edges(E,ev,dur),lim=E.adapted?finale(E,ev,edges0,dur):edges0; for (const l of [ev, more]) { const k = l.filter(n => n.t >= lim.a && n.t <= lim.z); l.length = 0; l.push(...k); }
+  // Le contrôle final reçoit exactement les attaques de Scène et ses candidats
+  // discrets. Le recalcul des tenues, frettes et sections suit cette étape.
+  if(U.refine && E.adapted && !E.fallback && E.proof && ev.length>=12 && nb>=2){
+    const checked=U.refine(E,ev,more,bt);
+    if(checked && checked.length>=12){ev.length=0;for(const item of checked)ev.push(item);}
+  }
   // tenues et accords
   const mean = (o, a, z) => { let s = 0, n = 0; for (let f = Math.max(0, Math.round(a * FPS)); f < Math.min(E.F, z * FPS); f++) { s += o[f]; n++; } return n ? s / n : 0; };
   ev.forEach((n, i) => { const nx = ev[i + 1]?.t ?? Math.min(dur, n.t + 2), g = nx - n.t; n.c = mean(E.chord, n.t - 0.01, n.t + 0.03); n.d = 0; if (g > 0.33) { let z = n.t + 0.12; while (z < nx && mean(E.hold, z, z + 0.08) > U.hold) z += 0.04; z = Math.min(z, nx); if (z - n.t > 0.28) n.d = Math.min(z - n.t, nx - n.t - Math.min(0.11, g * 0.25)); } });
@@ -145,9 +199,17 @@ const tune = ev => ev.map(([t, d, , f, , v]) => [t, d || 0.12, 4 + f * 4.5, v / 
 // ─── 5. partition de la communauté, posée sur l'enregistrement du joueur ───
 // C : sortie de charts.js ; E : features(…, light) ; dur : durée de l'audio
 export function adopt(C, E, dur, L = null, R = null) {
-  const best = C.charts[3] || C.charts[2] || C.charts[1] || C.charts[0], ts = [...new Set(best.map(n => n[0]))], all = new Float32Array(E.F); for (let f = 0; f < E.F; f++) all[f] = E.flux[1][f] + E.flux[2][f] + 0.3 * (E.flux[0][f] + E.flux[3][f]);
-  const al = align(ts, all, FPS), sync = al.gain > 1.06 && Math.abs(al.off) > 0.04 ? al.off : 0; if (sync) shift(C, sync); for (let i = 0; i < 4; i++) if (C.charts[i]) C.charts[i] = C.charts[i].filter(n => n[0] > 0.05 && n[0] < dur - 0.2);
-  const bt = C.beats.filter(t => t > -0.5 && t < dur + 2), ev = []; for (const [t, l, d] of best) { if (t < 0.05 || t > dur - 0.2) continue; const p = ev.at(-1); if (p && t - p[0] < 0.004) { p[2] = 90; p[1] = Math.max(p[1], d); continue; } const q = beatAt(bt, t); ev.push([t, d, 0, l, r3(q), 90, Math.floor((q + 0.02) / 4)]); }
+  const bestDifficulty = () => [...C.charts].reverse().find(c => c?.length) || [];
+  const guide = bestDifficulty(), ts = [...new Set(guide.map(n => n[0]))], all = new Float32Array(E.F); for (let f = 0; f < E.F; f++) all[f] = E.flux[1][f] + E.flux[2][f] + 0.3 * (E.flux[0][f] + E.flux[3][f]);
+  const al = align(ts, all, FPS), sync = al.gain > 1.06 && Math.abs(al.off) > 0.04 ? al.off : 0; if (sync) shift(C, sync); for (let i = 0; i < 4; i++) if (C.charts[i]) {
+    const playable = C.charts[i].filter(n => n[0] > 0.05 && n[0] < dur - 0.2);
+    // Une difficulté vide ferait croire au sélecteur qu'il dispose d'une partition exacte.
+    C.charts[i] = playable.length ? playable : null;
+  }
+  const best = bestDifficulty();
+  const bt = C.beats.filter(t => t > -0.5 && t < dur + 2), ev = [];
+  if (bt.length < 2) throw new Error(tr('la partition ne correspond pas à cette musique'));
+  for (const [t, l, d] of best) { if (t < 0.05 || t > dur - 0.2) continue; const p = ev.at(-1); if (p && t - p[0] < 0.004) { p[2] = 90; p[1] = Math.max(p[1], d); continue; } const q = beatAt(bt, t); ev.push([t, d, 0, l, r3(q), 90, Math.floor((q + 0.02) / 4)]); }
   const mean = (o, a, z) => { let s = 0, n = 0; for (let f = Math.max(0, Math.round(a * FPS)); f < Math.min(E.F, z * FPS); f++) { s += o[f]; n++; } return n ? s / n : 0; }, cut = C.sec.filter(([t]) => t < dur - 1).sort((a, b) => a[0] - b[0]); if (cut.length < 2) { cut.length = 0; for (let i = 0; i < bt.length; i += 32) cut.push([bt[i], '']); }
   const et = ev.map(n => n[0]), S = cut.map(([t, n], i) => { const z = cut[i + 1]?.[0] ?? dur; return { t: i ? r3(t) : 0, n: n.slice(0, 40), e: mean(E.nrg, t, z), r: (lower(et, z) - lower(et, t)) / Math.max(1, z - t) }; }), hi = Math.max(...S.map(s => s.e), 1e-6), md = med(S.map(s => s.r)), sections = S.map(({ t, n, e, r }) => ({ t, n, i: +(0.35 + 0.65 * clamp((e / hi - 0.55) / 0.42)).toFixed(2), play: /solo|lead/i.test(n) || r > md * 1.4 ? 'lead' : 'riff' }));
   const own = C.drums.k?.length > 20, drums = own ? { k: C.drums.k, s: C.drums.s || [], h: C.drums.h || [] } : { k: hits(E.flux[0], 1.7, 0.09), s: hits(E.flux[2], 1.9, 0.16), h: hits(E.flux[4], 1.7, 0.09) }; drums.c = [...(own ? C.drums.c || [] : []), ...sections.slice(1).map(s => s.t)].sort((a, b) => a - b);
@@ -170,7 +232,47 @@ export function strong(L, R, s, dur) {
   if (!told) return { moments, sections: s.sections.map((x, i) => ({ ...x, n: T[i] || '' })) };
   const own = s.sections.map((x, i) => { const k = K.find(([r]) => r.test(x.n)); return k && { t: x.t, z: s.sections[i + 1]?.t ?? dur, k: k[1], f: { solo: 0.4, refrain: 0.55, cassure: 0.9, final: 0.75 }[k[1]] }; }).filter(Boolean); return { moments: own.length > 1 ? [...own, ...moments.filter(m => m.k === 'reprise' && own.every(o => Math.abs(o.t - m.t) > 3 && !(m.t > o.t && m.t < o.z)))].sort((a, b) => a.t - b.t) : moments };
 }
-export async function listen(L, R, onP = () => {}, cores = 1) {
-  const E = await features(L, R, onP, cores), s = compose(E, L.length / 22050); const env = shape(E); onP(1, 'Partition prête');
-  const mel = tune(s.ev); return { ...s, ...strong(L, R, s, L.length / 22050), env, riff: mel, lead: mel };
+export async function listen(left, right, onP = () => {}, cores = 1) {
+  const {L,R,mode}=channels(left,right),dur=L.length/22050;
+  if(mode==='silent'||dur<1)throw new Error(tr('Aucun signal musical exploitable'));
+  const E=await features(L,R,onP,cores,false,true),env=shape(E);
+  E.bt=pulse(E);
+  let locked=null;
+  const inspect=(e,ev,more,bt)=>{
+    const selected=refine(e,ev,more,bt);
+    if(selected){
+      const ids=protectedSet(ev,selected);
+      if(ids.size>selected.length)locked=ids;
+    }
+    return selected;
+  };
+  const from=(e,model,guard=false)=>{
+    const precise=model==='precision';
+    const s=compose(e,dur,precise?{...TUNE,refine:guard?lockProfile(locked):inspect}:TUNE),mel=tune(s.ev);
+    const analyse={edition:precise?generation:model==='scene'?edition:0,model,mode,fallback:e.fallback,format:2};
+    if(precise)analyse.guard=guard;
+    return {...s,analyse,...strong(L,R,s,dur),env,riff:mel,lead:mel};
+  };
+  const scene=from(E,'scene');
+  onP(.988,'Vérification des attaques…');await rest();
+  let precise;
+  if(scene.ev.length>=12&&!E.fallback)precise=from(E,'precision');
+  if(locked){
+    await rest();
+    const clean=precise;
+    precise=from(E,'precision',true);
+    precise.protection=clean;
+  }
+  delete E.proof;
+  await rest();
+  const live=from(E.alternate,'live');
+  onP(1,'Partition prête');
+  if(scene.ev.length<12)return live;
+  if(!precise || precise.ev.length<12){
+    if(live.ev.length>=12)scene.autre=live;
+    return scene;
+  }
+  precise.autre=scene;
+  if(live.ev.length>=12)precise.tiers=live;
+  return precise;
 }

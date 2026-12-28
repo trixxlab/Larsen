@@ -36,5 +36,5 @@ export class Feux {
     const T = U.uTime.value; if (this.plan.length) this.plan = this.plan.filter(p => p.t > T || (this.eclat(p), false)); this.jets = this.jets.filter(j => { const u = (T - j.t) / j.d; if (u >= 1) return false; const n = dt * 420 * this.k * j.f + R(); for (let i = 1; i < n; i++) { const a = R() * W2, s = R() * R() * 1.1, v = (4.2 + R() * 3.4) * (1 - u * 0.35), k = 0.6 + R() * 0.6; this.s.emit(j.x, 0.06, j.z, Math.cos(a) * s, v, Math.sin(a) * s, 1.15 * k, 0.72 * k, 0.32 * k, 0.55 + R() * 0.6, 5.5, 0.022 + R() * 0.022); } return true; });
     const t = this.t0.value; this.c.visible = T - Math.max(t.x, t.y, t.z) < 10; this.s.flush();
   }
-  clear() { this.plan = []; this.jets = []; }
+  clear() { this.plan = []; this.jets = []; this.t0.value.setScalar(-99); this.c.visible = false; this.s.clear(); }
 }

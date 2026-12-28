@@ -86,7 +86,7 @@ export class Hauts {
     let a = 0; for (let i = 0; i < L.length; i++) { if (!L[i][1]) a = i + 1; else { while (L[i][0] - L[a][0] > 5) a++; if (i - a >= 39) { this.top('vite', 1); break; } } }
     for (const m of M) { const p = L.filter(x => x[0] >= m.t - 0.01 && x[0] < m.z); if (p.length < 12 || (!o.ok && G.t < m.z) || p.some(x => !x[1])) continue; this.add('forts'); if (m.k === 'solo') at(2, 'solo'); if (m.k === 'cassure') at(1, 'cassure'); if (m.k === 'final') at(1, 'final'); }
     if (o.ok) {
-      this.add('fin'); if (G.acc >= 0.9) at(1, 'p90'); if (G.acc >= 0.95) at(2, 'p95'); if (G.acc >= 0.98) at(3, 'p98'); if (!G.miss && L.length > 40) { at(0, 'fc0'); at(2, 'fc2'); at(3, 'fc3'); } if (L.length >= 300 && G.perfect >= L.length * 0.9) this.add('poil'); if (G.low && !G.nofail) this.add('gouffre');
+      this.add('fin'); if (G.acc >= 0.9) at(1, 'p90'); if (G.acc >= 0.95) at(2, 'p95'); if (G.acc >= 0.98) at(3, 'p98'); if (!G.miss && !G.ghosts && !G.drops && L.length > 40) { at(0, 'fc0'); at(2, 'fc2'); at(3, 'fc3'); } if (L.length >= 300 && G.perfect >= L.length * 0.9) this.add('poil'); if (G.low && !G.nofail) this.add('gouffre');
       const h = (o.now || new Date()).getHours(); if (h < 4) this.add('nuit'); const F = (this.sv.st.formes ||= []); if (!F.includes(o.shape)) F.push(o.shape); const D = o.defis || []; if (D.length) this.add('defi'); this.top('defis', D.length); if (D.includes('fil')) at(1, 'fil'); if (o.bat) this.add('bat'); if (GENS.includes(o.star)) { const T = (this.sv.st.troupe ||= []); if (!T.includes(o.star)) T.push(o.star); } if (o.look && ['tete', 'visage', 'cou', 'dos'].every(k => o.look[k])) this.top('fringues', 1);
     }
     this.save(); return this.check();

@@ -1,7 +1,7 @@
 // Ralentir sans changer la hauteur : tranches fenêtrées, recollées là où elles se ressemblent le plus (WSOLA).
 // ch : canaux de même durée, tous recollés aux mêmes endroits pour rester en phase ; rate : 0,5 = deux fois plus lent.
 export function stretch(ch, rate, sr) {
-  const n = ch[0].length, H = Math.round(sr * 0.022), W = 2 * H, R = Math.round(sr * 0.012), Q = 8, S = 4, N = Math.max(W, Math.ceil(n / rate)), win = Float32Array.from({ length: W }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / W)), out = ch.map(() => new Float32Array(N + W));
+  const n = ch[0].length, H = Math.round(sr * 0.022), W = 2 * H, R = Math.round(sr * 0.012), Q = 8, S = 4, N = Math.ceil(n / rate), win = Float32Array.from({ length: W }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / W)), out = ch.map(() => new Float32Array(N + W));
   const m = new Float32Array(Math.ceil(n / Q) + 1); for (const c of ch) for (let i = 0; i < m.length; i++) { let s = 0; for (let k = 0; k < Q; k++) s += c[i * Q + k] || 0; m[i] += s; } // version grossière pour chercher le meilleur raccord
   const L = Math.floor(H / Q), P = Math.floor(R / Q); let prev = 0;
   for (let k = 0; k * H < N; k++) {

@@ -72,9 +72,13 @@ Cette prise en charge suit la documentation publique des manettes et n'a été t
 
 ## Ta musique
 
+[Méthode et limites des modèles](apprentissage/README.md)
+
 « Ajouter ma musique » écoute des fichiers MP3, WAV, OGG, FLAC ou M4A et écrit seul les quatre partitions, sur ton appareil. Rien n'est envoyé. N'ajoute que des musiques que tu as le droit d'utiliser.
 
-**Est-ce fidèle ?** Pas parfaitement. Mesuré sur deux titres metal du commerce jamais utilisés pour l'apprentissage, contre des partitions écrites à la main, à 45 ms près :
+Dans **Partition**, compare les profils **Précision**, **Scène** et **Live** disponibles. Précision filtre les notes parasites. Le verrou des rafales préserve par défaut les attaques que Scène place à 110 ms ou moins d’une autre, avant simplification par difficulté. Pour un ancien import automatique, choisis **Analyser avec le nouveau modèle**. Les corrections manuelles restent prioritaires.
+
+**Mesures de la version 3.1.0.** Ces résultats concernent le moteur précédent, évalué sur deux titres de metal avec des partitions manuelles et une tolérance de 45 ms.
 
 | | Notes écrites réellement jouées | Notes jouées retrouvées |
 |---|---|---|
@@ -94,6 +98,7 @@ Les partitions s'exportent vers [Clone Hero](https://clonehero.net) et [YARG](ht
 
 | Commande | Résultat |
 |---|---|
+| `npm test` | Exécuter les tests du jeu et de l’analyse musicale |
 | `npm run build` | `dist/`, un site statique à héberger où tu veux |
 | `npm run windows` | `dist-app/Larsen-Windows.zip`, à partir de la version officielle d'Electron (empreinte vérifiée) |
 | `npm run site` | `_site/`, le site (`site/`) avec la version navigateur du jeu dans `play/` |

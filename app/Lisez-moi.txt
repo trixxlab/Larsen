@@ -1,7 +1,7 @@
 LARSEN pour Windows
 
 1. Clic droit sur Larsen-Windows.zip, puis « Extraire tout ». Garde le dossier où tu veux, il n'y a rien à installer.
-2. Double-clic sur « Larsen.exe ». Le jeu s'ouvre en plein écran, en anglais. Le bouton FR de l'accueil le passe en français.
+2. Double-clic sur « Larsen.exe ». Le jeu s'ouvre en plein écran, en français ou en anglais selon ton système. Le bouton de langue est sur l’accueil.
    Windows peut afficher « Windows a protégé votre ordinateur », parce que le programme n'est pas signé
    par un éditeur payant : « Informations complémentaires », puis « Exécuter quand même ».
 
@@ -24,3 +24,5 @@ d'utiliser les dossiers « Larsen 2 » existants : rien n'est perdu.
 
 ATTENTION : les concerts contiennent des flashs et des lumières clignotantes, qui peuvent gêner les personnes
 photosensibles. Réglages, Image, « Réduire les flashs et les secousses » les adoucit.
+
+Dans Partition, choisis Précision pour filtrer les notes parasites. Les rafales sont verrouillées par défaut. Pour un ancien import automatique, utilise « Analyser avec le nouveau modèle ».

@@ -1,0 +1,20 @@
+{
+  "train": [
+    "cendres",
+    "comete",
+    "orage",
+    "ossuaire",
+    "pleinphare",
+    "titan",
+    "turbine"
+  ],
+  "validation": [
+    "neige",
+    "meute"
+  ],
+  "test": [
+    "marteau",
+    "proue",
+    "nef"
+  ]
+}

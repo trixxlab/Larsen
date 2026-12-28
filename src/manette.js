@@ -13,7 +13,12 @@ export const estGuitare = g => /guitar|x-?plorer|riffmaster|santroller|les paul|
 // disposition d'une manette : réglée par le joueur, sinon devinée ; null pour une manette ordinaire
 export function profil(g, memo = {}) { const m = memo[cle(g)]; if (m) return m.f ? m : null; if (!estGuitare(g)) return null; return g.mapping === 'standard' ? XBOX : g.axes.length >= 8 && g.buttons.length >= 9 ? XPAD : null; }
 export const actif = (g, s) => { if (s.b != null) { const b = g.buttons[s.b]; return !!b && (!!b.pressed || b.value > 0.4); } const v = g.axes[s.a]; if (v == null) return false; const d = s.v - s.r; return Math.abs(d) < 0.02 ? false : (v - s.r) / d > 0.55 && (v - s.r) / d < 1.45; };
-export const mesure = (g, s, R = {}) => { if (!s) return 0; const v = g.axes[s.a]; if (v == null) return 0; const d = s.v - s.r; return Math.max(0, Math.min(1, (v - s.r) / d)); };
+export const mesure = (g, s) => {
+  if (!s) return 0;
+  const v = g.axes[s.a], d = s.v - s.r;
+  if (!Number.isFinite(v) || !Number.isFinite(d) || Math.abs(d) < 0.02) return 0;
+  return Math.max(0, Math.min(1, (v - s.r) / d));
+};
 
 // ─── reconnaissance pas à pas ───
 export const ETAPES = [['f', 0], ['f', 1], ['f', 2], ['f', 3], ['f', 4], ['s', 1], ['s', 0], ['y', 0], ['p', 0], ['w', 0], ['t', 0]], LIBRE = new Set(['y', 'p', 'w', 't']);
@@ -21,7 +26,10 @@ export class Accordeur {
   // on : { etape(i, faite), fini(profil, manette) }
   constructor(on) { this.on = on; this.i = 0; this.g = null; this.m = { f: [], s: [], y: [], p: [], w: null, t: null }; this.base = null; this.calme = 0; this.on.etape(0); }
   lit(g) { return { b: g.buttons.map(b => b.pressed || b.value > 0.4), a: [...g.axes] }; }
-  passe() { this.avance(); }
+  passe() {
+    // Une source déjà captée avancera à son relâchement.
+    if (!this.att && LIBRE.has(ETAPES[this.i]?.[0])) this.avance();
+  }
   avance() { this.i++; this.base = null; this.calme = 0; if (this.i >= ETAPES.length) return this.on.fini(this.m, this.g); this.on.etape(this.i); }
   // à chaque image : une source qui quitte le repos est attribuée à l'étape en cours, puis on attend le retour au repos
   tick(pads, now) {

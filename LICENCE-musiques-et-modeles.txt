@@ -39,6 +39,11 @@ THE LISTENING NETWORK (src/weights.js)
   - VocalSet, J. Wilkins, P. Seetharaman, A. Wahl and B. Pardo, ISMIR 2018
   No commercial recording and no chart of a commercial song was used to train it.
 
+ADDITIONAL IMPORT MODELS (src/general.js, src/adaptation.js, src/controle-poids.js)
+  These models were tuned using Larsen songs and, for the fast passages, a private gameplay
+  recording containing a commercial track. No commercial recording or chart is distributed.
+  Audio imported by players is processed locally.
+
 TRADEMARKS
   Larsen is an independent project. It is not affiliated with, endorsed by or derived from Guitar Hero, Rock Band,
   Clone Hero, YARG, Microsoft or Xbox. These names belong to their owners and are only used to say what the game
@@ -72,5 +77,7 @@ LES MORCEAUX QUE TU AJOUTES
   Ne partage pas un paquet exporté qui contient une musique qui n'est pas à toi.
 
 CE QUI VIENT D'AILLEURS, LE RÉSEAU D'ÉCOUTE, LES MARQUES
-  Voir la liste ci-dessus. Le réseau d'écoute n'a été entraîné sur aucun enregistrement du commerce, ni sur aucune
-  partition de titre du commerce. Larsen est un projet indépendant, sans lien avec les marques citées.
+  Voir la liste ci-dessus. Le réseau initial (src/weights.js) n’a été entraîné sur aucun enregistrement
+  ni aucune partition du commerce. Les modèles complémentaires utilisent des morceaux de Larsen et,
+  pour les passages rapides, une capture de jeu privée contenant un titre du commerce. Aucun enregistrement
+  ni aucune partition du commerce ne sont distribués. Larsen est un projet indépendant, sans lien avec les marques citées.

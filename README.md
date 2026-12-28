@@ -72,9 +72,13 @@ This support follows the public documentation of the controllers and was tested 
 
 ## Your own music
 
+[Import models and limitations](apprentissage/README.md)
+
 "Add my music" listens to MP3, WAV, OGG, FLAC or M4A files and writes the four charts by itself, on your device. Nothing is uploaded. Only add music you have the right to use.
 
-**How faithful is it?** Not perfect. We measured it on two commercial metal songs that were never used for training, against charts made by hand, with a tolerance of 45 ms:
+Under **Chart**, compare the available **Precision**, **Stage** and **Live** profiles. Precision filters stray notes. By default the fast-run lock preserves Stage attacks within 110 ms of another attack before difficulty scaling. For older automatic charts, choose **Analyse with the new model**. Manual edits take priority.
+
+**Earlier benchmark (3.1.0).** These results cover the previous engine, evaluated on two metal songs against hand-written charts with a 45 ms tolerance.
 
 | | Notes in the chart that are really played | Played notes found |
 |---|---|---|
@@ -94,6 +98,7 @@ Charts can be exported for [Clone Hero](https://clonehero.net) and [YARG](https:
 
 | Command | Result |
 |---|---|
+| `npm test` | Run game and audio analysis tests |
 | `npm run build` | `dist/`, a static site to host anywhere |
 | `npm run windows` | `dist-app/Larsen-Windows.zip`, built on the official Electron release (checksum verified) |
 | `npm run site` | `_site/`, the website (`site/`) with the browser version of the game in `play/` |

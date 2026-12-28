@@ -18,12 +18,12 @@ export const basculer = (L, id) => { if (L.includes(id)) return L.filter(x => x 
 const PAS = 3; // secondes entre deux relevés de score
 export class Piment {
   // notes : partition jouée ; solos : [{t, z}] ; rec : { score, c } du record à battre ; end : fin du concert
-  constructor({ notes, solos = [], rec = null, end = 0, rate = 1, on = {} }) {
+  constructor({ notes, direct = false, solos = [], rec = null, end = 0, rate = 1, on = {} }) {
     this.on = on; this.end = end; this.rate = rate; this.rec = rec?.c?.length ? rec : null; this.c = []; this.li = 0; this.bonus = 0; this.said = 0;
     const E = []; for (const n of notes) { const e = E.at(-1); if (e && n.t - e.t < 0.004) e.z = Math.max(e.z, n.t + n.d); else E.push({ t: n.t, z: n.t + n.d }); } this.E = E;
     // longs vides : du début, au milieu, ou après la dernière note
     this.V = []; let z = -2; for (const e of E) { if (e.t - z > 9 && e.t - Math.max(z, 0) > 6) this.V.push({ a: z, z: e.t }); z = Math.max(z, e.z); } this.z = z;
-    this.S = solos.map(s => ({ ...s, n: E.filter(e => e.t >= s.t - 0.01 && e.t < s.z).length, hit: 0, miss: 0, done: false })).filter(s => s.n >= 16); this.solo = null;
+    this.S = solos.map(s => ({ ...s, n: (direct ? notes : E).filter(e => e.t >= s.t - 0.01 && e.t < s.z).length, hit: 0, miss: 0, done: false })).filter(s => s.n >= 16); this.solo = null;
   }
   // vide en cours : secondes réelles avant la prochaine note et instant où reprendre
   vide(t) { for (const v of this.V) if (t > v.a + 1 && t < v.z - 5 * this.rate) return { s: (v.z - t) / this.rate, to: v.z - 3.2 * this.rate }; return null; }

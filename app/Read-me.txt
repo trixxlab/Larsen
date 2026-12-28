@@ -1,7 +1,7 @@
 LARSEN for Windows
 
 1. Right-click Larsen-Windows.zip, then "Extract All". Keep the folder wherever you like: there is nothing to install.
-2. Double-click "Larsen.exe". The game opens full screen, in English. EN / FR on the title screen changes the language.
+2. Double-click "Larsen.exe". The game opens full screen, in English or French depending on your system. EN / FR on the title screen changes the language.
    Windows may say "Windows protected your PC", because the program is not signed by a paying publisher:
    click "More info", then "Run anyway".
 
@@ -23,3 +23,5 @@ the existing "Larsen 2" folders, so nothing is lost.
 
 WARNING: the concerts contain flashes and blinking lights, which can bother photosensitive people.
 Settings, Picture, "Reduce flashes and shaking" softens them.
+
+Under Chart, choose Precision to filter stray notes. Fast runs are locked by default. For older automatic charts, use “Analyse with the new model”.

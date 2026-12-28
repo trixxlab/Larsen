@@ -1,24 +1,111 @@
 // Atelier du joueur : éditeur de partition, export vers Clone Hero et YARG, pochettes. Relie ces modules à l'interface.
-import { tr } from './i18n.js';
+import { tr, lang } from './i18n.js';
 import { Editor, SNAPS } from './editeur.js'; import * as X from './export.js'; import * as P from './pochette.js'; import { DIFFS } from './chart.js';
 const $ = id => document.getElementById(id);
 // o : { A, LB, sv, save, song(), chart(s, d), guitar(), sound(s), bare(s), cache, show, screen(), list(), part(), cover(s), count, fail(e), loading(s), test(from), songs() }
 export function atelier(o) {
   const { A, LB, sv } = o; let ed = null, song = null, diff = 0, say = 0; const grille = s => { const b = 60 / s.bpm, a = s.t0 - Math.ceil(s.t0 / (4 * b)) * 4 * b; return Array.from({ length: Math.ceil((s.dur - a) / b) + 1 }, (_, i) => a + i * b); };
-  const slot = () => (o.guitar() ? 'charts' : 'charts4'), store = () => o.garde(song), msg = (t, ms = 2600) => { $('edm').textContent = t; clearTimeout(say); say = setTimeout(() => { $('edm').textContent = ''; }, ms); };
+  const msg = (t, ms = 2600) => { $('edm').textContent = t; clearTimeout(say); say = setTimeout(() => { $('edm').textContent = ''; }, ms); };
   // ─── éditeur ───
   const tuples = c => c.map(n => [n.t, n.l, n.d || 0, n.h ? 1 : 0, n.sp || 0]);
-  function bar() {
-    if (!ed) return; $('edp').textContent = ed.on ? tr('Pause') : tr('Écouter'); $('edu').disabled = !ed.undo_.length; $('edr').disabled = !ed.redo_.length; $('edv').disabled = !ed.clip; $('edt').textContent = song.title; const n = o.count(ed.N.map(x => ({ t: x[0] }))); $('edn').textContent = `${n} note${n > 1 ? 's' : ''}${ed.dirty ? tr(', modifiée') : ''}`;
-    $('eds').innerHTML = SNAPS.map(([v, t]) => `<button role="radio" data-v="${v}" aria-checked="${v === ed.snap}">${t}</button>`).join(''); $('edd').innerHTML = DIFFS.map((d, i) => `<button role="radio" data-v="${i}" aria-checked="${i === diff}">${d.name}</button>`).join('');
+  // Un même geste de sélection sur téléphone et souris, y compris sans touche Maj.
+  const label = (fr, en) => lang === 'fr' ? fr : en;
+  const select = document.createElement('button'), loop = document.createElement('button');
+  const position = document.createElement('span');
+  position.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--dim);font-variant-numeric:tabular-nums';
+  select.title = label('Glisse sur les frettes pour marquer un passage', 'Drag on the frets to mark a range');
+  loop.title = label('Écouter le passage sélectionné en boucle', 'Listen to the selected range on repeat');
+  $('edj').parentElement.append(select, loop, position);
+  const time = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + (lang === 'fr' ? ',' : '.') + Math.floor(t * 10) % 10;
+  function cursor(t, sel) {
+    const text = time(t) + (sel ? '   ·   ' + time(sel[0]) + ' – ' + time(sel[1]) : ' / ' + time(song.dur));
+    if (position.textContent !== text) position.textContent = text;
   }
-  function keepIt() { if (!ed?.dirty) return false; const k = slot(); song[k] = [...(song[k] || [null, null, null, null])]; song[k][diff] = ed.N.map(n => [...n]); if (song.src === 'com') song.mod = { ...song.mod, [diff]: 1 }; store(); o.cache.clear(); ed.dirty = false; return true; }
-  function open(bufs, t = null) { const cv = $('edc'); if (ed) ed.close(); ed = new Editor({ canvas: cv, song, beats: song.beats || grille(song), lanes: o.guitar() ? 5 : 4, notes: tuples(o.chart(song, diff)), audio: A, bufs, change: bar, active: () => o.screen() === 'edit' }); if (t != null) ed.t = t; o.show('edit'); ed.size(); bar(); self.__ed = ed; }
-  let last = null; async function edit(t = null) { song = o.song(); diff = sv.diff; o.loading(song); try { last = await o.sound(song); open(last, t); } catch (e) { o.fail(e); } }
-  function quit(keep = true) { const k = keep && keepIt(); if (ed) ed.close(); ed = null; if (o.usage() === 'edit') { o.songs(); if (k) o.did('edit'); return; } o.part(); if (k) o.did('edit'); if (k) $('pinf').textContent += tr(' Tes changements sont enregistrés.'); }
-  $('pedit').onclick = () => { A.init(); edit(); }; $('edb').onclick = () => quit(true); $('edx').onclick = () => quit(false); $('edp').onclick = () => { ed.play(); bar(); }; $('edu').onclick = () => ed.back(); $('edr').onclick = () => ed.again(); $('edh').onclick = () => ed.tie(); $('edf').onclick = () => { if (!ed.sel) return msg(tr('Sélectionne d\'abord un passage : Maj et glisser.')); ed.fury(); }; $('edk').onclick = () => { ed.copy(); bar(); if (ed.clip) msg(tr`${ed.clip.length} notes copiées.`); }; $('edv').onclick = () => ed.paste(); $('edq').onclick = () => ed.erase();
-  $('eds').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { ed.snap = +b.dataset.v; bar(); ed.draw(); } }; $('edd').onclick = e => { const b = e.target.closest('[data-v]'); if (!b || +b.dataset.v === diff) return; const k = keepIt(), t = ed.t; diff = sv.diff = +b.dataset.v; o.save(); open(last, t); if (k) msg(tr('Changements enregistrés.')); };
-  $('edj').onclick = () => { const t = ed.t; keepIt(); ed.close(); ed = null; o.test(t, () => edit(t)); }; addEventListener('resize', () => ed?.size());
+  select.onclick = () => {
+    if (ed.sel || ed.selecting) return ed.clearSelection();
+    ed.selecting = true; bar(); msg(select.title);
+  };
+  loop.onclick = () => ed.toggleLoop();
+  function bar() {
+    if (!ed) return;
+    select.textContent = ed.sel || ed.selecting ? label('Désélectionner', 'Clear range') : label('Sélectionner', 'Select range');
+    select.setAttribute('aria-pressed', !!(ed.sel || ed.selecting));
+    loop.textContent = ed.loop ? label('Fin de boucle', 'End loop') : label('En boucle', 'Loop range');
+    loop.disabled = !ed.sel; loop.setAttribute('aria-pressed', !!ed.loop);
+    $('edp').textContent = ed.on ? tr('Pause') : tr('Écouter'); $('edu').disabled = !ed.undo_.length; $('edr').disabled = !ed.redo_.length; $('edv').disabled = !ed.clip; $('edt').textContent = song.title; const n = o.count(ed.N.map(x => ({ t: x[0] }))); $('edn').textContent = `${n} note${n > 1 ? 's' : ''}${ed.dirty ? tr(', modifiée') : ''}`;
+    for (const [id, items, value] of [['eds', SNAPS, ed.snap], ['edd', DIFFS.map((d, i) => [i, d.name]), diff]]) {
+      const group = $(id);
+      if (!group.childElementCount) for (const [v, title] of items) {
+        const button = document.createElement('button');
+        button.dataset.v = v; button.setAttribute('role', 'radio'); button.textContent = title;
+        group.append(button);
+      }
+      for (const b of group.children) b.setAttribute('aria-checked', +b.dataset.v === value);
+    }
+  }
+  let saving = false;
+  const temporary = new WeakSet();
+  const warning = label('Stockage indisponible. Modifications gardées pour cette session seulement.', 'Storage unavailable. Changes are kept for this session only.');
+  async function keepIt() {
+    if (!ed?.dirty) return false;
+    const k = ed.lanes === 5 ? 'charts' : 'charts4';
+    song[k] = [...(song[k] || [null, null, null, null])]; song[k][diff] = ed.N.map(n => [...n]);
+    if (song.src === 'com') song.mod = { ...song.mod, [diff]: 1 };
+    saving = $('edit').inert = true;
+    try {
+      if (await o.garde(song)) temporary.delete(song);
+      else temporary.add(song);
+    } catch { temporary.add(song); }
+    finally { saving = $('edit').inert = false; }
+    o.cache.clear(); ed.dirty = false;
+    return true;
+  }
+  function open(bufs, t = null) {
+    const cv = $('edc'), prev = ed;
+    prev?.close();
+    const lanes = o.guitar() ? 5 : 4;
+    ed = new Editor({ canvas: cv, song, beats: song.beats || grille(song), lanes, notes: tuples(o.chart(song, diff)), audio: A, bufs,
+      w: prev?.bufs === bufs ? prev.w : null, change: bar, active: () => !saving && o.screen() === 'edit', position: cursor });
+    if (prev?.song === song && prev.lanes === lanes) {
+      for (const k of ['zoom', 'snap', 'clip', 'span']) ed[k] = prev[k];
+    }
+    if (t != null) ed.t = t;
+    o.show('edit'); ed.size(); bar(); self.__ed = ed;
+    if (temporary.has(song)) msg(warning, 6500);
+  }
+  let last = null;
+  async function edit(t = null) {
+    song = o.song(); diff = sv.diff; o.loading(song);
+    try { last = await o.sound(song); open(last, t); } catch (e) { o.fail(e); }
+  }
+  function close() { ed?.close(); ed = last = self.__ed = null; clearTimeout(say); $('edm').textContent = ''; }
+  async function quit(keep = true) {
+    if (saving || !ed) return;
+    const changed = keep && ed.dirty && await keepIt();
+    close();
+    const list = o.usage() === 'edit';
+    if (list) o.songs(); else o.part();
+    if (changed) o.did('edit');
+    if (temporary.has(song)) $(list ? 'ds' : 'pinf').textContent += ' ' + warning;
+    else if (changed && !list) $('pinf').textContent += tr(' Tes changements sont enregistrés.');
+  }
+  $('pedit').onclick = () => { A.init(); edit(); }; $('edb').onclick = () => quit(true); $('edx').onclick = () => quit(false); $('edp').onclick = () => { ed.play(); bar(); }; $('edu').onclick = () => ed.back(); $('edr').onclick = () => ed.again(); $('edh').onclick = () => ed.tie(); $('edf').onclick = () => { if (!ed.sel) return msg(select.title); ed.fury(); };
+  $('edk').onclick = () => { if (ed.copy()) msg(tr`${ed.clip.length} notes copiées.`); }; $('edv').onclick = () => { if (!ed.paste()) msg(label('Aucune note ne tient à cet endroit.', 'No notes fit here.')); };
+  $('edq').onclick = () => ed.erase();
+  $('eds').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { ed.snap = +b.dataset.v; bar(); ed.draw(); } };
+  $('edd').onclick = async e => {
+    const b = e.target.closest('[data-v]'); if (saving || !b || +b.dataset.v === diff) return;
+    const t = ed.t, changed = ed.dirty && await keepIt();
+    diff = sv.diff = +b.dataset.v; o.save(); open(last, t);
+    if (changed && !temporary.has(song)) msg(tr('Changements enregistrés.'));
+  };
+  $('edj').onclick = async () => {
+    if (saving || !ed) return;
+    const t = ed.t;
+    if (ed.dirty) await keepIt();
+    close(); o.test(t, () => edit(t));
+  };
+  addEventListener('resize', () => ed?.size());
   // ─── export ───
   function exp() { song = o.song(); const g = song.custom; $('expi').textContent = tr`${song.title} : les quatre difficultés pour guitare cinq frettes, avec le tempo, les parties, les notes liées et la Fureur (Star Power). ${g ? tr('Le paquet complet contient ton fichier audio : garde-le pour toi.') : tr('Morceau original, musique sous licence CC BY 4.0.')}`; $('expm').textContent = ''; $('exps').textContent = g ? tr('Paquet complet, avec ma musique (.sng)') : tr('Paquet complet (.sng)'); o.show('exp'); }
   const four = () => [0, 1, 2, 3].map(d => o.chart(song, d, true)), name = () => `${song.artist || (song.custom ? '' : 'Fonte Noire')}${song.artist || !song.custom ? ' - ' : ''}${song.title}`;

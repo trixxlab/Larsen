@@ -1,6 +1,7 @@
 // Langues. Le texte français du code sert de clé ; en.js donne l'anglais, langue de départ. Changer de langue recharge la page.
 import EN from './en.js';
-const KEY = 'larsen2.v1'; let L = 'en'; try { L = JSON.parse(localStorage.getItem(KEY) || '{}').lang === 'fr' ? 'fr' : 'en'; } catch {}
+const KEY = 'larsen2.v1'; let L = globalThis.navigator?.language?.startsWith('fr') ? 'fr' : 'en';
+try { const stored = JSON.parse(localStorage.getItem(KEY) || '{}').lang; if (['fr','en'].includes(stored)) L = stored; } catch {}
 export const lang = L, locale = L === 'fr' ? 'fr-FR' : 'en-GB', manque = new Set(), LANGS = [['en', 'English'], ['fr', 'Français']];
 const get = k => { if (L === 'fr' || !k) return k; const v = EN[k]; if (v == null) { manque.add(k); return k; } return v; };
 // tr('texte'), ou tr`texte ${valeur}` : la clé est alors « texte {} ». En anglais, {0}, {1} permettent de changer l'ordre

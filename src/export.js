@@ -21,9 +21,29 @@ export function toChart(S, C, audio = {}) {
   put('SyncTrack', sync.sort((a, b) => parseInt(a) - parseInt(b))); put('Events', (S.sections || []).map((s, i) => `${i ? g.tick(s.t) : 0} = E "section ${clean(s.n) || tr('Partie ') + (i + 1)}"`));
   ['Easy', 'Medium', 'Hard', 'Expert'].forEach((name, di) => { const N = C[di]; if (!N?.length) return; const by = new Map(), len = t => { const q = beatAt(g.B, t), i = Math.max(0, Math.min(g.B.length - 2, Math.floor(q))); return g.B[i + 1] - g.B[i]; };
     for (const n of N) { const k = Math.round(snap(g.pos(n.t), len(n.t)) * RES), o = by.get(k) || by.set(k, { l: new Map(), h: 0, sp: 0 }).get(k); o.l.set(n.l, n.d ? Math.max(0, g.tick(n.t + n.d) - k) : 0); if (n.h) o.h = 1; if (n.sp) o.sp = n.sp; }
-    const K = [...by.keys()].sort((a, b) => a - b), L = []; let pk = -1e9, pm = -1; const sp = new Map();
-    for (const k of K) { const o = by.get(k), l = [...o.l].sort((a, b) => a[0] - b[0]), m = l.reduce((s, [x]) => s | 1 << x, 0), one = l.length === 1, nat = one && k - pk <= Math.floor(T32 * RES) && m !== pm && !(pm > 0 && pm & (pm - 1) && pm & m); for (const [x, d] of l) L.push([k, `N ${x} ${d}`]); if (one && !!o.h !== nat) L.push([k, 'N 5 0']); if (o.sp) { const s = sp.get(o.sp) || sp.set(o.sp, [k, k]).get(o.sp); s[1] = k + Math.max(1, ...o.l.values()); } pk = k; pm = m; }
-    for (const [a, z] of sp.values()) L.push([a, `S 2 ${Math.max(RES / 8, z - a + 1)}`]); put(name + 'Single', L.sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k} = ${v}`)); });
+    const K = [...by.keys()].sort((a, b) => a - b), L = [];
+    let pk = -1e9, pm = -1, phrase = null;
+    // Une même phrase peut avoir été coupée en deux dans l'éditeur.
+    const endPhrase = until => {
+      if (!phrase) return;
+      const { a, z } = phrase, ticks = Math.min(until - a, Math.max(RES / 8, z - a + 1));
+      L.push([a, 'S 2 ' + ticks]); phrase = null;
+    };
+    for (const k of K) {
+      const o = by.get(k), l = [...o.l].sort((a, b) => a[0] - b[0]), m = l.reduce((s, [x]) => s | 1 << x, 0);
+      const nat = l.length === 1 && k - pk <= Math.floor(T32 * RES) && m !== pm && !(pm > 0 && pm & (pm - 1) && pm & m);
+      for (const [x, d] of l) L.push([k, 'N ' + x + ' ' + d]);
+      if (!!o.h !== nat) L.push([k, o.h && pm === m ? 'N 6 0' : 'N 5 0']);
+      if (phrase && phrase.id !== o.sp) endPhrase(k);
+      if (o.sp) {
+        phrase ||= { id: o.sp, a: k };
+        phrase.z = k + Math.max(1, ...o.l.values());
+      }
+      pk = k; pm = m;
+    }
+    endPhrase(Infinity);
+    put(name + 'Single', L.sort((a, b) => a[0] - b[0]).map(([k, v]) => k + ' = ' + v));
+  });
   return out.join('\r\n') + '\r\n';
 }
 export const toIni = (S, by) => ['[song]', `name = ${clean(S.title)}`, `artist = ${clean(S.artist || (S.custom ? '' : 'Fonte Noire'))}`, `charter = ${clean(by || S.by || 'Larsen')}`, `genre = ${clean(S.custom ? 'metal' : S.style)}`, `song_length = ${Math.round(S.dur * 1000)}`, 'delay = 0', `diff_guitar = ${Math.min(6, S.level || 3)}`, 'diff_band = -1', `preview_start_time = ${Math.round((S.hot || S.dur * 0.3) * 1000)}`, ''].join('\r\n');

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.1
+
+- Precision filters automatic charts while retaining fast attacks by default. Compare Stage and Live in the chart editor or reanalyse an older import. Manual edits take priority.
+- Updated stage models, performance animations, lighting and sound accompany the band's playing.
+- Windows now checks the contents of imported files with identical names and sizes before reusing a copy.
+- Added automated tests for gameplay, rendering, sound and the local chart engine.
+
 ## 3.1.0
 
 ### Windows
