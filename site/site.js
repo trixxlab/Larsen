@@ -3,15 +3,88 @@ import './site.css'; import FR from './fr.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], calme = matchMedia('(prefers-reduced-motion:reduce)').matches, M = './media/';
 
 // ─── langue : l'anglais est dans la page, le français dans fr.js ; le choix suit le joueur jusque dans le jeu ───
-const EN = { _t: document.title, _d: $('meta[name=description]').content, serie: n => `${n} in a row`, pc: n => `${n}%`, best: n => `Best streak: ${n}`, fins: ['The crowd is already reaching for its bottles.', 'Not bad for a first show.', 'They want an encore.', 'The rooster is getting worried.'], ecoute: t => `Listen to ${t}`, j_s: 'Play it', jouer_s: t => `Play ${t}`, panne: 'The riff could not start on this device. The full game is right here:' };
+const EN = { _t: document.title, _d: $('meta[name=description]').content, serie: n => `${n} in a row`, pc: n => `${n}%`, best: n => `Best streak: ${n}`, fins: ['The crowd is already reaching for its bottles.', 'Not bad for a first show.', 'They want an encore.', 'The rooster is getting worried.'], ecoute: t => `Listen to ${t}`, j_s: 'Play it', jouer_s: t => `Play ${t}`, panne: 'The riff could not start on this device. Try the full game here.' };
+Object.assign(EN, {
+  language: 'Language', highway: 'Playable note highway', expand: 'Enlarge screenshot',
+  shots: 'Game screenshots', previous: 'Previous screenshot', next: 'Next screenshot',
+  pictures: {
+    concert: ['Coq’n’Roll playing La Comète écarlate on five frets in front of the bone dragon', 'Watch the band trade solos and move in time. New lighting picks out the players’ hands and the detailing on ten guitars.'],
+    tour: ['High voltage tour ticket for Turbine, Orage magnétique and La Comète écarlate', 'Pick one of four tours and earn nine of the fifteen possible picks across three shows. Your score and progress are saved between gigs.'],
+    club: ['The ten Club career challenges for Marteau-Pilon', 'Take on ten challenges in one song, design your own rules or pass the guitar to a friend and take turns. Club records are kept separately.'],
+    battle: ['Coq’n’Roll and Octo Diva playing side by side on two note highways', 'Challenge a friend on the same screen. The two controllers respond independently, and the scores you see decide who wins.'],
+    precision: ['Precision, Stage and Live automatic charts for Marteau-Pilon', 'After 100 additional training passes, Precision checks questionable hits. The fast-run lock preserves Stage attacks up to 110 ms apart before difficulty scaling.'],
+    editor: ['A selected range of Marteau-Pilon in the chart editor, with five lanes and a waveform', 'Select a passage by touch or mouse and listen on repeat. Copy and paste now keeps Fury phrases and individual note lengths in chords.'],
+  },
+});
 for (const e of $$('[data-t]')) EN[e.dataset.t] ??= e.innerHTML;
-const CLE = 'larsen2.v1'; let L = 'en', T = EN, chansons = []; try { if ((localStorage.getItem('larsen.site') || JSON.parse(localStorage.getItem(CLE) || '{}').lang) === 'fr') L = 'fr'; } catch {}
+const CLE = 'larsen2.v1', explicite = new URLSearchParams(location.search).get('lang');
+let L = navigator.language?.startsWith('fr') ? 'fr' : 'en', T = EN, chansons = [];
+try {
+  const saved = localStorage.getItem('larsen.site') || JSON.parse(localStorage.getItem(CLE) || '{}').lang;
+  if (['fr', 'en'].includes(saved)) L = saved;
+} catch {}
+if (['fr', 'en'].includes(explicite)) L = explicite;
+
+const boutons = $$('.shots button'), zoom = $('#zoom'), agrandir = $('.expand');
+const photo = $('.expand img'), grande = $('#zoom img'), editeur = $('#chart-screen');
+const chemin = cle => M + 'v311/' + cle + '-' + L + '.jpg';
+let indice = 0;
+function montrer(n) {
+  indice = (n + boutons.length) % boutons.length;
+  const selection = boutons[indice], cle = selection.dataset.shot;
+  const [alt, texte] = T.pictures[cle];
+  for (const b of boutons) b.setAttribute('aria-pressed', b === selection);
+  photo.src = chemin(cle);
+  photo.alt = alt;
+  $('.gallery figcaption p').textContent = texte;
+  const pos = String(indice + 1).padStart(2, '0') + ' / ' + String(boutons.length).padStart(2, '0');
+  $('.position').textContent = pos;
+  if (zoom.open) {
+    grande.src = photo.src;
+    grande.alt = alt;
+    $('#shot-name').textContent = pos + ' · ' + selection.querySelector('b').textContent;
+  }
+}
+boutons.forEach((b, i) => b.onclick = () => montrer(i));
+agrandir.onclick = () => { zoom.showModal(); montrer(indice); };
+$('#zoom [data-label=previous]').onclick = () => montrer(indice - 1);
+$('#zoom [data-label=next]').onclick = () => montrer(indice + 1);
+$('#zoom [data-t=fermer]').onclick = () => zoom.close();
+zoom.onclick = e => { if (e.target === zoom) zoom.close(); };
+for (const bloc of [$('.gallery'), zoom]) bloc.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  montrer(indice + (e.key === 'ArrowLeft' ? -1 : 1));
+  if (e.target.closest('.shots')) boutons[indice].focus({ preventScroll: true });
+});
+
+function retenirLangue(l) {
+  try {
+    const j = JSON.parse(localStorage.getItem(CLE) || '{}');
+    if (j.lang !== l) { j.lang = l; localStorage.setItem(CLE, JSON.stringify(j)); }
+  } catch {}
+}
 function langue(l, choix) {
   L = l; T = l === 'fr' ? FR : EN; document.documentElement.lang = l; document.title = T._t; $('meta[name=description]').content = T._d; for (const e of $$('[data-t]')) e.innerHTML = T[e.dataset.t] ?? EN[e.dataset.t]; for (const b of $$('.lg button')) b.setAttribute('aria-pressed', b.dataset.l === l);
   for (const li of $$('#songs li')) { const s = chansons[+li.dataset.i]; li.querySelector('span').textContent = `${l === 'fr' ? s.gf : s.g}, ${s.d}`; li.querySelector('button').setAttribute('aria-label', T.ecoute(s.t)); const a = li.querySelector('a'); a.textContent = T.j_s; a.setAttribute('aria-label', T.jouer_s(s.t)); }
-  if (choix) try { localStorage.setItem('larsen.site', l); const j = JSON.parse(localStorage.getItem(CLE) || '{}'); j.lang = l; localStorage.setItem(CLE, JSON.stringify(j)); } catch {}
+  for (const e of $$('[data-label]')) e.setAttribute('aria-label', T[e.dataset.label]);
+  $('meta[property="og:title"]').content = 'Larsen 3.1.1 · ' + (l === 'fr' ? 'Précision' : 'Precision');
+  $('meta[property="og:description"]').content = T._d;
+  $('meta[property="og:image"]').content = 'https://trixxlab.github.io/Larsen/media/v311/concert-' + l + '.jpg';
+  editeur.src = chemin('editor');
+  editeur.alt = T.pictures.editor[0];
+  montrer(indice);
+  if (choix) {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', l);
+    history.replaceState(history.state, '', u);
+    try { localStorage.setItem('larsen.site', l); } catch {}
+    retenirLangue(l);
+  }
 }
-for (const b of $$('.lg button')) b.onclick = () => langue(b.dataset.l, true); langue(L);
+for (const b of $$('.lg button')) b.onclick = () => langue(b.dataset.l, true);
+langue(L);
+if (explicite === L) retenirLangue(L);
 
 // ─── vidéos : elles ne tournent que lorsqu'on les voit ───
 const joue = v => { if (!calme) v.play().catch(() => {}); };
@@ -20,17 +93,18 @@ const vu = new IntersectionObserver(l => { for (const { target: v, isIntersectin
 // ─── le film, avec le son ───
 const film = $('#film'), fv = film.querySelector('video');
 function ouvre() { quitte(); taire(); R?.stop(); fv.src ||= 'play/menu/ouverture.mp4'; film.hidden = false; $('#hero').pause(); scrollTo({ top: 0, behavior: 'instant' }); fv.currentTime = 0; fv.play().catch(() => {}); film.querySelector('.x').focus({ preventScroll: true }); }
-function ferme() { if (film.hidden) return; fv.pause(); film.hidden = true; joue($('#hero')); if (location.hash === '#film') history.replaceState(null, '', location.pathname); $('.film').focus({ preventScroll: true }); }
+function ferme() { if (film.hidden) return; fv.pause(); film.hidden = true; joue($('#hero')); if (location.hash === '#film') history.replaceState(null, '', location.pathname + location.search); $('.film').focus({ preventScroll: true }); }
 $('.film').onclick = ouvre; film.querySelector('.x').onclick = ferme; fv.onended = ferme;
 
 // ─── le jeu, dans la page ─── il prend la place de l'affiche ; quitter rend la page telle qu'elle était
 const scene = $('#scene'), boite = scene.querySelector('.cadre'); let cadre = null, dou = null;
 function entre(id, lien) {
+  retenirLangue(L);
   ferme(); taire(); R?.stop(); dou = lien || null; $('#hero').pause(); scene.hidden = false; document.body.classList.add('joue'); $('#top').scrollTop = 0; $('#top').scrollIntoView({ block: 'start', behavior: 'instant' }); if (cadre) sort();
-  cadre = document.createElement('iframe'); cadre.title = 'Larsen'; cadre.allow = 'autoplay; fullscreen; gamepad; screen-wake-lock; keyboard-lock'; cadre.allowFullscreen = true; cadre.src = 'play/#site' + (id ? '/' + id : ''); boite.append(cadre); boite.classList.remove('pret'); if (!/^#play/.test(location.hash)) history.pushState({ jeu: 1 }, '', '#play' + (id ? '/' + id : ''));
+  cadre = document.createElement('iframe'); cadre.title = L === 'fr' ? 'Jouer à Larsen' : 'Play Larsen'; cadre.allow = 'autoplay; gamepad; screen-wake-lock'; cadre.allowFullscreen = true; cadre.src = 'play/#site' + (id ? '/' + id : ''); boite.append(cadre); boite.classList.remove('pret'); if (!/^#play/.test(location.hash)) history.pushState({ jeu: 1 }, '', '#play' + (id ? '/' + id : ''));
 }
 const sort = () => { cadre?.remove(); cadre = null; }, dire = m => cadre?.contentWindow?.postMessage(m, location.origin);
-function quitte(pop) { if (scene.hidden) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); sort(); scene.hidden = true; document.body.classList.remove('joue'); joue($('#hero')); if (!pop && /^#play/.test(location.hash)) history.replaceState(null, '', location.pathname); (dou || $('.jouer')).focus({ preventScroll: true }); dou?.scrollIntoView({ block: 'center', behavior: 'instant' }); dou = null; }
+function quitte(pop) { if (scene.hidden) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); sort(); scene.hidden = true; document.body.classList.remove('joue'); joue($('#hero')); if (!pop && /^#play/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); (dou || $('.jouer')).focus({ preventScroll: true }); dou?.scrollIntoView({ block: 'center', behavior: 'instant' }); dou = null; }
 addEventListener('message', e => { if (e.origin === location.origin && e.data === 'larsen:pret' && cadre) { boite.classList.add('pret'); cadre.contentWindow.focus({ preventScroll: true }); $('#top').scrollIntoView({ block: 'start', behavior: 'instant' }); } }); addEventListener('popstate', () => { if (!/^#play/.test(location.hash)) { quitte(true); if (location.hash === '#film') ouvre(); else ferme(); } else if (scene.hidden) entre(location.hash.split('/')[1]); });
 document.addEventListener('click', e => { const a = e.target.closest('a.jouer'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); entre(a.dataset.s, a); });
 scene.querySelector('.x').onclick = () => quitte(); scene.querySelector('.pe').onclick = () => { (cadre?.requestFullscreen ? cadre : boite).requestFullscreen?.({ navigationUI: 'hide' }).then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => {}); cadre?.contentWindow?.focus(); };
@@ -55,7 +129,7 @@ new IntersectionObserver(l => { vis = l.at(-1).isIntersecting; vis ? joue(decor)
 async function lance() { taire(); const r = await charge(); if (!r) return; fin.hidden = true; jeu.children[0].textContent = '0'; jeu.children[1].textContent = ''; jeu.hidden = false; S.classList.add('on'); S.scrollIntoView({ block: 'center', behavior: calme ? 'instant' : 'smooth' }); decor.play().catch(() => {}); await r.jouer(); c.focus?.(); document.activeElement?.blur?.(); }
 S.querySelector('.go').onclick = S.querySelector('.re').onclick = lance; jeu.querySelector('button').onclick = () => { R.stop(); arret(); };
 const TOUCHES = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3, F1: 0, F2: 1, F3: 2, F4: 3, KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
-addEventListener('keydown', e => { if (!scene.hidden && document.activeElement === cadre) return; if (e.key === 'Escape') { ferme(); if (R?.etat === 'jeu') { R.stop(); arret(); } else if (!fin.hidden) { fin.hidden = true; arret(); } return; } const l = TOUCHES[e.code]; if (l == null || R?.etat !== 'jeu' || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!e.repeat) R.appuie(l, e.timeStamp); });
+addEventListener('keydown', e => { if (!scene.hidden && document.activeElement === cadre) return; if (zoom.open) return; if (e.key === 'Escape') { ferme(); if (R?.etat === 'jeu') { R.stop(); arret(); } else if (!fin.hidden) { fin.hidden = true; arret(); } return; } const l = TOUCHES[e.code]; if (l == null || R?.etat !== 'jeu' || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!e.repeat) R.appuie(l, e.timeStamp); });
 addEventListener('keyup', e => { const l = TOUCHES[e.code]; if (l != null) R?.lache(l); });
 const doigts = new Map(); c.addEventListener('pointerdown', e => { if (!R) return; if (R.etat !== 'jeu') { if (fin.hidden) lance(); return; } const l = R.corde(e.clientX); doigts.set(e.pointerId, l); R.appuie(l, e.timeStamp); }); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { const l = doigts.get(e.pointerId); if (l != null) { doigts.delete(e.pointerId); R?.lache(l); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { taire(); if (R?.etat === 'jeu') { R.stop(); arret(); } } });

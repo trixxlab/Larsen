@@ -1,124 +1,109 @@
-# Larsen
+# Larsen 3.1.1 · Précision
 
 [English](README.md) · **Français**
 
-Un jeu de rythme metal, libre et gratuit, pour PC et téléphone. Un coq furieux en haut-de-forme tient la guitare, un groupe masqué l'accompagne, et n'importe quel morceau que tu possèdes peut devenir jouable.
+Prends la guitare solo dans un groupe de metal mené par un coq en haut-de-forme. Larsen est un jeu de rythme libre et gratuit pour ordinateur et téléphone. Pars en tournée avec douze morceaux originaux ou transforme tes MP3 en partitions jouables.
 
-[![Quelques secondes du film d'ouverture : le coq sur scène lève sa guitare](images/film.webp)](https://trixxlab.github.io/Larsen/#film)
+**[Jouer dans le navigateur](https://trixxlab.github.io/Larsen/?lang=fr#play) · [Télécharger le ZIP Windows 64 bits · 298,5 Mio](https://github.com/trixxlab/Larsen/releases/download/v3.1.1/Larsen-Windows.zip)**
 
-### [▶ Jouer dans le navigateur](https://trixxlab.github.io/Larsen/play/) · [Site](https://trixxlab.github.io/Larsen/) · [Voir le film avec le son](https://trixxlab.github.io/Larsen/#film)
+[![Coq’n’Roll joue La Comète écarlate sur un manche à cinq frettes devant un dragon d’os](site/public/media/v311/concert-fr.jpg)](https://trixxlab.github.io/Larsen/?lang=fr#play)
 
-![Le coq joue La Comète écarlate sur un manche à cinq frettes](images/concert.jpg)
+[Site](https://trixxlab.github.io/Larsen/?lang=fr) · [Voir le film d’ouverture](https://trixxlab.github.io/Larsen/?lang=fr#film) · [Notes de version et empreinte du ZIP](https://github.com/trixxlab/Larsen/releases/tag/v3.1.1) · [Historique des versions](CHANGELOG.md)
 
-| Accueil | Battle |
+> **Attention aux lumières vives.** Les concerts contiennent des flashs et des lumières clignotantes. Pour les atténuer, active **Réglages → Image → Réduire les flashs et les secousses**.
+
+## Commencer à jouer
+
+La version navigateur se joue sur ordinateur ou téléphone sans installation. Sous Windows, extrais **tout le contenu** de [Larsen-Windows.zip](https://github.com/trixxlab/Larsen/releases/download/v3.1.1/Larsen-Windows.zip) puis lance `Larsen.exe`. Le jeu retrouve les profils Windows de Larsen et de Larsen 2 avec leurs scores, réglages et morceaux. Au premier lancement, l’application utilise le français si ton système est en français et l’anglais dans les autres cas. Les boutons **EN / FR** de l’accueil permettent de changer de langue.
+
+| Commande | Frettes | Gratter | Fureur |
+|---|---|---|---|
+| Clavier | F1 à F5 ou 1 à 5 | Entrée | Espace |
+| Manette | A B Y X LB | Croix haut ou bas | Select |
+| Guitare Xbox 360 filaire | Boutons du manche | Barre de grattage | Inclinaison ou Back |
+| Écran tactile | Touche la corde à l’arrivée de la note | Automatique | Touche Fureur ou active le glissé vers le haut |
+
+Tiens la frette puis gratte. Pour une suite de notes à dessus blanc, gratte la première puis change de frette pour les suivantes. Tu peux réattribuer les touches, jouer sans gratter, inverser le manche pour les gauchers et régler l’assistance au calage.
+
+Sous Windows, branche ta guitare Xbox 360 filaire en USB. Pour un autre modèle, essaie **Réglages → Commandes → Régler ma guitare pas à pas**. La prise en charge des guitares, vibrato et inclinaison compris, a uniquement été testée en simulation. En cas de problème, [indique-nous le modèle](https://github.com/trixxlab/Larsen/issues/new).
+
+## Nouveautés de la 3.1.1
+
+| Quatre tournées de trois concerts | Carrière au Club |
 |---|---|
-| ![Écran d'accueil](images/title.jpg) | ![Deux manches, le coq contre Pieuvra Diva](images/battle.jpg) |
-| **Éditeur de partition** | **Loge** |
-| ![Éditeur de partition](images/editor.jpg) | ![Loge](images/dressing-room.jpg) |
+| ![Les trois morceaux de la tournée Haute tension, la difficulté et la progression](site/public/media/v311/tour-fr.jpg) | ![L’onglet Carrière du Club présente dix épreuves par morceau](site/public/media/v311/club-fr.jpg) |
+| **Duel contre Pieuvra Diva** | **Partitions automatiques** |
+| ![Deux manches côte à côte en mode Battle contre Pieuvra Diva](site/public/media/v311/battle-fr.jpg) | ![Comparaison des partitions automatiques de Marteau-Pilon](site/public/media/v311/precision-fr.jpg) |
 
-> **Attention, lumières vives.** Les concerts contiennent des flashs et des lumières clignotantes. Réglages, Image, « Réduire les flashs et les secousses » les adoucit.
+- **Pars en tournée.** Décroche neuf médiators sur quinze pour remplir ton contrat. Reprends à la date suivante avec ton score et tes médiators enregistrés pour chaque instrument et chaque difficulté.
+- **Entre au Club.** Fixe un objectif, choisis un passage et combine dix arrangements avec dix règles. Essaie un Sprint de 25 secondes ou défie un ami à tour de rôle sur le même instrument. Le Club tient ses propres records.
+- **Travaille les dix secondes les plus difficiles.** Le bilan repère le passage où tu as perdu le plus de précision. Joue-le en boucle à 50–100 % de la vitesse sans changer la hauteur, fixe une cible et laisse le tempo s’adapter. En concert solo, mets le jeu en pause et choisis **Répéter ici**.
+- **Regarde les musiciens se répondre.** Les guitaristes préparent leurs démanchés, le batteur suit les cymbales en mouvement et la foule tape des mains en rythme. Les instruments, l’éclairage et la forme des notes ont été retravaillés pour mieux lire la scène et le manche.
+- **Écoute ton décalage.** Choisis le profil Scène, Casque, Téléphone ou Nuit. Des repères sonores facultatifs distinguent l’avance du retard. L’écoute de la guitare seule demande des pistes séparées.
+- **Prends ta revanche.** En duel, les deux manettes fonctionnent désormais indépendamment. Le calcul des tenues, des primes de solo et des scores de fin de manche gagne aussi en précision.
 
-## Jouer
+Choisis parmi huit guitaristes, sept décors et quatre difficultés. Joue le concert du jour, affronte sept rivaux virtuels ou un ami sur le même écran, signe le mur des records et débloque des accessoires grâce aux 54 hauts faits. Les mouvements de caméra, les effets du public et les vibrations se désactivent séparément.
 
-**Dans le navigateur :** [trixxlab.github.io/Larsen/play](https://trixxlab.github.io/Larsen/play/), sur PC ou téléphone. Rien à installer.
+## Transformer ta musique en partition
 
-**Windows :** télécharge `Larsen-Windows.zip` dans la [dernière version](../../releases/latest), extrais-le et lance `Larsen.exe`. Rien à installer.
+1. Choisis **Ajouter ma musique** et ouvre un fichier MP3, WAV, OGG, FLAC ou M4A que tu as le droit d’utiliser. Larsen prépare quatre niveaux de difficulté sur ton appareil. L’audio reste local. La recherche facultative de pochettes envoie le titre et le nom du groupe à MusicBrainz.
+2. Ouvre **Partition** et compare **Précision**, **Scène** et **Live** quand ces profils sont disponibles. Pour reprendre un ancien import automatique, choisis **Analyser avec le nouveau modèle**. Les corrections manuelles gardent la priorité et les partitions de la communauté restent intactes.
+3. **Précision** filtre les notes parasites. Le verrou des rafales est actif par défaut. Il préserve les attaques que Scène place à 110 ms ou moins d’une autre, avant simplification par difficulté. Il peut aussi conserver quelques notes indésirables. Quand le verrou change le résultat, tu peux le désactiver pour ce morceau.
 
-> **Un écran bleu « Windows a protégé votre ordinateur » ?** Windows l'affiche pour les programmes sans signature payante et encore peu téléchargés. Cela ne veut pas dire qu'un virus a été trouvé.
-> - Pour lancer le jeu : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
-> - Pour éviter cet écran : avant d'extraire, clic droit sur le zip, **Propriétés**, coche **Débloquer**, puis **OK**.
-> - Ne télécharge Larsen que depuis cette page. Si tu préfères ne pas lancer le `.exe`, démarre le jeu depuis le code, comme expliqué plus bas.
+Précision a bénéficié de 100 passes d’entraînement supplémentaires. Les [notes sur les modèles](apprentissage/README.md) expliquent les mesures et leurs limites. La détection reste délicate quand plusieurs instruments se superposent. Dans l’éditeur, sélectionne un passage, écoute-le en boucle, corrige les notes et essaie le résultat. L’annulation et le collage sur la grille fonctionnent aussi sur les morceaux du jeu.
 
-**Depuis le code** (tout système, avec [Node.js](https://nodejs.org) 22 ou plus) :
+![Éditeur de partition de Marteau-Pilon avec la forme d’onde et les notes sur la grille temporelle](site/public/media/v311/editor-fr.jpg)
 
-```
-npm install
+Tu peux aussi charger une partition de la communauté depuis un fichier `.chart`, `.mid`, `.zip`, `.sng` ou un dossier. Larsen la recale sur ton enregistrement et complète les difficultés manquantes. Les paquets exportés pour [Clone Hero](https://clonehero.net) ou [YARG](https://yarg.in) contiennent l’audio. Partage uniquement les musiques que tu as le droit de diffuser.
+
+## Lancer le jeu depuis le code
+
+Avec [Node.js](https://nodejs.org/fr) 22.12 ou une version ultérieure, lance ces commandes à la racine du projet.
+
+```sh
+npm ci
 npm run dev
 ```
 
-Ouvre ensuite l'adresse affichée. Ajoute `-- --host` pour y accéder depuis un téléphone sur le même Wi-Fi.
-
-Le jeu démarre en anglais. Le bouton FR de l'accueil le passe en français.
-
-### Commandes
-
-| | Frettes | Gratter | Fureur |
-|---|---|---|---|
-| Clavier | F1 à F5, ou 1 à 5 | Entrée | Espace |
-| Guitare Xbox 360 filaire | boutons du manche | barre de grattage | lever le manche, ou Back |
-| Manette | A B Y X LB | croix haut ou bas | Select |
-| Téléphone | toucher la corde quand la note atteint le médiator | | toucher le bouton Fureur |
-
-Tiens la frette, puis gratte. Les notes à dessus blanc passent sans gratter. Toutes les touches se changent, un mode « touches directes » se joue sans gratter du tout, et le manche s'inverse pour les gauchers.
-
-### Guitares
-
-Branche une guitare Xbox 360 filaire en USB : sous Windows, le jeu la reconnaît, avec son vibrato et son capteur d'inclinaison. Pour une autre guitare, passe par Réglages, Commandes, « Régler ma guitare pas à pas ».
-
-Cette prise en charge suit la documentation publique des manettes et n'a été testée qu'avec des guitares simulées. Si la tienne se comporte mal, ouvre un ticket en donnant son modèle.
-
-## Ce qu'il y a dedans
-
-- **Douze morceaux originaux** de 3 à 4 min 30, sept décors, quatre difficultés, et une piste qui accélère quand la musique accélère.
-- **Battle :** tire la foule de ton côté, contre sept rivaux ou un deuxième joueur sur le même écran.
-- **Scores signés :** inscris ton nom au mur des records après un concert.
-- **Un éditeur de partition** pour tous les morceaux, livrés ou importés, avec annuler, copier-coller et « Essayer d'ici ».
-- **Un public qui a des avis :** il brandit des pancartes à ton nom, mais joue assez mal et des objets volent vers la scène. Les deux se coupent.
-- **Concert du jour :** un morceau et un défi par jour, avec une série à tenir, un prochain objectif après chaque concert et une affiche à garder.
-- **Un programme** qui se trie et se fouille, avec une courbe qui montre l'intensité de chaque morceau.
-- **Répétition** de 50 à 100 % de la vitesse sans changer la hauteur, défis, 54 hauts faits, huit guitaristes à habiller. Tout ce qui se débloque est cosmétique.
-- **Un calage que tu maîtrises :** le jeu peut suivre ton retard, le suivre pendant le morceau seulement, ou ne jamais s'ajuster.
-- Les effets de scène, comme les mouvements de caméra, les mains du public ou les vibrations, se coupent un par un.
-
-## Ta musique
-
-[Méthode et limites des modèles](apprentissage/README.md)
-
-« Ajouter ma musique » écoute des fichiers MP3, WAV, OGG, FLAC ou M4A et écrit seul les quatre partitions, sur ton appareil. Rien n'est envoyé. N'ajoute que des musiques que tu as le droit d'utiliser.
-
-Dans **Partition**, compare les profils **Précision**, **Scène** et **Live** disponibles. Précision filtre les notes parasites. Le verrou des rafales préserve par défaut les attaques que Scène place à 110 ms ou moins d’une autre, avant simplification par difficulté. Pour un ancien import automatique, choisis **Analyser avec le nouveau modèle**. Les corrections manuelles restent prioritaires.
-
-**Mesures de la version 3.1.0.** Ces résultats concernent le moteur précédent, évalué sur deux titres de metal avec des partitions manuelles et une tolérance de 45 ms.
-
-| | Notes écrites réellement jouées | Notes jouées retrouvées |
-|---|---|---|
-| Power metal rapide, Normal | 85 % | |
-| Power metal rapide, Expert | 84 % | 72 % |
-| Long instrumental, Normal | 76 % | |
-| Long instrumental, Expert | 72 % | 75 % |
-
-Il réussit le mieux les guitares rythmiques nettes, et le moins bien les passages où plusieurs guitares, une basse et des claviers se partagent la mélodie, ou les morceaux sans guitare. Pour une partition exacte :
-
-- charge une partition de la communauté (`.chart`, `.mid`, `.zip`, `.sng` ou un dossier entier) sur ton morceau : le jeu la recale sur ton enregistrement et écrit les difficultés absentes ;
-- ou corrige les notes toi-même dans l'éditeur.
-
-Les partitions s'exportent vers [Clone Hero](https://clonehero.net) et [YARG](https://yarg.in). Un paquet exporté contient la musique elle-même : ne le partage pas si elle n'est pas à toi.
-
-## Fabriquer le jeu
+Ouvre l’adresse affichée dans le terminal. Utilise `npm run dev -- --host` pour faire un essai sur un téléphone connecté au même réseau Wi-Fi de confiance.
 
 | Commande | Résultat |
 |---|---|
-| `npm test` | Exécuter les tests du jeu et de l’analyse musicale |
-| `npm run build` | `dist/`, un site statique à héberger où tu veux |
-| `npm run windows` | `dist-app/Larsen-Windows.zip`, à partir de la version officielle d'Electron (empreinte vérifiée) |
-| `npm run site` | `_site/`, le site (`site/`) avec la version navigateur du jeu dans `play/` |
-| `npm run audio` | rejoue les douze morceaux (quelques minutes, avec `ffmpeg`) |
+| `npm test` | Lancer les tests du jeu, du rendu, du son et de l’analyse musicale |
+| `npm run build` | Construire le jeu pour navigateur dans `dist/` |
+| `npm run windows` | Créer `dist-app/Larsen-Windows.zip` à partir de l’archive officielle d’Electron après vérification de son empreinte |
+| `npm run site` | Construire le site dans `_site/` avec le jeu dans `_site/play/` |
+| `npm run audio` | Recréer les douze morceaux avec FFmpeg |
 
-Le plan du code est dans le [README anglais](README.md#code-map).
+## Plan du code
+
+| Chemin | Rôle |
+|---|---|
+| `src/main.js`, `src/game.js`, `src/guitar.js`, `src/duel.js` | Écrans, calcul du score, guitare à cinq frettes et duels |
+| `src/input.js`, `src/manette.js` | Clavier, tactile, manettes et guitares |
+| `src/tour.js`, `src/club.js`, `src/trainer.js`, `src/reprise.js` | Tournées, défis, répétitions et sélection des riffs |
+| `src/analyse.js`, `src/adaptateur.js`, `src/precision.js`, `apprentissage/` | Analyse audio, Scène, Précision et outils d’entraînement |
+| `src/charts.js`, `src/editeur.js`, `src/export.js` | Partitions de la communauté, éditeur et export |
+| `src/stage.js`, `src/highway.js`, `src/gestes.js`, `src/danse.js`, `src/tonnerre.js` | Scène, manche, gestes et déplacements des musiciens, batterie |
+| `src/audio.js`, `src/regie.js`, `src/bruitages.js`, `studio/` | Lecture, mixage, effets, partitions et synthétiseur |
+| `src/jour.js`, `src/affiche.js`, `src/hauts.js`, `src/palmares.js` | Concert du jour, affiches, hauts faits et records |
+| `src/i18n.js`, `src/en.js`, `site/fr.js` | Traductions du jeu et du site |
+| `blender/`, `public/models/` | Sources et scripts Blender, modèles du jeu |
+| `app/`, `site/`, `tests/` | Application Windows, site avec riff jouable, tests automatisés |
 
 ## Participer
 
-Bugs, traductions, retours sur les guitares et contributions sont les bienvenus. Ne joins jamais de musique protégée ni de partition d'un titre du commerce.
+[Signale un bug](https://github.com/trixxlab/Larsen/issues/new), propose une traduction ou soumets une modification du code. Les commentaires du code sont en français. Ne joins jamais de musique protégée ni de partition d’un titre du commerce à un signalement ou à une contribution.
 
 ## Licences
 
-| Quoi | Licence |
+| Contenu | Licence |
 |---|---|
 | Code | [MIT](LICENSE) |
-| Douze morceaux, partitions, modèles, décors, pochettes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr), en citant « Larsen, trixxlab » |
-| Trois musiques du menu et film d'ouverture (`public/menu/`) | © 2026 trixxlab, tous droits réservés. Partagés avec le jeu uniquement |
-| Code et polices d'autres auteurs | [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) |
+| Douze morceaux, partitions, modèles, décors et pochettes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) en citant « Larsen, trixxlab » |
+| Trois musiques du menu, film d’ouverture et ses extraits | © 2026 trixxlab, tous droits réservés. Partage uniquement avec le jeu non modifié |
+| Code et polices d’autres auteurs | [Mentions des tiers](THIRD-PARTY-NOTICES.txt) |
 
-Le détail, et les crédits des recueils de sons qui ont servi à entraîner l'oreille, sont dans [LICENCE-musiques-et-modeles.txt](LICENCE-musiques-et-modeles.txt). Le jeu a été réalisé avec l'aide d'outils d'intelligence artificielle.
+Consulte les [crédits des musiques, des modèles et de l’entraînement](LICENCE-musiques-et-modeles.txt) pour les détails. Le code, les musiques, les images et les modèles ont été réalisés avec l’aide d’outils d’intelligence artificielle.
 
-Larsen est un projet indépendant, ni affilié à, ni approuvé par Activision (Guitar Hero), Harmonix (Rock Band), Microsoft (Xbox), Clone Hero, YARG ou MetaBrainz. Aucun titre ni aucune partition du commerce n'est livré avec le jeu.
+Larsen est un projet indépendant. Activision (Guitar Hero), Harmonix (Rock Band), Microsoft (Xbox), Clone Hero, YARG et MetaBrainz ne lui sont pas affiliés et ne le soutiennent pas officiellement. Le jeu ne contient aucun enregistrement ni aucune partition du commerce.

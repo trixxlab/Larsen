@@ -1,141 +1,109 @@
-# Larsen
+# Larsen 3.1.1 · Precision
 
 **English** · [Français](README.fr.md)
 
-A free, open-source metal rhythm game for PC and phones. A furious rooster in a top hat plays lead guitar, a masked band plays along, and any song you own can become a playable track.
+Play lead guitar in a metal band fronted by a rooster in a top hat. Larsen is a free, open-source rhythm game for computers and phones. Take twelve original songs on tour or turn your own MP3s into playable charts.
 
-[![A few seconds of the opening film: the rooster on stage, raising his guitar](images/film.webp)](https://trixxlab.github.io/Larsen/#film)
+**[Play in your browser](https://trixxlab.github.io/Larsen/?lang=en#play) · [Download the Windows x64 ZIP · 298.5 MiB](https://github.com/trixxlab/Larsen/releases/download/v3.1.1/Larsen-Windows.zip)**
 
-### [▶ Play in your browser](https://trixxlab.github.io/Larsen/play/) · [Website](https://trixxlab.github.io/Larsen/) · [Watch the film with sound](https://trixxlab.github.io/Larsen/#film)
+[![Coq’n’Roll plays La Comète écarlate on a five-fret highway in front of a bone dragon](site/public/media/v311/concert-en.jpg)](https://trixxlab.github.io/Larsen/?lang=en#play)
 
-![The rooster playing La Comète écarlate on a five-fret highway](images/concert.jpg)
+[Website](https://trixxlab.github.io/Larsen/?lang=en) · [Watch the opening film](https://trixxlab.github.io/Larsen/?lang=en#film) · [Release notes and ZIP checksum](https://github.com/trixxlab/Larsen/releases/tag/v3.1.1) · [Version history](CHANGELOG.md)
 
-| Title screen | Battle |
+> **Photosensitivity warning.** Shows contain flashing lights. To soften them, turn on **Settings → Picture → Reduce flashes and shaking**.
+
+## Start playing
+
+The browser version runs on a computer or phone without installation. On Windows, extract **all** of [Larsen-Windows.zip](https://github.com/trixxlab/Larsen/releases/download/v3.1.1/Larsen-Windows.zip) and run `Larsen.exe`. The app recognises existing Larsen and Larsen 2 Windows profiles, including scores, settings and songs. The Windows app initially follows your system language, using English unless it detects French. Use **EN / FR** on the title screen to change it.
+
+| Controller | Frets | Strum | Fury |
+|---|---|---|---|
+| Keyboard | F1–F5 or 1–5 | Enter | Space |
+| Gamepad | A B Y X LB | D-pad up or down | Select |
+| Wired Xbox 360 guitar | Fret buttons | Strum bar | Tilt or Back |
+| Touchscreen | Tap the string as the note lands | Automatic | Tap Fury or enable swipe up |
+
+Hold the fret, then strum. For a chain of white-topped notes, strum the first and change frets for the rest. You can remap the keys, play without strumming, mirror the highway for left-handed play and adjust timing assistance.
+
+On Windows, plug a wired Xbox 360 guitar into USB. For other models, try **Settings → Controls → Set up my guitar step by step**. Guitar support, including whammy and tilt, has only been tested with simulated devices. If you have trouble, [tell us the model](https://github.com/trixxlab/Larsen/issues/new).
+
+## What’s new in 3.1.1
+
+| Four tours, three shows each | Club career |
 |---|---|
-| ![Title screen](images/title.jpg) | ![Two highways, rooster against Octo Diva](images/battle.jpg) |
-| **Chart editor** | **Dressing room** |
-| ![Chart editor](images/editor.jpg) | ![Dressing room](images/dressing-room.jpg) |
+| ![The High voltage tour with its three songs, difficulty and progress](site/public/media/v311/tour-en.jpg) | ![The Career tab in the Club offers ten challenges per song](site/public/media/v311/club-en.jpg) |
+| **Battle against Octo Diva** | **Automatic charts** |
+| ![Two note highways side by side in a battle against Octo Diva](site/public/media/v311/battle-en.jpg) | ![Automatic chart comparison for Marteau-Pilon](site/public/media/v311/precision-en.jpg) |
 
-> **Photosensitivity warning.** The concerts contain flashes and blinking lights. Settings, Picture, "Reduce flashes and shaking" softens them.
+- **Take the band on tour.** Earn nine of the fifteen possible picks to fulfil your contract. Resume at the next show with your score and picks saved separately for each instrument and difficulty.
+- **Try the Club.** Set a goal, pick a passage and mix ten arrangements with ten rules. Try a 25-second Sprint, or pass one instrument between two players. Club records stay separate from solo scores.
+- **Practise the hardest ten seconds.** The results screen finds the passage where you lost the most accuracy. Loop it at 50–100% speed without changing pitch, set a target and let the tempo adapt. During a solo show, pause and choose **Practice here**.
+- **Watch the band trade solos.** The guitarists anticipate fret changes, the drummer follows moving cymbals and the crowd claps on the beat. Updated instruments, lighting and note shapes make the stage and highway easier to read.
+- **Hear your timing.** Choose Stage, Headphones, Phone or Night. Optional cues distinguish early and late hits. Listening to the guitar alone requires separate audio tracks.
+- **Try a rematch.** Battles now handle two controllers independently. Sustains, solo bonuses and final scores also have more precise timing and scoring rules.
 
-## Play
+Choose from eight guitarists, seven stages and four difficulties. Play the daily gig, challenge seven computer rivals or a friend on the same screen, sign the record board and unlock cosmetics through 54 achievements. You can switch off camera moves, crowd effects and controller rumble independently.
 
-**In your browser:** [trixxlab.github.io/Larsen/play](https://trixxlab.github.io/Larsen/play/), on a PC or a phone. Nothing to install.
+## Turn your music into a chart
 
-**Windows:** download `Larsen-Windows.zip` from the [latest release](../../releases/latest), extract it and run `Larsen.exe`. There is nothing to install.
+1. Choose **Add my music** and open an MP3, WAV, OGG, FLAC or M4A file you have the right to use. Larsen builds four difficulties on your device. Your audio stays local. Optional cover searches send the title and band name to MusicBrainz.
+2. Open **Chart** and compare **Precision**, **Stage** and **Live** where available. To revisit an older automatic import, select **Analyse with the new model**. Manual edits take priority and community charts are left alone.
+3. **Precision** filters stray notes. The fast-run lock is on by default. It preserves Stage attacks within 110 ms of another attack before the chart is simplified for difficulty. This can keep some unwanted notes too. When the lock changes the result, you can toggle it for that song.
 
-> **Blue "Windows protected your PC" screen?** Windows shows it for programs that carry no paid signature and that few people have downloaded yet. It does not mean a virus was found.
-> - To start the game: click **More info**, then **Run anyway**.
-> - To avoid the screen: before extracting, right-click the zip, choose **Properties**, tick **Unblock**, then **OK**.
-> - Only download Larsen from this page. If you would rather not run the `.exe`, start the game from source, as shown below.
+Precision was trained for 100 additional passes. The [model notes](apprentissage/README.md) explain the evaluation and its limits. Overlapping instruments can still confuse the detector. In the editor, select a passage, loop it, correct notes and try the result. Undo and grid-aware paste also work on the built-in songs.
 
-**From source** (any system, needs [Node.js](https://nodejs.org) 22 or later):
+![Marteau-Pilon in the chart editor with the waveform and notes on a timing grid](site/public/media/v311/editor-en.jpg)
 
-```
-npm install
+You can also load a community chart from a `.chart`, `.mid`, `.zip`, `.sng` or a folder. Larsen aligns it to your recording and fills in missing difficulties. Packages exported for [Clone Hero](https://clonehero.net) or [YARG](https://yarg.in) include the audio. Only share music you have permission to distribute.
+
+## Build from source
+
+With [Node.js](https://nodejs.org/en) 22.12 or later, run these commands from the project root.
+
+```sh
+npm ci
 npm run dev
 ```
 
-Then open the address shown. Add `-- --host` to reach it from a phone on the same Wi-Fi.
-
-The game starts in English. The FR button on the title screen switches it to French.
-
-### Controls
-
-| | Frets | Strum | Fury |
-|---|---|---|---|
-| Keyboard | F1 to F5, or 1 to 5 | Enter | Space |
-| Wired Xbox 360 guitar | fret buttons | strum bar | tilt the guitar, or Back |
-| Gamepad | A B Y X LB | D-pad up or down | Select |
-| Phone | tap the string when the note reaches the pick | | tap the Fury button |
-
-Hold the fret, then strum. Notes with a white top play without strumming. Every key can be changed, a direct-keys mode plays without strumming at all, and the highway can be mirrored for left-handed players.
-
-### Guitars
-
-Plug a wired Xbox 360 guitar into a USB port: on Windows the game recognises it, with its whammy bar and tilt sensor. For any other guitar, use Settings, Controls, "Set up my guitar step by step".
-
-This support follows the public documentation of the controllers and was tested with simulated guitars only. If yours misbehaves, please open an issue and say which model it is.
-
-## What is in it
-
-- **Twelve original songs** of 3 to 4 min 30, seven stages, four difficulties, and a highway that speeds up when the music does.
-- **Battle:** pull the crowd to your side, against seven computer rivals or a second player on the same screen.
-- **Signed scores:** put your name on the wall of records after a show.
-- **A chart editor** for every song, built-in or imported, with undo, copy and paste, and a "Try from here" button.
-- **A crowd with opinions:** fans hold up signs with your name, but play badly enough and things start flying at the stage. Both can be turned off.
-- **Gig of the day:** one song and one challenge a day, with a streak, a next goal after each show and a concert poster to keep.
-- **Set list** you can sort and search, with a curve that shows how intense each song gets.
-- **Practice** at 50 to 100 % speed without changing the pitch, challenges, 54 achievements, eight guitarists to dress up. Unlocks are cosmetic only.
-- **Timing you control:** the game can follow your timing, follow it during the song only, or never adjust.
-- Stage effects such as camera moves, crowd claps and controller vibration can each be turned off.
-
-## Your own music
-
-[Import models and limitations](apprentissage/README.md)
-
-"Add my music" listens to MP3, WAV, OGG, FLAC or M4A files and writes the four charts by itself, on your device. Nothing is uploaded. Only add music you have the right to use.
-
-Under **Chart**, compare the available **Precision**, **Stage** and **Live** profiles. Precision filters stray notes. By default the fast-run lock preserves Stage attacks within 110 ms of another attack before difficulty scaling. For older automatic charts, choose **Analyse with the new model**. Manual edits take priority.
-
-**Earlier benchmark (3.1.0).** These results cover the previous engine, evaluated on two metal songs against hand-written charts with a 45 ms tolerance.
-
-| | Notes in the chart that are really played | Played notes found |
-|---|---|---|
-| Fast power metal, Normal | 85 % | |
-| Fast power metal, Expert | 84 % | 72 % |
-| Long instrumental, Normal | 76 % | |
-| Long instrumental, Expert | 72 % | 75 % |
-
-It does best on clear rhythm guitar, and worst where several guitars, bass and keys share the lead, or when there is no guitar at all. When you want an exact chart:
-
-- load a community chart (`.chart`, `.mid`, `.zip`, `.sng` or a whole folder) on top of your song: the game lines it up with your recording and writes any missing difficulty;
-- or fix the notes yourself in the chart editor.
-
-Charts can be exported for [Clone Hero](https://clonehero.net) and [YARG](https://yarg.in). Exported packages contain the music itself: do not share one if the music is not yours.
-
-## Build
+Open the address printed in the terminal. Use `npm run dev -- --host` to test on a phone on the same trusted Wi-Fi network.
 
 | Command | Result |
 |---|---|
-| `npm test` | Run game and audio analysis tests |
-| `npm run build` | `dist/`, a static site to host anywhere |
-| `npm run windows` | `dist-app/Larsen-Windows.zip`, built on the official Electron release (checksum verified) |
-| `npm run site` | `_site/`, the website (`site/`) with the browser version of the game in `play/` |
-| `npm run audio` | renders the twelve songs again (a few minutes, needs `ffmpeg`) |
+| `npm test` | Run gameplay, graphics, sound and chart analysis tests |
+| `npm run build` | Build the browser game in `dist/` |
+| `npm run windows` | Build `dist-app/Larsen-Windows.zip` using the official Electron archive after verifying its checksum |
+| `npm run site` | Build the website in `_site/` with the game in `_site/play/` |
+| `npm run audio` | Render the twelve songs again with FFmpeg |
 
 ## Code map
 
 | Path | Role |
 |---|---|
-| `src/main.js` | Screens and game flow |
-| `src/game.js`, `guitar.js`, `duel.js` | Rules and score, five-fret guitar, battle |
-| `src/input.js`, `manette.js` | Keyboard, touch, gamepads and guitars |
-| `src/analyse.js`, `ears.js`, `net.js`, `weights.js`, `gpu.js` | Listening to a song: spectra, a small neural network (165,000 weights, CPU or WebGPU), tempo, charts for each difficulty |
-| `src/charts.js`, `export.js`, `editeur.js` | Community charts, export, chart editor |
-| `src/stage.js`, `band.js`, `public.js`, `pancartes.js`, `themes.js`, `dragon.js`, `highway.js`, `post.js` | Stage, musicians, crowd, fan signs, sets, bone dragon, highway, image effects |
-| `src/jour.js`, `affiche.js`, `hauts.js`, `palmares.js` | Gig of the day, concert poster, achievements, records |
-| `src/i18n.js`, `en.js` | Languages. French is the source text, `en.js` is the English table |
-| `studio/` | Song scores in text form, synthesiser, training of the listening network (`studio/train`), and `enveloppes.py`, which reads the menu music to move the speakers |
-| `blender/` | Models as `.blend` files, and the Python scripts that build them |
-| `app/` | Windows program |
-| `site/` | Website, with a playable riff that runs on the game's own code |
-
-Comments in the code are in French.
+| `src/main.js`, `src/game.js`, `src/guitar.js`, `src/duel.js` | Screens, scoring, five-fret guitar and battles |
+| `src/input.js`, `src/manette.js` | Keyboard, touch, gamepads and guitars |
+| `src/tour.js`, `src/club.js`, `src/trainer.js`, `src/reprise.js` | Tours, challenges, practice and riff selection |
+| `src/analyse.js`, `src/adaptateur.js`, `src/precision.js`, `apprentissage/` | Audio analysis, Stage, Precision and training tools |
+| `src/charts.js`, `src/editeur.js`, `src/export.js` | Community charts, editor and export |
+| `src/stage.js`, `src/highway.js`, `src/gestes.js`, `src/danse.js`, `src/tonnerre.js` | Stage, highway, musician gestures, movement and drums |
+| `src/audio.js`, `src/regie.js`, `src/bruitages.js`, `studio/` | Playback, mixer, effects, song scores and synthesiser |
+| `src/jour.js`, `src/affiche.js`, `src/hauts.js`, `src/palmares.js` | Daily gig, posters, achievements and records |
+| `src/i18n.js`, `src/en.js`, `site/fr.js` | Game and website translations |
+| `blender/`, `public/models/` | Blender sources and scripts, game models |
+| `app/`, `site/`, `tests/` | Windows app, website with a playable riff, automated tests |
 
 ## Contributing
 
-Bug reports, translations, guitar reports and pull requests are welcome. Never attach copyrighted songs or charts of commercial songs to an issue or a pull request.
+[Report a bug](https://github.com/trixxlab/Larsen/issues/new), suggest a translation or open a pull request. Code comments are in French. Never attach copyrighted songs or charts of commercial songs to an issue or a pull request.
 
 ## Licences
 
-| What | Licence |
+| Material | Licence |
 |---|---|
 | Code | [MIT](LICENSE) |
-| Twelve songs, charts, models, stages, cover art | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Larsen, trixxlab" |
-| Three menu tracks and the opening film (`public/menu/`), with the excerpts shown here and on the website | © 2026 trixxlab, all rights reserved. Shared with the game only |
-| Third-party code and fonts | [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) |
+| Twelve songs, charts, models, stages and cover art | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with credit to “Larsen, trixxlab” |
+| Three menu tracks, opening film and its excerpts | © 2026 trixxlab, all rights reserved. Shared only with the unmodified game |
+| Third-party code and fonts | [Third-party notices](THIRD-PARTY-NOTICES.txt) |
 
-Details, and credits for the sound collections used to train the listening network, are in [LICENCE-musiques-et-modeles.txt](LICENCE-musiques-et-modeles.txt). The game was made with the help of artificial intelligence tools.
+See [music, model and training credits](LICENCE-musiques-et-modeles.txt) for details. The code, music, images and models were made with the help of artificial intelligence tools.
 
-Larsen is an independent project. It is not affiliated with or endorsed by Activision (Guitar Hero), Harmonix (Rock Band), Microsoft (Xbox), Clone Hero, YARG or MetaBrainz. No commercial song or chart ships with the game.
+Larsen is an independent project. It is not affiliated with or endorsed by Activision (Guitar Hero), Harmonix (Rock Band), Microsoft (Xbox), Clone Hero, YARG or MetaBrainz. No commercial recording or chart ships with the game.
