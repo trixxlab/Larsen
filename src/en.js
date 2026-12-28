@@ -746,6 +746,8 @@ export default {
   'Réglages': 'Settings',
   'Image, son, commandes': 'Picture, sound, controls',
   'Crédits et mentions légales': 'Credits and legal',
+  'Journal des versions': 'Changelog',
+  'Journal des versions (lien externe)': 'Changelog (external link)',
   'Quitter': 'Quit',
   'Répéter': 'Practise',
   'Regarder le concert': 'Watch the concert',

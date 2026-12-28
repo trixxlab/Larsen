@@ -140,6 +140,45 @@ body:has(:is(#end,#dend).on) #haut :is(span,u,em){font-size:16px}
   #title nav .paire button::before{display:none}
 }
 /* 08. Hiérarchie des commandes, tranches en retrait et chevrons à droite */
+#changelog {
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;
+  background:var(--k);box-shadow:var(--liseret);color:var(--b);font:800 21px/1 var(--H);
+  text-decoration:none;white-space:nowrap;touch-action:manipulation;
+}
+#changelog svg {width:.82em;height:.82em;flex:none;fill:none;stroke:currentColor;stroke-width:2.5}
+#changelog:focus-visible {outline:3px solid currentColor;outline-offset:-5px}
+@media(hover:hover){#changelog:hover {background:var(--b);color:var(--k)}}
+@media(min-width:520px) and (max-width:1060px) and (min-aspect-ratio:11/10) {
+  #title .haut {flex-wrap:wrap;width:159px}
+  #lng {flex:1}
+  #changelog {width:100%;font-size:16px;padding:0 6px;gap:5px}
+  #title h1 span {font-size:min(14vw,23vh)}
+  #title h1 em {font-size:min(11vw,17vh)}
+}
+@media(max-aspect-ratio:11/10), (max-width:519px) {
+  /* Garder le bandeau dans le flux pour qu'il ne recouvre ni le coq ni Jouer. */
+  #title {padding-top:calc(16px + var(--st));justify-content:flex-start;overflow-y:auto}
+  #title .haut {position:static;align-self:flex-end;margin-bottom:auto;flex:none}
+  #title .col {flex:none;padding-top:clamp(46px,14vw,75px)}
+  #changelog {padding:0 6px;gap:5px;font-size:clamp(15px,4.6vw,21px)}
+}
+@media(max-width:400px) {
+  #lng {width:88px}
+  #title #fs {width:44px}
+}
+@media(max-aspect-ratio:11/10) and (max-height:780px), (max-width:519px) and (max-height:560px) {
+  #title {gap:9px}
+  #title .col {max-width:440px;padding-top:0;gap:12px}
+  #title h1 span {font-size:min(23vw,13vh);padding:8px 18px 16px 10px}
+  #title h1 em {top:auto;bottom:0;right:-.76em;font-size:min(18vw,10vh)}
+  #title nav {gap:5px}
+  #title nav button {min-height:clamp(38px,6.6vh,46px)}
+  #title nav .big {min-height:clamp(46px,8vh,60px)}
+}
+@media(max-width:400px) and (max-height:600px) {
+  #title {gap:5px;padding-block:calc(10px + var(--st)) calc(8px + var(--sb))}
+  #devl,#devl kbd {font-size:15px}
+}
 #title nav button:not(#leg), #title .haut button, .act button, #tourPlay, .mid button, #tourTabs button, #ltabs button {
   position:relative;box-shadow:var(--liseret);
 }

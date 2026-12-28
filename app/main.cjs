@@ -20,11 +20,17 @@ ipcMain.handle('dossier:poser', only(async (name, data) => { const n = path.base
 ipcMain.on('ecran', () => win?.setFullScreen(!win.isFullScreen())); let block = -1; ipcMain.on('veille', (e, on) => { if (on && block < 0) block = powerSaveBlocker.start('prevent-display-sleep'); else if (!on && block >= 0) { powerSaveBlocker.stop(block); block = -1; } });
 // réseau : le jeu ne parle qu'aux sites de pochettes, et seulement quand le joueur l'a demandé
 const NET = /^https:\/\/(musicbrainz\.org|coverartarchive\.org|archive\.org|([a-z0-9-]+\.)+archive\.org)\//;
-// liens de l'écran « Crédits et mentions légales », ouverts dans le navigateur du joueur
+// Crédits et journal des versions, ouverts dans le navigateur du joueur.
 const LIENS = /^https:\/\/(github\.com\/trixxlab|creativecommons\.org\/licenses)\//i;
+const JOURNAL = new Set(['https://trixxlab.github.io/Larsen/changelog/?lang=en', 'https://trixxlab.github.io/Larsen/changelog/?lang=fr']);
 function create() {
   win = new BrowserWindow({ title: 'Larsen', width: 1600, height: 900, minWidth: 960, minHeight: 540, fullscreen: !process.env.LARSEN_FENETRE, show: false, backgroundColor: '#140d0f', autoHideMenuBar: true, icon: path.join(__dirname, 'larsen.png'), webPreferences: { preload: path.join(__dirname, 'pont.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false } });
-  win.once('ready-to-show', () => { win.show(); win.focus(); }); win.on('closed', () => { win = null; }); win.webContents.setWindowOpenHandler(({ url }) => { if (LIENS.test(url)) shell.openExternal(url); return { action: 'deny' }; }); win.webContents.on('will-navigate', e => e.preventDefault());
+  win.once('ready-to-show', () => { win.show(); win.focus(); }); win.on('closed', () => { win = null; });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (LIENS.test(url) || JOURNAL.has(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && !k.isAutoRepeat && (k.key === 'F11' || (k.alt && k.key === 'Enter'))) { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } if (k.type === 'keyDown' && ESSAI && k.key === 'F12') win.webContents.openDevTools(); });
   win.webContents.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit') { dialog.showErrorBox('Larsen', `The game stopped and will restart. / Le jeu s'est arrêté et va redémarrer. (${d.reason})`); win?.reload(); } }); win.loadURL('larsen://jeu/index.html#app');
 }
