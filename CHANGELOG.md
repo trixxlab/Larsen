@@ -1,5 +1,7 @@
 # Changelog
 
+**[Browse the changelog in English](https://trixxlab.github.io/Larsen/changelog/?lang=en) · [Consulter le journal des versions en français](https://trixxlab.github.io/Larsen/changelog/?lang=fr)**
+
 ## 3.1.1
 
 **[English](#english-version) · [Français](#version-française)**
