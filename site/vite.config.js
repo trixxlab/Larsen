@@ -1,5 +1,25 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-// Le site : une page, ses médias, et le moteur du jeu chargé seulement quand le riff approche. « npm run site » y ajoute le jeu lui-même, dans play/.
+import { journal } from './changes.mjs';
+
+// Le jeu est chargé seulement à l'approche du riff. « npm run site » ajoute aussi play/.
 const manche = readFileSync(new URL('../public/models/manche.bin', import.meta.url)).toString('base64');
-export default defineConfig({ root: import.meta.dirname, base: './', define: { __MANCHE__: JSON.stringify(manche) }, build: { target: 'es2022', outDir: '../_site', emptyOutDir: true, chunkSizeWarningLimit: 1200 }, server: { port: 5298 } });
+const page = fichier => fileURLToPath(new URL(fichier, import.meta.url));
+
+export default defineConfig({
+  root: import.meta.dirname,
+  base: './',
+  define: { __MANCHE__: JSON.stringify(manche) },
+  plugins: [{
+    name: 'larsen-changelog',
+    transformIndexHtml(html) {
+      return html.replace('<!-- changes-3.1.1 -->', () => journal());
+    },
+  }],
+  build: {
+    target: 'es2022', outDir: '../_site', emptyOutDir: true, chunkSizeWarningLimit: 1200,
+    rolldownOptions: { input: [page('index.html'), page('changelog/index.html')] },
+  },
+  server: { port: 5298 },
+});

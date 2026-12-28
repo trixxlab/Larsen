@@ -68,6 +68,7 @@ function langue(l, choix) {
   L = l; T = l === 'fr' ? FR : EN; document.documentElement.lang = l; document.title = T._t; $('meta[name=description]').content = T._d; for (const e of $$('[data-t]')) e.innerHTML = T[e.dataset.t] ?? EN[e.dataset.t]; for (const b of $$('.lg button')) b.setAttribute('aria-pressed', b.dataset.l === l);
   for (const li of $$('#songs li')) { const s = chansons[+li.dataset.i]; li.querySelector('span').textContent = `${l === 'fr' ? s.gf : s.g}, ${s.d}`; li.querySelector('button').setAttribute('aria-label', T.ecoute(s.t)); const a = li.querySelector('a'); a.textContent = T.j_s; a.setAttribute('aria-label', T.jouer_s(s.t)); }
   for (const e of $$('[data-label]')) e.setAttribute('aria-label', T[e.dataset.label]);
+  for (const a of $$('[data-changelog]')) a.href = 'changelog/?lang=' + l;
   $('meta[property="og:title"]').content = 'Larsen 3.1.1 · ' + (l === 'fr' ? 'Précision' : 'Precision');
   $('meta[property="og:description"]').content = T._d;
   $('meta[property="og:image"]').content = 'https://trixxlab.github.io/Larsen/media/v311/concert-' + l + '.jpg';
